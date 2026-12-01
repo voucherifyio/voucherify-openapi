@@ -90100,7 +90100,7 @@
       },
       "RewardUpdateRequest": {
         "type": "object",
-        "description": "Request body for updating a reward.\nAll properties are optional. When `type` is provided as\n`MATERIAL`, `material` is required and `digital` must be null; when `type` is\nprovided as `DIGITAL`, `digital` is required and `material` must be null.\nIn ACTIVE/INACTIVE status only `name`, `metadata`, `refunds`, `validity_hours`,\n`start_date`, `end_date`, `costs`, and `purchase_limits` can be updated.",
+        "description": "Request body for updating a reward. All properties are optional. When `type` is provided as `MATERIAL`, `material` is required and `digital` must be `null`. When `type` is provided as `DIGITAL`, `digital` is required and `material` must be `null`. In `ACTIVE`/`INACTIVE` status only `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, `costs`, and `purchase_limits` can be updated.",
         "properties": {
           "name": {
             "type": "string",
@@ -173650,8 +173650,8 @@
         "tags": [
           "LV2-Rewards"
         ],
-        "summary": "Update a reward",
-        "description": "Updates an existing reward. This is a partial update: properties you don't send keep their current values, and the body must include at least one property.\n\nRules for the properties you send:\n\n- `type`: can only be changed in `DRAFT` status. When `type` is `MATERIAL`, `material` is required and `digital` must be `null`. When `type` is `DIGITAL`, `digital` is required and `material` must be `null`. Send `type` together with `material` or `digital`.\n- `material`, `digital`, `validity_hours`, and `purchase_limits` replace the stored object as a whole. They are not merged. In `purchase_limits`, an omitted `cooldown` or `frequency` resets to its default (no cooldown or no limit).\n- `costs` replaces the whole array. A cost with the `id` of a stored cost updates that cost. A cost without an `id` is created. A stored cost left out of the array is deleted.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name`, `type`, and `costs` cannot be `null`. The request is rejected.\n- `start_date` and `end_date`: `null` removes the date.\n- `validity_hours` and `refunds`: `null` is treated as not sent and keeps the current value. To set validity back to any time, send `validity_hours` with `type` set to `ANY_TIME`.\n- `material` and `digital`: without `type`, `null` is treated as not sent. With `type`, the object for the other type must be `null` and is cleared.\n- `purchase_limits`: `null` resets it to no cooldown and no limit.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nIn `DRAFT` status, all properties can be updated. In `ACTIVE`/`INACTIVE` status only the following properties can be updated: `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, `costs`, `purchase_limits`.\n\nA successful call records [`vl.reward.updated`](/api-reference/loyalty-activity/rewards/updated).",
+        "summary": "Update reward",
+        "description": "Updates an existing reward. This is a partial update: properties you don't send keep their current values.\n\nThe body must include at least one property that the update applies. An empty body fails with `400`. So does a body whose only properties are `null` values for `validity_hours`, `refunds`, `material`, or `digital` that are ignored (see below).\n\nRules for the properties you send:\n\n- `type`: can only be changed in `DRAFT` status. When `type` is `MATERIAL`, `material` is required and `digital` must be `null`. When `type` is `DIGITAL`, `digital` is required and `material` must be `null`. Send `type` together with `material` or `digital`.\n- `material`, `digital`, `validity_hours`, and `purchase_limits` replace the stored object as a whole. They are not merged. In `purchase_limits`, an omitted `cooldown` or `frequency` resets to its default (no cooldown or no limit).\n- `costs` replaces the whole array. A cost with the `id` of a stored cost updates that cost. A cost without an `id` is created. A stored cost left out of the array is deleted.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name`, `type`, and `costs` cannot be `null`. The request fails with `400`.\n- `start_date` and `end_date`: `null` removes the date.\n- `validity_hours` and `refunds`: `null` is treated as not sent and keeps the current value. To set validity back to any time, send `validity_hours` with `type` set to `ANY_TIME`.\n- `material` and `digital`: without `type`, `null` is treated as not sent. With `type`, the object for the other type must be `null` and is cleared.\n- `purchase_limits`: `null` resets it to no cooldown and no limit.\n- `metadata`: `null` removes all metadata. The request fails with `400` if the project's metadata schema for rewards requires properties.\n\nThis endpoint cannot change `status`. Use the Activate reward, Deactivate reward, or Move reward back to draft endpoints. Sending `status` fails with `400`.\n\nIn `DRAFT` status, all properties can be updated. In `ACTIVE`/`INACTIVE` status only the following properties can be updated: `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, `costs`, `purchase_limits`.\n\nA successful call records [`vl.reward.updated`](/api-reference/loyalty-activity/rewards/updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -173778,31 +173778,83 @@
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Validation error. The request body failed validation, is empty, or the operation is not allowed in the current resource state.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid properties for a non-DRAFT reward": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Only [name, metadata, refunds, validity_hours, start_date, end_date, costs, purchase_limits] properties are allowed to be updated when reward is in ACTIVE status",
+                      "request_id": "v-136e11724747891bde"
+                    }
+                  },
+                  "At least one property is required": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "At least one property is required",
+                      "request_id": "v-131f936f8b62233303"
+                    }
+                  },
+                  "Campaign type does not match the digital reward": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_campaign_type",
+                      "message": "Invalid payload",
+                      "details": "Campaign must be of type 'DISCOUNT_COUPONS' for DISCOUNT_COUPONS reward",
+                      "request_id": "v-131f936f8b62233304"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Resource not found. The reward does not exist or is deleted. Also returned when a card definition, tier structure, tier, campaign, product, or SKU referenced in the body does not exist.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Reward not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id lrew_18f58429f4c4bf7b2",
+                      "request_id": "v-131f936f8b62233301",
+                      "resource_id": "lrew_18f58429f4c4bf7b2",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Reward ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id non-existent-id",
+                      "request_id": "v-131f936f8b62233302",
+                      "resource_id": "non-existent-id",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Card definition not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find card_definitions with ids [ lcdef_128f495f720c4bec8c ]",
+                      "request_id": "v-131f936f8b62233305"
+                    }
+                  }
                 }
               }
             }
@@ -173835,7 +173887,10 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "x-mint": {
+          "href": "/api-reference/rewards/update-reward-v2"
+        }
       },
       "delete": {
         "operationId": "deleteReward",
