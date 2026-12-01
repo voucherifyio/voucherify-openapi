@@ -4,6 +4,24 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-01
+
+Clarified partial-update semantics on Loyalty v2 PUT endpoints.
+
+- Updated operation descriptions on PUT `/v2/loyalties/benefits/{benefitId}`, `/v2/loyalties/card-definitions/{cardDefinitionId}`, `/v2/loyalties/earning-rules/{earningRuleId}`, `/v2/loyalties/programs/{programId}`, `/v2/loyalties/programs/{programId}/members/{memberId}`, `/v2/loyalties/programs/{programId}/rewards/{rewardId}`, `/v2/loyalties/rewards/{rewardId}`, and `/v2/loyalties/tier-structures/{tierStructureId}/tiers/{tierId}` so each documents which properties are omitted vs replaced vs merged, how `null` is treated, and status-based field restrictions where they apply.
+
+Verified and updated PUT `/v2/loyalties/rewards/{rewardId}`.
+
+- Renamed the operation summary to **Update reward** and pinned the docs URL with `x-mint.href` `/api-reference/rewards/update-reward-v2` (v1 **Update Reward** keeps `/api-reference/rewards/update-reward`).
+- Clarified that the body must include at least one property the update applies; an empty body or one with only ignored `null` values for `validity_hours`, `refunds`, `material`, or `digital` fails with `400` (`invalid_payload`, `At least one property is required`).
+- Documented partial-update rules for `type`, `material`, `digital`, `validity_hours`, `purchase_limits`, `costs`, and shallow-merged `metadata`, plus `null` handling for each field. Noted that `metadata: null` clears metadata but fails with `400` when the project metadata schema for rewards requires properties.
+- Documented that this endpoint cannot change `status` (use activate, deactivate, or move to draft); sending `status` fails with `400`.
+- Tightened `RewardUpdateRequest` description wording for `MATERIAL`/`DIGITAL` and non-`DRAFT` updatable fields.
+- Removed the unreachable `409` response.
+- Clarified the `400` description for validation, an empty body, and disallowed updates. Added `400` examples for `At least one property is required`, non-`DRAFT` restricted fields, and `invalid_campaign_type` for a mismatched digital campaign type.
+- Clarified the `404` description for a missing or deleted reward and for referenced card definitions, tier structures, tiers, campaigns, products, or SKUs. Added `not_found` examples for an unknown reward, a path id that does not match `lrew_[a-f0-9]+`, and unknown card definition ids (list format without `resource_id`/`resource_type`).
+- Added a Mintlify redirect from `/api-reference/rewards/update-a-reward` to `/api-reference/rewards/update-reward-v2` in `docs.json`.
+
 ## 2026-11-27
 
 Verified and updated PUT `/v2/loyalties/tier-structures/{tierStructureId}`.

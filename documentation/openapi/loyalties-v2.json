@@ -394,7 +394,7 @@
           "Programs"
         ],
         "summary": "Update program",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a loyalty program. When the program is not in `DRAFT` status, only `name`, `end_date`, and `metadata` may be changed.\n\nA successful call records [`vl.program.updated`](/api-reference/loyalty-activity/programs/updated).",
+        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a loyalty program. This is a partial update: properties you don't send keep their current values, and the body must include at least one property.\n\nRules for the properties you send:\n\n- `validity_hours` replaces the stored object as a whole. They are not merged.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `start_date` and `end_date`: `null` removes the date.\n- `validity_hours`: `null` is treated as not sent and keeps the current value. To set validity back to any time, send `validity_hours` with `type` set to `ANY_TIME`.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen the program is not in `DRAFT` status, only `name`, `end_date`, and `metadata` may be changed.\n\nA successful call records [`vl.program.updated`](/api-reference/loyalty-activity/programs/updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -2363,7 +2363,7 @@
           "Programs"
         ],
         "summary": "Update program reward assignment",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates the stock configuration of a reward assigned to a program.\nReturns the updated reward assignment.\n\nA successful call records [`vl.program.reward.updated`](/api-reference/loyalty-activity/programs/reward-updated).",
+        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates the stock configuration of a reward assigned to a program.\nReturns the updated reward assignment.\n\n`stock` is the only property and it is required. It replaces the stored stock as a whole. It is not merged, and `null` is not allowed. Always send `stock.type`. For `LIMITED`, also send `stock.limited.quantity`, which replaces the current stock quantity. For `UNLIMITED`, don't send `limited`.\n\nA successful call records [`vl.program.reward.updated`](/api-reference/loyalty-activity/programs/reward-updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -3522,7 +3522,7 @@
           "Programs"
         ],
         "summary": "Update program member",
-        "description": "Updates a program member's metadata. Provided object keys are merged into the existing metadata; omitted keys are preserved. Pass `metadata: null` to clear all metadata (sets it to an empty object).\n\nThis endpoint cannot change `status`. Use [Activate program member](/api-reference/programs/activate-program-member) or [Deactivate program member](/api-reference/programs/deactivate-program-member) for status transitions.\n\nReturns the updated member without the `cards` array. Returns `404` when the program or member does not exist. Returns `400` when the request body fails validation or the project `vl_member` metadata schema rejects the payload.\n\nA successful call records [`vl.member.updated`](/api-reference/loyalty-activity/members/updated).",
+        "description": "Updates a program member's metadata. `metadata` is the only updatable property and it is required: omitting it returns `400`. Provided object keys are merged into the existing metadata (a nested object under a key is replaced as a whole), and omitted keys are preserved, so `{}` changes nothing. Pass `metadata: null` to clear all metadata (sets it to an empty object).\n\nThis endpoint cannot change `status`. Use [Activate program member](/api-reference/programs/activate-program-member) or [Deactivate program member](/api-reference/programs/deactivate-program-member) for status transitions.\n\nReturns the updated member without the `cards` array. Returns `404` when the program or member does not exist. Returns `400` when the request body fails validation or the project `vl_member` metadata schema rejects the payload.\n\nA successful call records [`vl.member.updated`](/api-reference/loyalty-activity/members/updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -15190,7 +15190,7 @@
           "Card Definitions"
         ],
         "summary": "Update Card Definition",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a card definition. All properties are optional; only provided sections\nare updated. `type` and `status` cannot be changed through this endpoint\n(status transitions are performed via the activate/draft endpoints).\n\nWhen the card definition is in use (e.g. assigned to a program with existing cards),\nupdates to restricted sections may be rejected with a resource-locked error;\nonly `name`, `metadata` and `pay_with_points` are always updatable.\n\nA successful call records [`vl.card_definition.updated`](/api-reference/loyalty-activity/card-definitions/updated).",
+        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a card definition. This is a partial update: properties you don't send keep their current values, and the body must include at least one property. `type` and `status` cannot be changed through this endpoint (status transitions are performed via the activate/draft endpoints).\n\nRules for the properties you send:\n\n- `code_config`, `points_expiration`, `pending_points`, `earning_limits`, `spending_limits`, `refunds`, `balance_settings`, and `pay_with_points` replace the stored object as a whole. They are not merged. A field you leave out inside the object takes its default value, not the stored one. For example, a side of `refunds` you leave out (`spent_points` or `earned_points`) is reset to `NONE`.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `code_config`, `points_expiration`, `pending_points`, `earning_limits`, `spending_limits`, `refunds`, `balance_settings`, and `pay_with_points`: `null` is treated as not sent and keeps the current value.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen the card definition is in use (e.g. assigned to a program with existing cards),\nupdates to restricted sections may be rejected with a resource-locked error;\nonly `name`, `metadata` and `pay_with_points` are always updatable.\n\nA successful call records [`vl.card_definition.updated`](/api-reference/loyalty-activity/card-definitions/updated).",
         "requestBody": {
           "required": true,
           "content": {
@@ -16779,7 +16779,7 @@
         ],
         "operationId": "updateEarningRule",
         "summary": "Update earning rule",
-        "description": "Updates an earning rule. Each field is optional, and the body must include at least one field. `status` cannot be changed here. Use [Activate earning rule](/api-reference/earning-rules/activate-earning-rule), [Deactivate earning rule](/api-reference/earning-rules/deactivate-earning-rule), or [Move earning rule to draft](/api-reference/earning-rules/move-earning-rule-to-draft). Sending `status` returns `400`.\n\nWhen the earning rule is `ACTIVE` or `INACTIVE`, only `name`, `earnings`, `error`, `validity_hours`, `start_date`, `end_date`, `trigger_limits`, `earning_limits`, and `metadata` can change. A `DRAFT` rule can also change `trigger`.\n\n`earnings` replaces the earning list. An item whose `id` matches a stored `lernei_` id replaces that item. An omitted `id`, or an `id` that is not on this rule, creates an item and the server assigns the ID. Items left out of the array are removed. On an `ACTIVE` rule, the earnings that will be stored are checked for inactive or unassigned related resources and can return `423`.\n\nA successful call records [`vl.earning_rule.updated`](/api-reference/loyalty-activity/earning-rules/updated).",
+        "description": "Updates an earning rule. Each field is optional, and the body must include at least one field. `status` cannot be changed here. Use [Activate earning rule](/api-reference/earning-rules/activate-earning-rule), [Deactivate earning rule](/api-reference/earning-rules/deactivate-earning-rule), or [Move earning rule to draft](/api-reference/earning-rules/move-earning-rule-to-draft). Sending `status` returns `400`.\n\nWhen the earning rule is `ACTIVE` or `INACTIVE`, only `name`, `earnings`, `error`, `validity_hours`, `start_date`, `end_date`, `trigger_limits`, `earning_limits`, and `metadata` can change. A `DRAFT` rule can also change `trigger`.\n\n`earnings` replaces the earning list. An item whose `id` matches a stored `lernei_` id replaces that item. An omitted `id`, or an `id` that is not on this rule, creates an item and the server assigns the ID. Items left out of the array are removed. On an `ACTIVE` rule, the earnings that will be stored are checked for inactive or unassigned related resources and can return `423`.\n\nOmitted properties keep their current values. Other rules for the properties you send:\n\n- `trigger`, `validity_hours`, `trigger_limits`, and `earning_limits` replace the stored object as a whole. They are not merged. In `trigger_limits`, an omitted `cooldown` or `frequency` resets to its default (no cooldown or no limit).\n- An `earnings` item replaces the stored item as a whole. An omitted `tier_rules` resets to `NO_REQUIREMENTS`, and omitted `rules` are removed.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name`, `trigger`, and `earnings` cannot be `null`. The request is rejected.\n- `start_date` and `end_date`: `null` removes the date.\n- `error`, `validity_hours`, `trigger_limits`, and `earning_limits`: `null` is treated as not sent and keeps the current value. A body that contains only such properties set to `null` is rejected, because no property is left to update.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nA successful call records [`vl.earning_rule.updated`](/api-reference/loyalty-activity/earning-rules/updated).",
         "requestBody": {
           "required": true,
           "content": {
@@ -20508,7 +20508,7 @@
           "Tier Structures"
         ],
         "summary": "Update tier",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a tier within the tier structure. All properties are optional. When the\nparent tier structure is not in `DRAFT` status, only `name` and `metadata` may be\nupdated.\n\nA successful call records [`vl.tier_structure.tier.updated`](/api-reference/loyalty-activity/tier-structures/tier-updated).",
+        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a tier within the tier structure. This is a partial update: properties you don't send keep their current values.\n\nRules for the properties you send:\n\n- `qualification_rules` and `downgrade` replace the stored object as a whole. They are not merged. For example, if you send `qualification_rules.points` without `max_value`, the stored `max_value` is removed.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `qualification_rules`: `null` is treated as not sent and keeps the current value.\n- `downgrade`: `null` removes the stored downgrade.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen the parent tier structure is not in `DRAFT` status, only `name` and `metadata` may be updated.\n\nA successful call records [`vl.tier_structure.tier.updated`](/api-reference/loyalty-activity/tier-structures/tier-updated).",
         "requestBody": {
           "required": true,
           "content": {
@@ -22044,7 +22044,7 @@
           "Benefits"
         ],
         "summary": "Update benefit",
-        "description": "Updates the benefit fields in the body. The body must contain at least one of `name`, `type`, `points`, `points_proportional`, `material`, `digital`, or `stock`. This operation does not change `status`.\n\nIn `DRAFT` status, any of these fields may be sent. In `ACTIVE` status, the body may contain only `name`, `stock`, `points`, `points_proportional`, and `digital`. On an `ACTIVE` benefit, `points.card_definition_id`, `points_proportional.calculation_type`, `points_proportional.card_definition_id`, `digital.type`, and `digital.gift_vouchers.campaign_id` cannot change. `digital` cannot be sent for an `ACTIVE` `DISCOUNT_COUPONS` benefit.\n\nA `POINTS` or `POINTS_PROPORTIONAL` benefit requires an `ACTIVE` card definition in `DRAFT` and `ACTIVE` status (`423` `non_active_card_definition`). An `ACTIVE` digital benefit cannot use a `DRAFT` campaign (`423` `non_active_campaign`).\n\nA successful call records [`vl.benefit.updated`](/api-reference/loyalty-activity/benefits/updated).",
+        "description": "Updates the benefit fields in the body. The body must contain at least one of `name`, `type`, `points`, `points_proportional`, `material`, `digital`, or `stock`. This operation does not change `status`.\n\nIn `DRAFT` status, any of these fields may be sent. In `ACTIVE` status, the body may contain only `name`, `stock`, `points`, `points_proportional`, and `digital`. On an `ACTIVE` benefit, `points.card_definition_id`, `points_proportional.calculation_type`, `points_proportional.card_definition_id`, `digital.type`, and `digital.gift_vouchers.campaign_id` cannot change. `digital` cannot be sent for an `ACTIVE` `DISCOUNT_COUPONS` benefit.\n\nOmitted properties keep their current values. Other rules for the properties you send:\n\n- `points`, `points_proportional`, `material`, `digital`, and `stock` replace the stored object as a whole. They are not merged.\n- In `DRAFT` status, to change `type`, send `type` together with the matching object (for example, `MATERIAL` with `material`). The objects of the other types are cleared.\n\nHow `null` works:\n\n- `name` and `type` cannot be `null`. The request is rejected.\n- `points`, `points_proportional`, `material`, `digital`, and `stock`: `null` is treated as not sent and keeps the current value.\n\nA `POINTS` or `POINTS_PROPORTIONAL` benefit requires an `ACTIVE` card definition in `DRAFT` and `ACTIVE` status (`423` `non_active_card_definition`). An `ACTIVE` digital benefit cannot use a `DRAFT` campaign (`423` `non_active_campaign`).\n\nA successful call records [`vl.benefit.updated`](/api-reference/loyalty-activity/benefits/updated).",
         "requestBody": {
           "required": true,
           "content": {
@@ -23766,8 +23766,8 @@
         "tags": [
           "Rewards"
         ],
-        "summary": "Update a reward",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates an existing reward. When `type` is provided as `MATERIAL` the `material`\nobject is required and `digital` must be null; when `type` is provided as `DIGITAL`\nthe `digital` object is required and `material` must be null.\n\nIn `DRAFT` status all properties can be updated. In `ACTIVE`/`INACTIVE` status only\nthe following properties can be updated: `name`, `metadata`, `refunds`,\n`validity_hours`, `start_date`, `end_date`, `costs`, `purchase_limits`.\n\nA successful call records [`vl.reward.updated`](/api-reference/loyalty-activity/rewards/updated).",
+        "summary": "Update reward",
+        "description": "Updates an existing reward. This is a partial update: properties you don't send keep their current values.\n\nThe body must include at least one property that the update applies. An empty body fails with `400`. So does a body whose only properties are `null` values for `validity_hours`, `refunds`, `material`, or `digital` that are ignored (see below).\n\nRules for the properties you send:\n\n- `type`: can only be changed in `DRAFT` status. When `type` is `MATERIAL`, `material` is required and `digital` must be `null`. When `type` is `DIGITAL`, `digital` is required and `material` must be `null`. Send `type` together with `material` or `digital`.\n- `material`, `digital`, `validity_hours`, and `purchase_limits` replace the stored object as a whole. They are not merged. In `purchase_limits`, an omitted `cooldown` or `frequency` resets to its default (no cooldown or no limit).\n- `costs` replaces the whole array. A cost with the `id` of a stored cost updates that cost. A cost without an `id` is created. A stored cost left out of the array is deleted.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name`, `type`, and `costs` cannot be `null`. The request fails with `400`.\n- `start_date` and `end_date`: `null` removes the date.\n- `validity_hours` and `refunds`: `null` is treated as not sent and keeps the current value. To set validity back to any time, send `validity_hours` with `type` set to `ANY_TIME`.\n- `material` and `digital`: without `type`, `null` is treated as not sent. With `type`, the object for the other type must be `null` and is cleared.\n- `purchase_limits`: `null` resets it to no cooldown and no limit.\n- `metadata`: `null` removes all metadata. The request fails with `400` if the project's metadata schema for rewards requires properties.\n\nThis endpoint cannot change `status`. Use the Activate reward, Deactivate reward, or Move reward back to draft endpoints. Sending `status` fails with `400`.\n\nIn `DRAFT` status, all properties can be updated. In `ACTIVE`/`INACTIVE` status only the following properties can be updated: `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, `costs`, `purchase_limits`.\n\nA successful call records [`vl.reward.updated`](/api-reference/loyalty-activity/rewards/updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -23894,31 +23894,83 @@
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Validation error. The request body failed validation, is empty, or the operation is not allowed in the current resource state.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid properties for a non-DRAFT reward": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Only [name, metadata, refunds, validity_hours, start_date, end_date, costs, purchase_limits] properties are allowed to be updated when reward is in ACTIVE status",
+                      "request_id": "v-136e11724747891bde"
+                    }
+                  },
+                  "At least one property is required": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "At least one property is required",
+                      "request_id": "v-131f936f8b62233303"
+                    }
+                  },
+                  "Campaign type does not match the digital reward": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_campaign_type",
+                      "message": "Invalid payload",
+                      "details": "Campaign must be of type 'DISCOUNT_COUPONS' for DISCOUNT_COUPONS reward",
+                      "request_id": "v-131f936f8b62233304"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Resource not found. The reward does not exist or is deleted. Also returned when a card definition, tier structure, tier, campaign, product, or SKU referenced in the body does not exist.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Reward not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id lrew_18f58429f4c4bf7b2",
+                      "request_id": "v-131f936f8b62233301",
+                      "resource_id": "lrew_18f58429f4c4bf7b2",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Reward ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id non-existent-id",
+                      "request_id": "v-131f936f8b62233302",
+                      "resource_id": "non-existent-id",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Card definition not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find card_definitions with ids [ lcdef_128f495f720c4bec8c ]",
+                      "request_id": "v-131f936f8b62233305"
+                    }
+                  }
                 }
               }
             }
@@ -23951,7 +24003,10 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "x-mint": {
+          "href": "/api-reference/rewards/update-reward-v2"
+        }
       },
       "delete": {
         "operationId": "deleteReward",
@@ -41584,7 +41639,7 @@
       },
       "RewardUpdateRequest": {
         "type": "object",
-        "description": "Request body for updating a reward.\nAll properties are optional. When `type` is provided as\n`MATERIAL`, `material` is required and `digital` must be null; when `type` is\nprovided as `DIGITAL`, `digital` is required and `material` must be null.\nIn ACTIVE/INACTIVE status only `name`, `metadata`, `refunds`, `validity_hours`,\n`start_date`, `end_date`, `costs`, and `purchase_limits` can be updated.",
+        "description": "Request body for updating a reward. All properties are optional. When `type` is provided as `MATERIAL`, `material` is required and `digital` must be `null`. When `type` is provided as `DIGITAL`, `digital` is required and `material` must be `null`. In `ACTIVE`/`INACTIVE` status only `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, `costs`, and `purchase_limits` can be updated.",
         "properties": {
           "name": {
             "type": "string",
