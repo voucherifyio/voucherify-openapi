@@ -6,6 +6,10 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-01
 
+Linked Loyalty v2 list-activities endpoints to the matching Loyalty activity event overviews and to Workflows.
+
+- Updated GET `/v2/loyalties/programs/{programId}/activities`, GET `/v2/loyalties/programs/{programId}/members/{memberId}/activities`, GET `/v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/activities`, GET `/v2/loyalties/card-definitions/{cardDefinitionId}/activities`, GET `/v2/loyalties/earning-rules/{earningRuleId}/activities`, GET `/v2/loyalties/benefits/{benefitId}/activities`, and GET `/v2/loyalties/rewards/{rewardId}/activities`. Each operation description adds a note that the listed activities match the corresponding activity overview page and can be delivered as webhooks through Workflows. On GET `/v2/loyalties/rewards/{rewardId}/activities`, removed the documentation-in-progress badge.
+
 Clarified which `status` values appear on Loyalty v2 cursor list endpoints. Soft-deleted records are omitted from each list; the operation description now states the statuses that can be returned.
 
 - Updated GET `/v2/loyalties/programs` to document `ACTIVE`, `INACTIVE`, and `DRAFT` programs; `DELETED` programs are not returned.
