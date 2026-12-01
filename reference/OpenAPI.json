@@ -91087,7 +91087,6 @@
             ]
           },
           "id": {
-            "description": "Filters by activity ID. Format `larew_[a-f0-9]+`.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LoyaltiesRewardsActivitiesListRequestQueryId"
@@ -91098,7 +91097,6 @@
             ]
           },
           "type": {
-            "description": "Filters by activity type.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LoyaltiesRewardsActivitiesListRequestQueryType"
@@ -91109,7 +91107,6 @@
             ]
           },
           "created_at": {
-            "description": "Filters by activity creation date.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/RewardDateFilter"
@@ -91226,7 +91223,7 @@
       },
       "LoyaltiesRewardsActivitiesListRequestQueryId": {
         "type": "object",
-        "description": "ID filter conditions for reward activities. `$is`/`$is_not` accept a single value\n(string or 1-element array); `$in`/`$not_in` accept a string or an array of 1-100\nvalues. All values must match the activity ID pattern `^larew_[a-f0-9]+$`.",
+        "description": "ID filter conditions for reward activities. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1-100 values. All values must match the activity ID pattern `^larew_[a-f0-9]+$`.",
         "properties": {
           "conditions": {
             "type": "object",
@@ -91651,7 +91648,7 @@
       },
       "LoyaltiesRewardsActivitiesListRequestQueryType": {
         "type": "object",
-        "description": "Enum filter conditions for the activity `type` field. `$is`/`$is_not` accept a\nsingle value (string or 1-element array); `$in`/`$not_in` accept a string or an\narray of 1-10 values.",
+        "description": "Enum filter conditions for the activity `type` field. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1-10 values.",
         "properties": {
           "conditions": {
             "type": "object",
@@ -92389,8 +92386,7 @@
             "description": "Type of the activity."
           },
           "data": {
-            "$ref": "#/components/schemas/RewardActivityData",
-            "description": "Activity payload. Always contains a snapshot of the reward; assigned/unassigned activities also contain the program and the program-reward assignment."
+            "$ref": "#/components/schemas/RewardActivityData"
           },
           "created_at": {
             "type": "string",
@@ -92424,27 +92420,27 @@
       },
       "RewardActivityData": {
         "type": "object",
-        "description": "Activity payload. `reward` is always present and contains a full snapshot of the\nreward at the time of the activity. For `vl.reward.assigned` and\n`vl.reward.unassigned` activities, `program` (a snapshot of the program) and\n`program_reward` (a snapshot of the program-reward assignment) are also present.",
+        "description": "Activity payload. `reward` is always present and contains a full snapshot of the reward at the time of the activity. For `vl.reward.assigned` and `vl.reward.unassigned` activities, `program` (a snapshot of the program) and `program_reward` (a snapshot of the program-reward assignment) are also present.",
         "properties": {
           "reward": {
             "$ref": "#/components/schemas/RewardResponse",
             "description": "Snapshot of the reward at the time of the activity."
           },
           "program": {
-            "type": "object",
-            "description": "Snapshot of the program. Present only for assigned/unassigned activities."
+            "$ref": "#/components/schemas/Program",
+            "description": "Snapshot of the program. Present only for `vl.reward.assigned` and `vl.reward.unassigned` activities."
           },
           "program_reward": {
-            "type": "object",
-            "description": "Snapshot of the program-reward assignment. Present only for assigned/unassigned activities."
+            "$ref": "#/components/schemas/ProgramRewardAssignment",
+            "description": "Snapshot of the program-reward assignment. Present only for `vl.reward.assigned` and `vl.reward.unassigned` activities."
           }
         },
         "required": [
           "reward"
         ]
       },
-      "V2LoyaltiesRewardsActivitiesListResponseBody": {
-        "title": "V2 Loyalties Rewards Activities List Response Body",
+      "LoyaltiesRewardsActivitiesListResponseBody": {
+        "title": "Loyalties Rewards Activities List Response Body",
         "type": "object",
         "description": "Response body schema for **GET** `/v2/loyalties/rewards/{rewardId}/activities`.",
         "allOf": [
@@ -174679,7 +174675,7 @@
           "LV2-Rewards"
         ],
         "summary": "List reward activities",
-        "description": "Returns a cursor-paginated list of activities recorded for the given reward (created, updated, deleted, assigned, unassigned, activated, deactivated, drafted).\n\nReturns `404` when the reward does not exist.\n\nA successful call records no activity.\n\n<Note>The activities listed by this endpoint are the same activities listed in the [Loyalty activity events](/api-reference/rewards-activity-overview). These activities can be sent as webhooks configured with [Workflows](/integrations/workflows)</Note>",
+        "description": "Returns a cursor-paginated list of activities recorded for the given reward (created, updated, deleted, assigned, unassigned, activated, deactivated, drafted).\n\nReturns `404` when the reward does not exist or was deleted. Activities for a deleted reward are not listed.\n\nA successful call records no activity.\n\n<Note>The activities listed by this endpoint are the same activities listed in the [Loyalty activity events](/api-reference/rewards-activity-overview). These activities can be sent as webhooks configured with [Workflows](/integrations/workflows)</Note>",
         "parameters": [
           {
             "name": "limit",
@@ -174765,7 +174761,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesRewardsActivitiesListResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesRewardsActivitiesListResponseBody"
                 },
                 "examples": {
                   "List of reward activities": {
@@ -174826,6 +174822,15 @@
                               "updated_at": "2026-06-11T15:58:05.751Z",
                               "validity_hours": {
                                 "type": "ANY_TIME"
+                              },
+                              "purchase_limits": {
+                                "cooldown": {
+                                  "type": "NO_COOLDOWN"
+                                },
+                                "frequency": {
+                                  "type": "NO_LIMIT",
+                                  "limits": []
+                                }
                               }
                             },
                             "program": {
@@ -174947,21 +174952,110 @@
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Query parameters failed validation, or the cursor is invalid, expired, or does not match the query.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Limit too high": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be greater than 100",
+                      "request_id": "v-12f9006245061134c1"
+                    }
+                  },
+                  "Limit too low": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be lower than 1",
+                      "request_id": "v-12f9006245061134c2"
+                    }
+                  },
+                  "Unsupported order value": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .order must be equal to one of the allowed values [ -created_at, created_at ]",
+                      "request_id": "v-12f9006245061134c3"
+                    }
+                  },
+                  "Conflicting order values": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Query cannot be ordered by 'created_at' and '-created_at' at the same time",
+                      "request_id": "v-12f9006245061134c4"
+                    }
+                  },
+                  "Invalid cursor format": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .cursor must match pattern \"^lcrsarew_[a-f0-9]+$\"",
+                      "request_id": "v-12f9006245061134c5"
+                    }
+                  },
+                  "Cursor invalid or expired": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_or_expired_cursor",
+                      "message": "Invalid or expired cursor",
+                      "details": "The provided cursor is invalid or has expired",
+                      "request_id": "v-12f9006245061134c6"
+                    }
+                  },
+                  "Cursor does not match query": {
+                    "value": {
+                      "code": 400,
+                      "key": "cursor_and_query_mismatch",
+                      "message": "Cursor and query mismatch",
+                      "details": "The provided cursor does not match the query, either the cursor is invalid or the query has changed",
+                      "request_id": "v-12f9006245061134c7"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Reward not found. Returned for any unknown reward id, including a value that does not match `lrew_[a-f0-9]+`, and for a deleted reward.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Unknown reward": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id lrew_0a1b2c3d4e5f60718a",
+                      "request_id": "v-12f9006245061134c8",
+                      "resource_id": "lrew_0a1b2c3d4e5f60718a",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Malformed reward id": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id reward-1",
+                      "request_id": "v-12f9006245061134c9",
+                      "resource_id": "reward-1",
+                      "resource_type": "reward"
+                    }
+                  }
                 }
               }
             }
