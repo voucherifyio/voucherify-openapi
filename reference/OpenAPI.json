@@ -64012,7 +64012,7 @@
           },
           "balance": {
             "type": "number",
-            "description": "Gift card balance credited when the reward is delivered. Added to the initial gift card balance when the gift card is first published."
+            "description": "Gift card balance credited when the reward is delivered. Value present as a positive integer in the smallest currency unit (e.g. 100 cents for $1.00). Added to the initial gift card balance when the gift card is first published."
           }
         },
         "required": [
@@ -90484,7 +90484,7 @@
           "balance": {
             "type": "number",
             "minimum": 0,
-            "description": "Gift card balance credited when the reward is delivered. Added to the initial gift card balance when the gift card is first published."
+            "description": "Gift card balance credited when the reward is delivered. Value present as a positive integer in the smallest currency unit (e.g. 100 cents for $1.00). Added to the initial gift card balance when the gift card is first published."
           }
         },
         "required": [
@@ -91904,8 +91904,8 @@
           }
         ]
       },
-      "V2LoyaltiesRewardsActivateResponseBody": {
-        "title": "V2 Loyalties Rewards Activate Response Body",
+      "LoyaltiesRewardsActivateResponseBody": {
+        "title": "Loyalties Rewards Activate Response Body",
         "type": "object",
         "description": "Response body schema for **POST** `/v2/loyalties/rewards/{rewardId}/activate`.",
         "allOf": [
@@ -174199,44 +174199,161 @@
           "LV2-Rewards"
         ],
         "summary": "Activate reward",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nMoves the reward to the ACTIVE status. Allowed from DRAFT or INACTIVE status;\nother transitions return 400 `invalid_state_transition`. This endpoint takes no\nrequest body. Activation returns 423 `resource_locked` when a linked card definition is not ACTIVE (`non_active_card_definition`), a tier structure in the tier rules is not ACTIVE (`non_active_tier_structure`), or a digital reward campaign is in `DRAFT` (`non_active_campaign`).\n\nA successful call records [`vl.reward.activated`](/api-reference/loyalty-activity/rewards/activated).",
+        "description": "Moves the reward to the `ACTIVE` status.\n\nAllowed from `DRAFT` or `INACTIVE` status. Other transitions return 400 `invalid_state_transition`. This endpoint takes no request body. Activation returns `423` when:\n\n- a linked card definition is not `ACTIVE` (`non_active_card_definition`),\n- a tier structure in the tier rules is not `ACTIVE` (`non_active_tier_structure`), or\n- a digital reward campaign is in `DRAFT` (`non_active_campaign`).\n\nA successful call records [`vl.reward.activated`](/api-reference/loyalty-activity/rewards/activated).",
         "responses": {
           "200": {
             "description": "The activated reward.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesRewardsActivateResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesRewardsActivateResponseBody"
+                },
+                "examples": {
+                  "Activated reward": {
+                    "value": {
+                      "id": "lrew_12b12088ec117c56eb",
+                      "name": "ecg",
+                      "type": "MATERIAL",
+                      "status": "ACTIVE",
+                      "start_date": null,
+                      "end_date": null,
+                      "validity_hours": {
+                        "type": "ANY_TIME"
+                      },
+                      "material": {
+                        "type": "SKU",
+                        "sku": {
+                          "product_id": "prod_1294cee5910e4904c3",
+                          "id": "sku_12aa7570f59ee4e5ec"
+                        }
+                      },
+                      "refunds": {
+                        "type": "NONE"
+                      },
+                      "costs": [
+                        {
+                          "id": "lrcst_12b12088e8917c56ea",
+                          "spending": [
+                            {
+                              "id": "lrspn_7736d9e161e1d26135",
+                              "points": 12,
+                              "card_definition_id": "lcdef_12b11d7f70809b397b"
+                            }
+                          ],
+                          "tier_rules": {
+                            "type": "NO_REQUIREMENTS"
+                          }
+                        }
+                      ],
+                      "purchase_limits": {
+                        "cooldown": {
+                          "type": "NO_COOLDOWN"
+                        },
+                        "frequency": {
+                          "type": "NO_LIMIT",
+                          "limits": []
+                        }
+                      },
+                      "metadata": {},
+                      "created_at": "2026-07-07T17:14:03.055Z",
+                      "updated_at": "2026-12-01T15:05:49.839Z",
+                      "object": "reward"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "The reward cannot be activated from its current status. Only `DRAFT` and `INACTIVE` rewards can be activated.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Reward already activated": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_state_transition",
+                      "message": "Invalid state transition",
+                      "details": "Cannot activate reward from current state: 'ACTIVE'",
+                      "request_id": "v-136e454405d08d89f6"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Reward not found, or the reward is deleted.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Reward not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id lrew_12c12088ec117c56eb",
+                      "request_id": "v-136e45734c508d8a6d",
+                      "resource_id": "lrew_12c12088ec117c56eb",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Reward ID does not match format": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id reward_123",
+                      "request_id": "v-136e45734c508d8a6e",
+                      "resource_id": "reward_123",
+                      "resource_type": "reward"
+                    }
+                  }
                 }
               }
             }
           },
           "423": {
-            "description": "Resource locked - a related resource is in a state that prevents this operation.",
+            "description": "Resource locked. A linked card definition, a tier structure in the tier rules, or the digital reward campaign is not active.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Card definition not active": {
+                    "value": {
+                      "code": 423,
+                      "key": "non_active_card_definition",
+                      "message": "Cannot use non-active card definition in reward costs",
+                      "details": "Invalid card_definition status with id lcdef_12b11d7f70809b397b",
+                      "request_id": "v-136e45734c508d8a6f"
+                    }
+                  },
+                  "Tier structure not active": {
+                    "value": {
+                      "code": 423,
+                      "key": "non_active_tier_structure",
+                      "message": "Cannot use non-active tier structure in reward tier rules",
+                      "details": "Invalid tier_structure status with id lts_12b11d7f70809b397b",
+                      "request_id": "v-136e45734c508d8a70"
+                    }
+                  },
+                  "Campaign not active": {
+                    "value": {
+                      "code": 423,
+                      "key": "non_active_campaign",
+                      "message": "Cannot use a draft campaign in a digital reward",
+                      "details": "Invalid campaign status with id camp_9hvH2NusF609bYwOxOad7Tw6",
+                      "request_id": "v-136e499888508d93b5"
+                    }
+                  }
                 }
               }
             }
