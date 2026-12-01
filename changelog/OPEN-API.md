@@ -30,7 +30,15 @@ Verified and updated POST `/v2/loyalties/rewards/{rewardId}/activate`.
 - Clarified the operation description: `423` responses use keys `non_active_card_definition`, `non_active_tier_structure`, and `non_active_campaign` (not only the generic `resource_locked` key).
 - Clarified the `400` description for invalid state transitions (no request body on this endpoint).
 - Clarified the `404` description for a missing or deleted reward. Added a `not_found` example for a path id that does not match `lrew_[a-f0-9]+`.
-- Clarified the `423` description for linked card definitions, tier structures in tier rules, and digital reward campaigns. Added `423` examples for `non_active_card_definition`, `non_active_tier_structure`, and `non_active_campaign`.
+- Clarified the `423` description for linked card definitions, tier structures in tier rules, and digital reward campaigns. Added `423` examples for `non_active_card_definition` and `non_active_tier_structure`.
+
+Verified and updated POST `/v2/loyalties/rewards/{rewardId}/deactivate`.
+
+- Removed the documentation-in-progress badge.
+- Documented allowed transitions: deactivation from `ACTIVE` to `INACTIVE`; other statuses return `400` (`invalid_state_transition`).
+- Clarified the `400` description for invalid state transitions (no request body on this endpoint). Retained `400` examples for `DRAFT` and `INACTIVE` source states.
+- Clarified the `404` description for a missing or deleted reward. Added `not_found` examples for an unknown reward and for a path id that does not match `lrew_[a-f0-9]+`.
+- Renamed the `200` response schema to `LoyaltiesRewardsDeactivateResponseBody` (replacing `V2LoyaltiesRewardsDeactivateResponseBody`).
 
 Clarified partial-update semantics on Loyalty v2 PUT endpoints.
 
