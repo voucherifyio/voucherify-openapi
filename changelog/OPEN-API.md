@@ -14,7 +14,8 @@ Documented the `program` and `program_reward` snapshots in `RewardActivityData` 
 
 Verified and updated GET `/v2/loyalties/rewards/{rewardId}/activities`.
 
-- Clarified the `400` description. It no longer mentions a request body or the resource state. Added examples for each `400` case: `invalid_query_params`, `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
+- Renamed the `200` response wrapper to `LoyaltiesRewardsActivitiesListResponseBody` (replacing `V2LoyaltiesRewardsActivitiesListResponseBody`).
+- Clarified the `400` description. It no longer mentions a request body or the resource state. Added `400` examples for `invalid_query_params`, `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
 - Clarified the `404` description. It now covers a deleted reward, whose activities are not listed. Added `not_found` examples for an unknown reward and a malformed reward id.
 - Added `purchase_limits` to the `200` example reward, which the response always includes.
 
