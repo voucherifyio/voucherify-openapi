@@ -5,6 +5,16 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-01
+
+Cross-linked Loyalty activity overview pages with the matching Loyalty v2 list-activities API reference endpoints.
+
+- Updated `programs-activity-overview.mdx`, `members-activity-overview.mdx`, `card-definitions-activity-overview.mdx`, `earning-rules-activity-overview.mdx`, `rewards-activity-overview.mdx`, `benefits-activity-overview.mdx`, and `tier-structures-activity-overview.mdx`. Each page links to the list-activities endpoint for that resource group.
+
+Linked Loyalty v2 API overviews to list-activities endpoints where they were missing.
+
+- Updated `loyalty-v2-rewards-overview.mdx`, `loyalty-v2-benefits-overview.mdx`, `loyalty-v2-earning-rules-overview.mdx`, and `loyalty-v2-tier-structures-overview.mdx` with links to list reward, benefit, earning rule, and tier structure activities.
+
 ## 2026-11-26
 
 Updated `loyalty-v2-tier-structures-overview.mdx` against the tier structure endpoints and the public Tier structures API reference navigation.

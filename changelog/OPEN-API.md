@@ -6,6 +6,19 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-01
 
+Linked Loyalty v2 list-activities endpoints to the matching Loyalty activity event overviews and to Workflows.
+
+- Updated GET `/v2/loyalties/programs/{programId}/activities`, GET `/v2/loyalties/programs/{programId}/members/{memberId}/activities`, GET `/v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/activities`, GET `/v2/loyalties/card-definitions/{cardDefinitionId}/activities`, GET `/v2/loyalties/earning-rules/{earningRuleId}/activities`, GET `/v2/loyalties/benefits/{benefitId}/activities`, and GET `/v2/loyalties/rewards/{rewardId}/activities`. Each operation description adds a note that the listed activities match the corresponding activity overview page and can be delivered as webhooks through Workflows. On GET `/v2/loyalties/rewards/{rewardId}/activities`, removed the documentation-in-progress badge.
+
+Documented the `program` and `program_reward` snapshots in `RewardActivityData` (GET `/v2/loyalties/rewards/{rewardId}/activities`). They were untyped objects and now reuse the `Program` and `ProgramRewardAssignment` schemas. Descriptions name `vl.reward.assigned` and `vl.reward.unassigned` as the activities that include them.
+
+Verified and updated GET `/v2/loyalties/rewards/{rewardId}/activities`.
+
+- Renamed the `200` response wrapper to `LoyaltiesRewardsActivitiesListResponseBody` (replacing `V2LoyaltiesRewardsActivitiesListResponseBody`).
+- Clarified the `400` description. It no longer mentions a request body or the resource state. Added `400` examples for `invalid_query_params`, `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
+- Clarified the `404` description. It now covers a deleted reward, whose activities are not listed. Added `not_found` examples for an unknown reward and a malformed reward id.
+- Added `purchase_limits` to the `200` example reward, which the response always includes.
+
 Clarified which `status` values appear on Loyalty v2 cursor list endpoints. Soft-deleted records are omitted from each list; the operation description now states the statuses that can be returned.
 
 - Updated GET `/v2/loyalties/programs` to document `ACTIVE`, `INACTIVE`, and `DRAFT` programs; `DELETED` programs are not returned.
