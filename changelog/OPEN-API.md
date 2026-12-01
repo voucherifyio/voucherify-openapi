@@ -6,6 +6,24 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-01
 
+Clarified which `status` values appear on Loyalty v2 cursor list endpoints. Soft-deleted records are omitted from each list; the operation description now states the statuses that can be returned.
+
+- Updated GET `/v2/loyalties/programs` to document `ACTIVE`, `INACTIVE`, and `DRAFT` programs; `DELETED` programs are not returned.
+- Updated GET `/v2/loyalties/programs/{programId}/members` to document `ACTIVE` and `INACTIVE` members; `DELETED` members are not returned.
+- Updated GET `/v2/loyalties/card-definitions` to document `ACTIVE` and `DRAFT` card definitions; `DELETED` card definitions are not returned.
+- Updated GET `/v2/loyalties/earning-rules` to document `ACTIVE`, `INACTIVE`, and `DRAFT` earning rules; `DELETED` earning rules are not returned.
+- Updated GET `/v2/loyalties/tier-structures` to document `ACTIVE`, `INACTIVE`, and `DRAFT` tier structures; `DELETED` tier structures are not returned.
+- Updated GET `/v2/loyalties/benefits` to document `ACTIVE` and `DRAFT` benefits; `DELETED` benefits are not returned.
+
+Verified and updated GET `/v2/loyalties/rewards`.
+
+- Documented that the list returns `ACTIVE`, `INACTIVE`, and `DRAFT` rewards and excludes `DELETED` rewards.
+- Removed the documentation-in-progress badge.
+- Removed the unreachable `404` response.
+- Clarified the `400` description for query validation and cursor errors (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`). Added `400` examples for cursor format (`^lcrsrew_[a-f0-9]+$`), limit bounds, unsupported `order` values, and conflicting order fields.
+- Added a `200` **Reward list** example.
+- Clarified filter condition wording on `LoyaltiesRewardsListRequestQuery` nested schemas (`id`, `name`, `type`, `created_at`).
+
 Clarified partial-update semantics on Loyalty v2 PUT endpoints.
 
 - Updated operation descriptions on PUT `/v2/loyalties/benefits/{benefitId}`, `/v2/loyalties/card-definitions/{cardDefinitionId}`, `/v2/loyalties/earning-rules/{earningRuleId}`, `/v2/loyalties/programs/{programId}`, `/v2/loyalties/programs/{programId}/members/{memberId}`, `/v2/loyalties/programs/{programId}/rewards/{rewardId}`, `/v2/loyalties/rewards/{rewardId}`, and `/v2/loyalties/tier-structures/{tierStructureId}/tiers/{tierId}` so each documents which properties are omitted vs replaced vs merged, how `null` is treated, and status-based field restrictions where they apply.
