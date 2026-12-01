@@ -24,6 +24,14 @@ Verified and updated GET `/v2/loyalties/rewards`.
 - Added a `200` **Reward list** example.
 - Clarified filter condition wording on `LoyaltiesRewardsListRequestQuery` nested schemas (`id`, `name`, `type`, `created_at`).
 
+Verified and updated POST `/v2/loyalties/rewards/{rewardId}/activate`.
+
+- Documented allowed transitions: activation from `DRAFT` or `INACTIVE` to `ACTIVE`; other statuses return `400` (`invalid_state_transition`).
+- Clarified the operation description: `423` responses use keys `non_active_card_definition`, `non_active_tier_structure`, and `non_active_campaign` (not only the generic `resource_locked` key).
+- Clarified the `400` description for invalid state transitions (no request body on this endpoint).
+- Clarified the `404` description for a missing or deleted reward. Added a `not_found` example for a path id that does not match `lrew_[a-f0-9]+`.
+- Clarified the `423` description for linked card definitions, tier structures in tier rules, and digital reward campaigns. Added `423` examples for `non_active_card_definition`, `non_active_tier_structure`, and `non_active_campaign`.
+
 Clarified partial-update semantics on Loyalty v2 PUT endpoints.
 
 - Updated operation descriptions on PUT `/v2/loyalties/benefits/{benefitId}`, `/v2/loyalties/card-definitions/{cardDefinitionId}`, `/v2/loyalties/earning-rules/{earningRuleId}`, `/v2/loyalties/programs/{programId}`, `/v2/loyalties/programs/{programId}/members/{memberId}`, `/v2/loyalties/programs/{programId}/rewards/{rewardId}`, `/v2/loyalties/rewards/{rewardId}`, and `/v2/loyalties/tier-structures/{tierStructureId}/tiers/{tierId}` so each documents which properties are omitted vs replaced vs merged, how `null` is treated, and status-based field restrictions where they apply.
