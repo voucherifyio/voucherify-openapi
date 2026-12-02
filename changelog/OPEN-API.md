@@ -6,6 +6,12 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-02
 
+Verified and updated GET `/v2/loyalties/programs/{programId}/pending-points`.
+
+- Clarified `CardPendingPointsBucket.status`: list endpoints always return `PENDING` (enum values unchanged).
+- Expanded `400` examples for cursor format (`^lcrscppb_[a-f0-9]+$`), limit bounds, unsupported `order` values, and conflicting order fields.
+- Added a `404` `not_found` example for a path id that does not match `lprg_[a-f0-9]+`.
+
 Pinned Loyalty v2 reward operation docs URLs under `/api-reference/loyalty-rewards/*` with `x-mint.href`, so they no longer share Mintlify path slugs with v1 `/v1/rewards`.
 
 - List, create, get, update, delete, activate, deactivate, draft, and list activities now use `/api-reference/loyalty-rewards/...`.
