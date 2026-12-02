@@ -4,6 +4,17 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-02
+
+Verified and updated DELETE `/v2/loyalties/rewards/{rewardId}`.
+
+- Removed the documentation-in-progress badge.
+- Clarified soft-delete: sets `status` to `DELETED` and returns the reward; GET and list omit deleted rewards; a second DELETE returns `404`.
+- Renamed the `200` response wrapper to `LoyaltiesRewardsDeleteResponseBody` (replacing `V2LoyaltiesRewardsDeleteResponseBody`).
+- Added a `200` **Deleted reward** example.
+- Clarified the `400` description for `resource_in_use` when the reward is still assigned to a program. Added a `400` example.
+- Clarified the `404` description for a missing, already deleted, or malformed reward id. Added `not_found` examples for an unknown reward and a path id that does not match `lrew_[a-f0-9]+`.
+
 ## 2026-12-01
 
 Linked Loyalty v2 list-activities endpoints to the matching Loyalty activity event overviews and to Workflows.
