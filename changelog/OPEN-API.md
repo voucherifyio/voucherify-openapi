@@ -6,6 +6,12 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-02
 
+Pinned Loyalty v2 reward operation docs URLs under `/api-reference/loyalty-rewards/*` with `x-mint.href`, so they no longer share Mintlify path slugs with v1 `/v1/rewards`.
+
+- List, create, get, update, delete, activate, deactivate, draft, and list activities now use `/api-reference/loyalty-rewards/...`.
+- Renamed the DELETE summary to **Delete reward** (was **Delete a reward**).
+- Added Mintlify redirects from the previous `/api-reference/rewards/*-v2`, `*-a-reward`, and shared activate/deactivate/activities slugs to the new paths. v1 `/api-reference/rewards/*` URLs are unchanged.
+
 Verified and updated DELETE `/v2/loyalties/rewards/{rewardId}`.
 
 - Removed the documentation-in-progress badge.
