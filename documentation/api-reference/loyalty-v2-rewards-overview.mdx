@@ -1,35 +1,57 @@
 ---
 title: "Rewards overview"
 description: "Understand how rewards let Loyalty v2 members redeem their points for material products or digital incentives"
-keywords: ['loyalty v2', 'rewards', 'reward purchases', 'material rewards', 'digital rewards', 'reward costs']
+keywords: ['loyalty v2', 'rewards', 'reward purchases', 'material rewards', 'digital rewards', 'reward costs', 'purchase limits']
 diataxis: "explanation"
 ---
 
 A reward is what a member actively redeems by spending points, unlike a [benefit](/api-reference/loyalty-v2-benefits-overview), which is granted automatically by an earning rule. Rewards are optional and only become redeemable once assigned to a program with a stock configuration.
 
+<Note>
+These pages describe **Loyalty v2 program rewards** (`/v2/loyalties/rewards`): catalog items members **redeem with points** after you assign them to a loyalty program. Do not confuse them with the separate **[v1 Rewards](/api-reference/rewards/reward-object)** API (`/v1/rewards`).
+
+**v1 Rewards** are **campaign-linked** definitions used with **referral campaigns** and **legacy loyalty** (`LOYALTY_PROGRAM` campaigns). You attach them to campaigns or tiers (for example referral referee/referrer rewards on legacy loyalty cards), not to a Loyalty v2 program catalog.
+
+The v1 reward type **`LOYALTY_POINTS`** is the overlap: it **credits points on a loyalty hub card** (a v2 point wallet / card definition), often from a **referral tier**. That is automatic crediting when a referral rule fires, not the same flow as creating or purchasing a v2 program reward. For rewards members spend points on inside a loyalty program, use the Loyalty v2 endpoints in this overview (for example [Create reward](/api-reference/loyalty-rewards/create-reward)).
+</Note>
+
 ## Reward types
 
 A reward requires `name`, `type`, and `costs`, plus exactly one type-specific object matching its `type`:
-- `MATERIAL`: A physical product or SKU, defined in the `material` object.
-- `DIGITAL`: A discount coupon or gift card, defined in the `digital` object.
+- `MATERIAL`: A physical item, defined in the `material` object as either a `PRODUCT` or an `SKU`.
+- `DIGITAL`: A digital incentive, defined in the `digital` object as `DISCOUNT_COUPONS`, `GIFT_VOUCHERS`, or `LOYALTY_CARD_POINTS`.
 
-## Costs and program assignment
+For `LOYALTY_CARD_POINTS`, the target `card_definition_id` must differ from every spending `card_definition_id` in `costs`.
 
-A reward's `costs` array can define a different point price per card definition, so the same reward can be connected to multiple point wallets – even across different programs – each with its own price. The reward itself doesn't carry stock; stock is set per program when the reward is assigned through the [Programs](/api-reference/loyalty-v2-programs-overview) batch assignment endpoint, and can be updated afterwards without going through the batch flow again.
+## Costs, limits, and program assignment
+
+A reward's `costs` array can define a different point price per card definition, so the same reward can be connected to multiple point wallets – even across different programs – each with its own price. A cost can also add member or customer `rules` and optional `tier_rules` that limit who can buy at that price (`tier_rules` defaults to `NO_REQUIREMENTS`).
+
+`purchase_limits` optionally caps how often a member can buy the reward (cooldown and frequency). When omitted, there is no cooldown and no frequency limit.
+
+The reward itself doesn't carry stock. Stock is set per program when the reward is assigned through the [Programs](/api-reference/loyalty-v2-programs-overview) batch assignment endpoint. The stock can be updated afterwards without going through the batch flow again.
 
 ## Validity and refunds
 
-A reward can define `validity_hours` to restrict when it's redeemable (defaulting to any time), and `refunds` behavior for what happens to spent points when a reward purchase is refunded.
+When omitted, `validity_hours` defaults to any time (`ANY_TIME`), and `refunds` defaults to `NONE`. A reward can still set daily validity windows, date bounds (`start_date` / `end_date`), and a `REFUNDABLE` refunds policy for what happens to spent points when a reward purchase is refunded.
 
 ## Lifecycle
 
-A reward can be created directly in `DRAFT` or `ACTIVE` status. From there, it follows the same three-state pattern as earning rules and tier structures: `DRAFT`/`INACTIVE` > `ACTIVE` with the [reward activate endpoint](/api-reference/rewards/activate-reward), and `ACTIVE` > `INACTIVE` with the [reward deactivate endpoint](/api-reference/rewards/deactivate-reward). While in `DRAFT`, every property can be updated; once active or inactive, only `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, and `costs` can still change. Deleting a reward moves it to a `DELETED` status.
+A reward is created as `DRAFT` unless `status` is set to `ACTIVE`. Update does not change `status`. Use [Activate reward](/api-reference/loyalty-rewards/activate-reward) to move `DRAFT` or `INACTIVE` to `ACTIVE`, and [Deactivate reward](/api-reference/loyalty-rewards/deactivate-reward) to move `ACTIVE` to `INACTIVE`.
 
-Voucherify records an activity for each change to a reward. To list the recorded activities, use [List reward activities](/api-reference/rewards/list-reward-activities).
+[Activate reward](/api-reference/loyalty-rewards/activate-reward) checks related resources before the status changes. Linked card definitions and tier structures used in cost tier rules must be `ACTIVE`. A digital reward campaign cannot be in `DRAFT`.
+
+While the reward is `DRAFT`, every property can be updated, including `type` and the type-specific object. Once it is `ACTIVE` or `INACTIVE`, an update may send only `name`, `metadata`, `refunds`, `validity_hours`, `start_date`, `end_date`, `costs`, and `purchase_limits`. Updates are partial: omitted properties keep their current values; `material`, `digital`, `validity_hours`, `purchase_limits`, and `costs` replace the stored value as a whole when sent; `metadata` is shallow-merged.
+
+[Delete reward](/api-reference/loyalty-rewards/delete-reward) sets `status` to `DELETED` and returns that reward. A reward that any program still references cannot be deleted until that assignment is removed (`resource_in_use`). List and get calls do not return a deleted reward.
+
+[List rewards](/api-reference/loyalty-rewards/list-rewards) returns `ACTIVE`, `INACTIVE`, and `DRAFT` rewards.
+
+Voucherify records an activity for each change to a reward. To list the recorded activities, use [List reward activities](/api-reference/loyalty-rewards/list-reward-activities).
 
 ## Redeeming and checking availability
 
-Members redeem rewards through the [member reward-purchase endpoint](/api-reference/programs/purchase-reward-with-points), which spends points from the card tied to the reward's cost configuration and can later be [refunded](/api-reference/programs/refund-reward-purchase). Before building a redemption flow, use the [Examine overview](/api-reference/loyalty-v2-examine-overview) endpoint to check which rewards a member can currently afford and why any others are unavailable.
+Members redeem rewards through the [member reward-purchase endpoint](/api-reference/programs/purchase-reward-with-points), which spends points from the card tied to the reward's cost configuration and can later be [refunded](/api-reference/programs/refund-reward-purchase). Before building a redemption flow, use [Examine rewards](/api-reference/examine/examine-rewards) to check which rewards a member can currently afford and why any others are unavailable. See also the [Examine overview](/api-reference/loyalty-v2-examine-overview).
 
 ## Related resources
 

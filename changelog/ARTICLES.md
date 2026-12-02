@@ -5,6 +5,22 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-02
+
+Updated `loyalty-v2-rewards-overview.mdx` with a note that distinguishes Loyalty v2 program rewards from v1 `/v1/rewards` (referral and legacy loyalty), including the `LOYALTY_POINTS` overlap with loyalty hub cards.
+
+Updated Loyalty v2 reward docs links to `/api-reference/loyalty-rewards/*` after the Mintlify URL split from v1 Rewards.
+
+- Updated `loyalty-v2-rewards-overview.mdx` and `rewards-activity-overview.mdx`.
+- Updated Loyalty activity reward event pages: created, updated, deleted, activated, deactivated.
+
+Updated `loyalty-v2-rewards-overview.mdx` against the verified Loyalty v2 rewards endpoints.
+
+- Documented material (`PRODUCT` / `SKU`) and digital (`DISCOUNT_COUPONS`, `GIFT_VOUCHERS`, `LOYALTY_CARD_POINTS`) subtypes, including the source vs target card rule for loyalty card points.
+- Added purchase limits, cost rules / tier rules, create defaults, activation dependency checks, soft-delete / `resource_in_use`, list statuses, and partial-update field rules (including `purchase_limits`).
+- Omitted the move-back-to-draft transition, matching benefits and tier structure overviews.
+- Pointed redeemability checks at Examine rewards.
+
 ## 2026-12-01
 
 Cross-linked Loyalty activity overview pages with the matching Loyalty v2 list-activities API reference endpoints.
