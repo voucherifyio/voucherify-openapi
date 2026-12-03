@@ -11097,6 +11097,304 @@
         ]
       }
     },
+    "/v2/loyalties/programs/{programId}/expiring-points": {
+      "parameters": [
+        {
+          "name": "programId",
+          "in": "path",
+          "required": true,
+          "description": "Identifies the loyalty program. Format `lprg_[a-f0-9]+`.",
+          "schema": {
+            "type": "string",
+            "pattern": "^lprg_[a-f0-9]+$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listProgramExpiringPoints",
+        "tags": [
+          "Programs"
+        ],
+        "summary": "List program expiring points buckets",
+        "description": "Returns a cursor-paginated list of `ACTIVE` point expiration buckets for every member in the program. Each bucket groups points that share an expiration date and expiration type, including points from separate transactions.\n\nThe list starts on the current project day. Earlier buckets are omitted.\n\nOptionally, filter by `card_definition_id` when the program has more than one point wallet, and by `expiration_date`. Order by `expiration_date`.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List card expiring points buckets](/api-reference/programs/list-card-expiring-points-buckets), which scopes the list to one member card.\n\nBucket IDs from this list are the `bucketId` for [Expire point bucket](/api-reference/programs/expire-point-bucket). That call also needs `memberId` and `cardId` from the bucket.\n\nA successful call records no activity.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Limits the page size to an integer from 1 to 100. Defaults to 10. A numeric string is accepted and rounded to the nearest integer.",
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Orders the results. Accepts one value or an array. Prefix a field with `-` for descending order. Defaults to `expiration_date`. Soonest expiration first. The same field cannot be used in both directions. Rows with the same sort value are then ordered by `id` ascending.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "expiration_date",
+                      "-expiration_date"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "expiration_date",
+                    "-expiration_date"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Continues pagination. Pass the `cursor.next` value from a previous response. Format `lcrspeb_[a-f0-9]+`. The cursor matches the filters and order of that response.",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^lcrspeb_[a-f0-9]+$"
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Filters the results. Pass a deep object, for example `filters[card_definition_id][conditions][$is]=lcdef_1297339938ae248cea`. Fields combine through `junction`, which defaults to `AND`. Omit `filters` to apply no field filter.",
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsExpiringPointsListRequestQuery"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cursor-paginated list of points expiration buckets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsExpiringPointsListResponseBody"
+                },
+                "examples": {
+                  "List of expiring points buckets": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": "lcpeb_12f5022f1ce873e0b4",
+                          "card_id": "lcrd_129741698b665ae2f6",
+                          "customer_id": "cust_zCwFz4PwbC2m0rUJOW8c2w1l",
+                          "card_definition_id": "lcdef_1297339938ae248cea",
+                          "program_id": "lprg_12974109bca65ae291",
+                          "card_type": "INDIVIDUAL",
+                          "member_id": "lmbr_129741698a265ae2f3",
+                          "points": {
+                            "total": 6
+                          },
+                          "expiration_date": "2026-08-29",
+                          "expiration_type": "ROLLING_EXPIRATION",
+                          "status": "ACTIVE",
+                          "created_at": "2026-08-28T10:38:10.405Z",
+                          "updated_at": null,
+                          "object": "card_points_bucket"
+                        },
+                        {
+                          "id": "lcpeb_12f5022f1ce873e0c1",
+                          "card_id": "lcrd_129741698b665ae2f9",
+                          "customer_id": "cust_a1b2c3d4e5f6g7h8i9j0",
+                          "card_definition_id": "lcdef_1297339938ae248ceb",
+                          "program_id": "lprg_12974109bca65ae291",
+                          "card_type": "INDIVIDUAL",
+                          "member_id": "lmbr_129741698a265ae2f8",
+                          "points": {
+                            "total": 40
+                          },
+                          "expiration_date": "2026-09-15",
+                          "expiration_type": "CALENDAR_EXPIRATION",
+                          "status": "ACTIVE",
+                          "created_at": "2026-08-28T11:02:44.100Z",
+                          "updated_at": null,
+                          "object": "card_points_bucket"
+                        }
+                      ],
+                      "cursor": {
+                        "next": "lcrspeb_12f5022f1ce873e0b5",
+                        "expires_at": "2026-09-04T10:38:10.405Z"
+                      },
+                      "object": "list"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query failed validation, the cursor is invalid or expired, or the cursor doesn't match the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid cursor format": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .cursor must match pattern \"^lcrspeb_[a-f0-9]+$\"",
+                      "request_id": "v-12f3be8e03ab12dbfb"
+                    }
+                  },
+                  "Cursor invalid or expired": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_or_expired_cursor",
+                      "message": "Invalid or expired cursor",
+                      "details": "The provided cursor is invalid or has expired",
+                      "request_id": "v-12f3be8e03ab12dbfc"
+                    }
+                  },
+                  "Cursor does not match query": {
+                    "value": {
+                      "code": 400,
+                      "key": "cursor_and_query_mismatch",
+                      "message": "Cursor and query mismatch",
+                      "details": "The provided cursor does not match the query, either the cursor is invalid or the query has changed",
+                      "request_id": "v-12f3be8e03ab12dbfd"
+                    }
+                  },
+                  "Limit too high": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be greater than 100",
+                      "request_id": "v-12f3be8e03ab12dbfe"
+                    }
+                  },
+                  "Limit too low": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be lower than 1",
+                      "request_id": "v-12f3be8e03ab12dbff"
+                    }
+                  },
+                  "Unsupported order value": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .order must be equal to one of the allowed values [ expiration_date, -expiration_date ]",
+                      "request_id": "v-12f3be8e03ab12dc00"
+                    }
+                  },
+                  "Conflicting order values": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Query cannot be ordered by 'expiration_date' and '-expiration_date' at the same time",
+                      "request_id": "v-12f3be8e03ab12dc01"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f5429f4c4bf7b2",
+                      "request_id": "v-12d749a01991f0e278",
+                      "resource_id": "lprg_128f5429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program id pattern mismatch": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-12d749a01991f0e279",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Internal server error": {
+                    "value": {
+                      "code": 500,
+                      "key": "api_error",
+                      "message": "Something went wrong. Don't worry, your campaigns are still safe and the Voucherify Team has been notified. Check out our Help Center and forums for help, or head back to home."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-App-Id": [],
+            "X-App-Token": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/v2/loyalties/programs/{programId}/reports/spending/daily": {
       "parameters": [
         {
@@ -28253,6 +28551,42 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/CardPendingPointsListResponse"
+          }
+        ]
+      },
+      "LoyaltiesProgramsExpiringPointsListRequestQuery": {
+        "title": "Loyalties Programs Expiring Points List Request Query",
+        "description": "Request query schema for **GET** `/v2/loyalties/programs/{programId}/expiring-points`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CardPointsListQuery"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "expiration_date": {
+                "description": "Filters by expiration date (date conditions).",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DateFilter"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "LoyaltiesProgramsExpiringPointsListResponseBody": {
+        "title": "Loyalties Programs Expiring Points List Response Body",
+        "type": "object",
+        "description": "Response body schema for **GET** `/v2/loyalties/programs/{programId}/expiring-points`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CardExpiringPointsListResponse"
           }
         ]
       },
