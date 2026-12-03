@@ -11727,6 +11727,321 @@
         ]
       }
     },
+    "/v2/loyalties/programs/{programId}/tiers/transactions": {
+      "parameters": [
+        {
+          "name": "programId",
+          "in": "path",
+          "required": true,
+          "description": "Identifies the loyalty program. Format `lprg_[a-f0-9]+`.",
+          "schema": {
+            "type": "string",
+            "pattern": "^lprg_[a-f0-9]+$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listProgramTierTransactions",
+        "tags": [
+          "Programs"
+        ],
+        "summary": "List program tier transactions",
+        "description": "Returns a cursor-paginated list of tier transactions for every member in the program: joins, leaves, upgrades, downgrades, expiration changes, and evaluation refreshes.\n\nFilter by `card_id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List member tier transactions](/api-reference/programs/list-member-tier-transactions), which scopes the list to one member.\n\nA successful call records no activity.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Limits the page size to an integer from 1 to 100. Defaults to 10. A numeric string is accepted and rounded to the nearest integer.",
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Orders the results. Accepts one value or an array. Prefix a field with `-` for descending order. Defaults to `-id`. Newest first. The same field cannot be used in both directions.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "-id",
+                      "id"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "-id",
+                    "id"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Continues pagination. Pass the `cursor.next` value from a previous response. Format `lcrsttx_[a-f0-9]+`. The cursor matches the filters and order of that response.",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^lcrsttx_[a-f0-9]+$"
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Filters the results. Pass a deep object, for example `filters[card_definition_id][conditions][$is]=lcdef_128f4a88414c4bed69`. Fields combine through `junction`, which defaults to `AND`. Omit `filters` to apply no field filter.",
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsTiersTransactionsListRequestQuery"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cursor-paginated list of tier transactions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsTiersTransactionsListResponseBody"
+                },
+                "examples": {
+                  "List of tier transactions": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": "lttx_12fa3c024b476799e1",
+                          "card_id": "lcrd_128f962dbd8c4ba5e1",
+                          "program_id": "lprg_128f58429f4c4bf7b2",
+                          "member_id": "lmbr_128f962dbc8c4ba5dc",
+                          "card_definition_id": "lcdef_128f4a88414c4bed69",
+                          "tier_structure_id": "lts_128f4b460e4c4bedf6",
+                          "tier_id": "lt_128f4b46808c4bee07",
+                          "type": "UPGRADED",
+                          "details": {
+                            "points": 500,
+                            "tier_from": "lt_128f4b46400c4bedfb",
+                            "tier_to": "lt_128f4b46808c4bee07",
+                            "origin": {
+                              "type": "card_operations",
+                              "card_transaction_ids": [
+                                "lctx_12fa3c0169a025a387"
+                              ]
+                            },
+                            "rejection": null,
+                            "start_at": null,
+                            "expires_at": null
+                          },
+                          "status": "APPROVED",
+                          "created_at": "2026-09-02T12:03:12.301Z",
+                          "updated_at": "2026-09-02T12:03:12.908Z",
+                          "object": "tier_transaction"
+                        },
+                        {
+                          "id": "lttx_12fa3c024b476799e2",
+                          "card_id": "lcrd_128f962dbd8c4ba5e2",
+                          "program_id": "lprg_128f58429f4c4bf7b2",
+                          "member_id": "lmbr_128f962dbc8c4ba5dd",
+                          "card_definition_id": "lcdef_128f4a88414c4bed69",
+                          "tier_structure_id": "lts_128f4b460e4c4bedf6",
+                          "tier_id": "lt_128f4b46400c4bedfb",
+                          "type": "JOINED",
+                          "details": {
+                            "points": 100,
+                            "tier_from": null,
+                            "tier_to": "lt_128f4b46400c4bedfb",
+                            "origin": {
+                              "type": "card_operations",
+                              "card_transaction_ids": [
+                                "lctx_12fa3c0169a025a388"
+                              ]
+                            },
+                            "rejection": null,
+                            "start_at": null,
+                            "expires_at": null
+                          },
+                          "status": "APPROVED",
+                          "created_at": "2026-09-02T11:55:01.100Z",
+                          "updated_at": "2026-09-02T11:55:01.800Z",
+                          "object": "tier_transaction"
+                        }
+                      ],
+                      "cursor": null,
+                      "object": "list"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query failed validation, the cursor is invalid or expired, or the cursor doesn't match the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid cursor format": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .cursor must match pattern \"^lcrsttx_[a-f0-9]+$\"",
+                      "request_id": "v-130db36510c5e2759a"
+                    }
+                  },
+                  "Cursor invalid or expired": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_or_expired_cursor",
+                      "message": "Invalid or expired cursor",
+                      "details": "The provided cursor is invalid or has expired",
+                      "request_id": "v-130db36510c5e2759b"
+                    }
+                  },
+                  "Cursor does not match query": {
+                    "value": {
+                      "code": 400,
+                      "key": "cursor_and_query_mismatch",
+                      "message": "Cursor and query mismatch",
+                      "details": "The provided cursor does not match the query, either the cursor is invalid or the query has changed",
+                      "request_id": "v-130db36510c5e2759c"
+                    }
+                  },
+                  "Limit too high": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be greater than 100",
+                      "request_id": "v-130db36510c5e2759d"
+                    }
+                  },
+                  "Limit too low": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be lower than 1",
+                      "request_id": "v-130db36510c5e2759e"
+                    }
+                  },
+                  "Unsupported order value": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .order must be equal to one of the allowed values [ -id, id ]",
+                      "request_id": "v-130db36510c5e2759f"
+                    }
+                  },
+                  "Conflicting order values": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Query cannot be ordered by 'id' and '-id' at the same time",
+                      "request_id": "v-130db36510c5e275a0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f58429f4c4bf7b2",
+                      "request_id": "v-130db30e15859652a6",
+                      "resource_id": "lprg_128f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program id pattern mismatch": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-12d749a01991f0e279",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Internal server error": {
+                    "value": {
+                      "code": 500,
+                      "key": "api_error",
+                      "message": "Something went wrong. Don't worry, your campaigns are still safe and the Voucherify Team has been notified. Check out our Help Center and forums for help, or head back to home."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-App-Id": [],
+            "X-App-Token": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/v2/loyalties/programs/{programId}/reports/spending/daily": {
       "parameters": [
         {
@@ -28985,6 +29300,72 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/CardTransactionListResponse"
+          }
+        ]
+      },
+      "LoyaltiesProgramsTiersTransactionsListRequestQuery": {
+        "title": "Loyalties Programs Tiers Transactions List Request Query",
+        "type": "object",
+        "description": "Request query schema for **GET** `/v2/loyalties/programs/{programId}/tiers/transactions`.",
+        "properties": {
+          "junction": {
+            "description": "Joins the field filters. Allowed values are `AND` and `OR`. Defaults to `AND`.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AND",
+                  "OR"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "card_id": {
+            "description": "Filters by loyalty card ID. Format `lcrd_[a-f0-9]+`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltiesProgramsMembersTiersTransactionsListRequestQueryCardId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "card_definition_id": {
+            "description": "Filters by card definition ID. Format `lcdef_[a-f0-9]+`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltiesProgramsMembersTiersTransactionsListRequestQueryCardDefinitionId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "description": "Filters by creation date.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TransactionFilterDateConditions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoyaltiesProgramsTiersTransactionsListResponseBody": {
+        "title": "Loyalties Programs Tiers Transactions List Response Body",
+        "type": "object",
+        "description": "Response body schema for **GET** `/v2/loyalties/programs/{programId}/tiers/transactions`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MemberTierTransactionListResponse"
           }
         ]
       },
@@ -50430,7 +50811,7 @@
               "string",
               "null"
             ],
-            "description": "Reason for the transaction (e.g. the reason provided in a manual adjustment request)."
+            "description": "Reason for the transaction. For example, the reason provided in a manual adjustment request, Voucherify-generated message, or program name and earning rule triggered."
           },
           "rejection": {
             "description": "Rejection details when the transaction was rejected, or `null`.",
