@@ -12,6 +12,14 @@ Documented Loyalty Hub `LOYALTY_POINTS` grant fields on customer reward webhook 
 - Updated `EventCustomerRewarded` and `EventCustomerRewardedData` `balance` descriptions for loyalty hub cards. Documented `balance.amount` as an integer in the smallest currency unit.
 - Corrected `EventCustomerRewardRedemptions` and `EventCustomerRewardRedemptionsBase` `balance` to an object with `amount` and `points`, and documented `source` as `{ id, type }`.
 
+Documented GET `/v2/loyalties/programs/{programId}/expiring-points`.
+
+- Added `LoyaltiesProgramsExpiringPointsListRequestQuery` and `LoyaltiesProgramsExpiringPointsListResponseBody`. Cursor pagination uses `lcrspeb_[a-f0-9]+`.
+- Documented program-wide `ACTIVE` expiration buckets from the current project day onward, with optional `card_definition_id` and `expiration_date` filters and ordering by `expiration_date`.
+- Linked bucket `id` values to POST `.../expiring-points/{bucketId}/expire` (requires `memberId` and `cardId` from each row). Distinguished the endpoint from the card-scoped expiring-points list.
+- Added `200`, `400`, `404`, and `500` responses with examples (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`, and program `not_found`).
+- Clarified `CardBucketBase` id field descriptions and `CardPointsBucket.status` (list endpoints return only `ACTIVE` buckets). Expanded `expiration_date` filter wording on `LoyaltiesProgramsExpiringPointsListRequestQuery`.
+
 ## 2026-12-02
 
 Documented GET `/v2/loyalties/programs/{programId}/reports/daily-tasks/summary`.
