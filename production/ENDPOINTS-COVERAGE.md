@@ -427,6 +427,7 @@
 | /v2/loyalties/programs/{programId}/members/{memberId}/earning-rules/{earningRuleId}/reports/daily       | get    | List member earning-rule daily reports         | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/pending-points                                                       | get    | List program pending point buckets             |                                      |               |
 | /v2/loyalties/programs/{programId}/expiring-points                                                      | get    | List program expiring points buckets           |                                      |               |
+| /v2/loyalties/programs/{programId}/cards/transactions                                                   | get    | List program card transactions                 |                                      |               |
 | /v2/loyalties/programs/{programId}/reports/spending/daily                                               | get    | List program spending daily reports            | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/spending/summary                                             | get    | List program spending summary reports          | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/tiers/daily                                                  | get    | List program tiers daily reports               | <font color='green'>supported</font> |               |

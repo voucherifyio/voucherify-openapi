@@ -20,6 +20,18 @@ Documented GET `/v2/loyalties/programs/{programId}/expiring-points`.
 - Added `200`, `400`, `404`, and `500` responses with examples (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`, and program `not_found`).
 - Clarified `CardBucketBase` id field descriptions and `CardPointsBucket.status` (list endpoints return only `ACTIVE` buckets). Expanded `expiration_date` filter wording on `LoyaltiesProgramsExpiringPointsListRequestQuery`.
 
+Documented GET `/v2/loyalties/programs/{programId}/cards/transactions`.
+
+- Added `LoyaltiesProgramsCardsTransactionsListRequestQuery` and `LoyaltiesProgramsCardsTransactionsListResponseBody` (cursor `lcrsctx_[a-f0-9]+`, items are `card_transaction`).
+- Documented program-wide card transactions with optional filters on `id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/cards/{cardId}/transactions`, which scopes the list to one card.
+- Added `200`, `400`, `404`, and `500` response examples.
+
+Updated `CardTransactionDetails.metadata` on card transaction responses.
+
+- Documented known keys by transaction family (earning, event-based pending activation, referral) and set `additionalProperties` to `true`.
+- Added optional property definitions and ID patterns where the platform uses fixed formats (`lern_`, `lernei_`, `lprg_`, `lmbr_`, `rew_`, `rewa_`, `camp_`). Left `event_id` without a pattern because source events use multiple ID formats.
+
 ## 2026-12-02
 
 Documented GET `/v2/loyalties/programs/{programId}/reports/daily-tasks/summary`.

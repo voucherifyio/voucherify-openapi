@@ -6009,7 +6009,63 @@
           },
           "metadata": {
             "type": "object",
-            "description": "Transaction metadata (empty object when none).",
+            "description": "Transaction metadata. Empty object when none. Known keys depend on the transaction `type` and source:\n\n- Earning (`POINTS_EARNED`, `PENDING_POINTS_ADDED`): `earning_rule_id`, `earning_item_id`, `program_id`, `member_id`, `event_id`.\n- Event-based pending activation (`PENDING_POINTS_ACTIVATED`): `custom_event`.\n- Referral (`REFERRER_POINTS_EARNED`, `REFEREE_POINTS_EARNED`): pass-through award metadata, typically `reward_id`, `assignment_id`, `campaign_id`.\n- Many other types omit metadata and return `{}`.\n\nAdditional keys may appear; this object is open.",
+            "properties": {
+              "earning_rule_id": {
+                "type": "string",
+                "pattern": "^lern_[a-f0-9]+$",
+                "description": "Earning rule that produced the points. Format `lern_[a-f0-9]+`. Present on earning transactions.",
+                "nullable": true
+              },
+              "earning_item_id": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^lernei_[a-f0-9]+$",
+                "description": "Earning rule item that produced the points, or `null` when none applies. Format `lernei_[a-f0-9]+`."
+              },
+              "program_id": {
+                "type": "string",
+                "pattern": "^lprg_[a-f0-9]+$",
+                "description": "Loyalty program ID from the earning context. Format `lprg_[a-f0-9]+`.",
+                "nullable": true
+              },
+              "member_id": {
+                "type": "string",
+                "pattern": "^lmbr_[a-f0-9]+$",
+                "description": "Member ID from the earning context. Format `lmbr_[a-f0-9]+`.",
+                "nullable": true
+              },
+              "event_id": {
+                "type": "string",
+                "description": "Source event ID that triggered the earning. Custom events commonly use the `evcus_` prefix; other triggers use their own ID formats.",
+                "nullable": true
+              },
+              "custom_event": {
+                "type": "object",
+                "description": "Custom event that activated pending points (`PENDING_POINTS_ACTIVATED` event-based path).",
+                "additionalProperties": true,
+                "nullable": true
+              },
+              "reward_id": {
+                "type": "string",
+                "pattern": "^rew_[a-zA-Z0-9]+$",
+                "description": "Classic reward ID from referral award metadata (`REFERRER_POINTS_EARNED` / `REFEREE_POINTS_EARNED`). Format `rew_[a-zA-Z0-9]+`.",
+                "nullable": true
+              },
+              "assignment_id": {
+                "type": "string",
+                "pattern": "^rewa_[a-zA-Z0-9]+$",
+                "description": "Classic reward assignment ID from referral award metadata. Format `rewa_[a-zA-Z0-9]+`.",
+                "nullable": true
+              },
+              "campaign_id": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^camp_[a-zA-Z0-9]+$",
+                "description": "Campaign ID from referral award metadata, or `null` when the award source has no campaign. Format `camp_[a-zA-Z0-9]+`."
+              }
+            },
+            "additionalProperties": true,
             "nullable": true
           },
           "points": {
