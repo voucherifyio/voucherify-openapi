@@ -11,6 +11,11 @@ Documented GET `/v2/loyalties/programs/{programId}/reports/daily-tasks/summary`.
 - Added the all-time daily-tasks summary report: one `program_daily_tasks_summary_report` row with `points_expirations`, `points_activations`, `points_cancellations`, and `tier_recalculations`, or an empty `data` array.
 - Documented that `start_date`, `end_date`, `resolution`, `limit`, `order`, and `filters` are not query parameters.
 - Added `200`, `404`, and `500` responses with examples. Distinguishes the endpoint from GET `.../reports/daily-tasks/daily`.
+Verified and updated GET `/v2/loyalties/programs/{programId}/pending-points`.
+
+- Clarified `CardPendingPointsBucket.status`: list endpoints always return `PENDING` (enum values unchanged).
+- Expanded `400` examples for cursor format (`^lcrscppb_[a-f0-9]+$`), limit bounds, unsupported `order` values, and conflicting order fields.
+- Added a `404` `not_found` example for a path id that does not match `lprg_[a-f0-9]+`.
 
 Pinned Loyalty v2 reward operation docs URLs under `/api-reference/loyalty-rewards/*` with `x-mint.href`, so they no longer share Mintlify path slugs with v1 `/v1/rewards`.
 

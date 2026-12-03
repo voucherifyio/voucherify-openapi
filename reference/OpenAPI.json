@@ -12270,6 +12270,13 @@
             "type": "string",
             "description": "Reward name."
           },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CAMPAIGN"
+            ],
+            "description": "Reward type. Optional when `parameters.campaign` is present; Voucherify infers `CAMPAIGN`."
+          },
           "parameters": {
             "$ref": "#/components/schemas/RewardsCreateRequestBodyDigitalParameters"
           },
@@ -12291,6 +12298,13 @@
             "type": "string",
             "description": "Reward name."
           },
+          "type": {
+            "type": "string",
+            "enum": [
+              "COIN"
+            ],
+            "description": "Reward type. Optional when `parameters.coin` is present; Voucherify infers `COIN`."
+          },
           "parameters": {
             "$ref": "#/components/schemas/RewardsCreateRequestBodyPayWithPointsParameters"
           },
@@ -12311,6 +12325,13 @@
           "name": {
             "type": "string",
             "description": "Reward name."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MATERIAL"
+            ],
+            "description": "Reward type. Optional when `parameters.product` is present; Voucherify infers `MATERIAL`."
           },
           "parameters": {
             "$ref": "#/components/schemas/RewardsCreateRequestBodyMaterialParameters"
@@ -12895,6 +12916,13 @@
             "type": "string",
             "description": "The campaign ID of the campaign to which the reward is to be assigned."
           },
+          "related_object_type": {
+            "type": "string",
+            "enum": [
+              "campaign"
+            ],
+            "description": "Related object type. Optional when `campaign` is present; Voucherify infers `campaign`."
+          },
           "parameters": {
             "type": "object",
             "description": "Defines the cost of the reward.",
@@ -12936,6 +12964,13 @@
           "campaign": {
             "type": "string",
             "description": "The campaign ID of the campaign to which the reward is to be assigned."
+          },
+          "related_object_type": {
+            "type": "string",
+            "enum": [
+              "campaign"
+            ],
+            "description": "Related object type. Optional when `campaign` is present; Voucherify infers `campaign`."
           },
           "validation_rules": {
             "type": "array",
@@ -43439,7 +43474,7 @@
             "description": "New fixed price of an item. Value is multiplied by 100 to precisely represent 2 decimal places. For example, a $10 price is written as 1000. In case of the fixed price being calculated by the formula, i.e. the price_formula parameter is present in the fixed price definition, this value becomes the fallback value. Such that in a case where the formula cannot be calculated due to missing metadata, for example, this value will be used as the fixed price."
           },
           "price_formula": {
-            "type": "number",
+            "type": "string",
             "description": "Formula used to dynamically calculate the discounted price of an item."
           },
           "effect": {
@@ -73427,6 +73462,26 @@
         "title": "V2 Loyalties Programs Members Cards Pending Points List Response Body",
         "type": "object",
         "description": "Response body schema for **GET** `/v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/pending-points`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CardPendingPointsListResponse"
+          }
+        ]
+      },
+      "LoyaltiesProgramsPendingPointsListRequestQuery": {
+        "title": "Loyalties Programs Pending Points List Request Query",
+        "description": "Request query schema for **GET** `/v2/loyalties/programs/{programId}/pending-points`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CardPointsListQuery"
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "LoyaltiesProgramsPendingPointsListResponseBody": {
+        "title": "Loyalties Programs Pending Points List Response Body",
+        "type": "object",
+        "description": "Response body schema for **GET** `/v2/loyalties/programs/{programId}/pending-points`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/CardPendingPointsListResponse"
@@ -160699,6 +160754,319 @@
                       "request_id": "v-131e61ff0dc2645085",
                       "resource_id": "missing",
                       "resource_type": "earning_rule"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Internal server error": {
+                    "value": {
+                      "code": 500,
+                      "key": "api_error",
+                      "message": "Something went wrong. Don't worry, your campaigns are still safe and the Voucherify Team has been notified. Check out our Help Center and forums for help, or head back to home."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-App-Id": [],
+            "X-App-Token": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v2/loyalties/programs/{programId}/pending-points": {
+      "parameters": [
+        {
+          "name": "programId",
+          "in": "path",
+          "required": true,
+          "description": "Identifies the loyalty program. Format `lprg_[a-f0-9]+`.",
+          "schema": {
+            "type": "string",
+            "pattern": "^lprg_[a-f0-9]+$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listProgramPendingPoints",
+        "tags": [
+          "LV2-Programs"
+        ],
+        "summary": "List program pending point buckets",
+        "description": "Returns a cursor-paginated list of pending point buckets for every member in the program. Every bucket has status `PENDING`. Pending points wait for activation (`PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`), following the card definition.\n\nThe list starts on the next project day. The current day's bucket is omitted because it's still accumulating.\n\nOptionally, filter by `card_definition_id` when the program has more than one point wallet. Order by `date`.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List card pending point buckets](/api-reference/programs/list-card-pending-point-buckets), which scopes the list to one member card.\n\nBucket IDs from this list are the `bucketId` for [Activate pending point bucket](/api-reference/programs/activate-pending-point-bucket) and [Cancel pending point bucket](/api-reference/programs/cancel-pending-point-bucket).\n\nA successful call records no activity.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Limits the page size to an integer from 1 to 100. Defaults to 10. A numeric string is accepted and rounded to the nearest integer.",
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Orders the results. Accepts one value or an array. Prefix a field with `-` for descending order. Defaults to `date`. Soonest activation first. The same field cannot be used in both directions. Rows with the same sort value are then ordered by `id` ascending.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "date",
+                      "-date"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "date",
+                    "-date"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Continues pagination. Pass the `cursor.next` value from a previous response. Format `lcrscppb_[a-f0-9]+`. The cursor matches the filters and order of that response.",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^lcrscppb_[a-f0-9]+$"
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "description": "Filters the results. Pass a deep object, for example `filters[card_definition_id][conditions][$is]=lcdef_128f495f720c4bec8c`. Fields combine through `junction`, which defaults to `AND`. Omit `filters` to apply no field filter.",
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsPendingPointsListRequestQuery"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cursor-paginated list of pending point buckets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsPendingPointsListResponseBody"
+                },
+                "examples": {
+                  "List of pending point buckets": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": "lcppb_137d1015e794a9e758",
+                          "card_id": "lcrd_128f962dbd8c4ba5e1",
+                          "card_definition_id": "lcdef_128f4a88414c4bed69",
+                          "program_id": "lprg_128f58429f4c4bf7b2",
+                          "card_type": "INDIVIDUAL",
+                          "member_id": "lmbr_128f962dbc8c4ba5dc",
+                          "points": {
+                            "total": 150
+                          },
+                          "date": "2026-12-13",
+                          "type": "PERIOD_BASED",
+                          "status": "PENDING",
+                          "created_at": "2026-12-02T17:52:19.445Z",
+                          "updated_at": null,
+                          "object": "card_pending_points_bucket"
+                        },
+                        {
+                          "id": "lcppb_137d10161f94a9e75c",
+                          "card_id": "lcrd_128f962dbd8c4ba5df",
+                          "card_definition_id": "lcdef_128f495f720c4bec8c",
+                          "program_id": "lprg_128f58429f4c4bf7b2",
+                          "card_type": "INDIVIDUAL",
+                          "member_id": "lmbr_128f962dbc8c4ba5dc",
+                          "points": {
+                            "total": 10
+                          },
+                          "date": "2026-12-13",
+                          "type": "PERIOD_BASED",
+                          "status": "PENDING",
+                          "created_at": "2026-12-02T17:52:19.703Z",
+                          "updated_at": null,
+                          "object": "card_pending_points_bucket"
+                        },
+                        {
+                          "id": "lcppb_138a328e08ab9547fc",
+                          "card_id": "lcrd_12fa668cdbe025dac6",
+                          "card_definition_id": "lcdef_128f49963c0c4becb7",
+                          "program_id": "lprg_128f58429f4c4bf7b2",
+                          "card_type": "INDIVIDUAL",
+                          "member_id": "lmbr_12fa668cda6025dac2",
+                          "points": {
+                            "total": 20
+                          },
+                          "date": "2026-12-23",
+                          "type": "FIXED_DATES",
+                          "status": "PENDING",
+                          "created_at": "2026-10-08T07:43:10.653Z",
+                          "updated_at": null,
+                          "object": "card_pending_points_bucket"
+                        }
+                      ],
+                      "cursor": {
+                        "next": "lcrscppb_136fb597815e42e9ec",
+                        "expires_at": "2026-12-02T18:06:41.605Z"
+                      },
+                      "object": "list"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query failed validation, the cursor is invalid or expired, or the cursor doesn't match the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid cursor format": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .cursor must match pattern \"^lcrscppb_[a-f0-9]+$\"",
+                      "request_id": "v-12d75fbdd02d464374"
+                    }
+                  },
+                  "Cursor invalid or expired": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_or_expired_cursor",
+                      "message": "Invalid or expired cursor",
+                      "details": "The provided cursor is invalid or has expired",
+                      "request_id": "v-12d75fbdd02d464373"
+                    }
+                  },
+                  "Cursor does not match query": {
+                    "value": {
+                      "code": 400,
+                      "key": "cursor_and_query_mismatch",
+                      "message": "Cursor and query mismatch",
+                      "details": "The provided cursor does not match the query, either the cursor is invalid or the query has changed",
+                      "request_id": "v-12d75fbdd02d464375"
+                    }
+                  },
+                  "Limit too high": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be greater than 100",
+                      "request_id": "v-12d75fbdd02d464376"
+                    }
+                  },
+                  "Limit too low": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be lower than 1",
+                      "request_id": "v-12d75fbdd02d464377"
+                    }
+                  },
+                  "Unsupported order value": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .order must be equal to one of the allowed values [ date, -date ]",
+                      "request_id": "v-12d75fbdd02d464378"
+                    }
+                  },
+                  "Conflicting order values": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Query cannot be ordered by 'date' and '-date' at the same time",
+                      "request_id": "v-12d75fbdd02d464379"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f5429f4c4bf7b2",
+                      "request_id": "v-12d749a01991f0e278",
+                      "resource_id": "lprg_128f5429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program id pattern mismatch": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-12d749a01991f0e279",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
                     }
                   }
                 }
