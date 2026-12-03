@@ -27,10 +27,19 @@ Documented GET `/v2/loyalties/programs/{programId}/cards/transactions`.
 - Distinguished the endpoint from GET `.../members/{memberId}/cards/{cardId}/transactions`, which scopes the list to one card.
 - Added `200`, `400`, `404`, and `500` response examples.
 
+Documented GET `/v2/loyalties/programs/{programId}/tiers/transactions`.
+
+- Added `LoyaltiesProgramsTiersTransactionsListRequestQuery` and `LoyaltiesProgramsTiersTransactionsListResponseBody` (reuses `MemberTierTransactionListResponse`; cursor `lcrsttx_[a-f0-9]+`).
+- Documented program-wide tier transactions (joins, leaves, upgrades, downgrades, expiration changes, evaluation refreshes) with optional filters on `card_id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/tiers/transactions`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
 Updated `CardTransactionDetails.metadata` on card transaction responses.
 
 - Documented known keys by transaction family (earning, event-based pending activation, referral) and set `additionalProperties` to `true`.
 - Added optional property definitions and ID patterns where the platform uses fixed formats (`lern_`, `lernei_`, `lprg_`, `lmbr_`, `rew_`, `rewa_`, `camp_`). Left `event_id` without a pattern because source events use multiple ID formats.
+
+Updated `CardTransactionDetails.reason` to cover manual adjustment text, Voucherify-generated messages, and program name plus earning rule wording.
 
 ## 2026-12-02
 
