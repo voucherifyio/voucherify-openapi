@@ -4,6 +4,14 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-03
+
+Documented Loyalty Hub `LOYALTY_POINTS` grant fields on customer reward webhook schemas.
+
+- Added `LoyaltyPointsGrant` and `loyalty_points` on `SimpleRedemptionRewardResult` (`program`, `member`, `card`, `points`). Present on `customer.rewarded` and reward-redemption completed events; omitted on created and pending.
+- Updated `EventCustomerRewarded` and `EventCustomerRewardedData` `balance` descriptions for loyalty hub cards. Documented `balance.amount` as an integer in the smallest currency unit.
+- Corrected `EventCustomerRewardRedemptions` and `EventCustomerRewardRedemptionsBase` `balance` to an object with `amount` and `points`, and documented `source` as `{ id, type }`.
+
 ## 2026-12-02
 
 Documented GET `/v2/loyalties/programs/{programId}/reports/daily-tasks/summary`.
