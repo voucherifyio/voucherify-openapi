@@ -95355,6 +95355,82 @@
           "object"
         ]
       },
+      "ProgramDailyTasksSummaryReport": {
+        "type": "object",
+        "description": "All-time counts of nightly tasks the job has already finished for the program. Counters with no finished tasks are 0. Scheduled activations and expirations are not included.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^lpdts_[a-f0-9]+$",
+            "description": "Identifies the summary row. Format `lpdts_[a-f0-9]+`."
+          },
+          "points_expirations": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Counts point expirations the nightly job has already finished. A future expiration date is not included."
+          },
+          "points_activations": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Counts pending-point activations the nightly job has already finished. Pending points that are still waiting are not included."
+          },
+          "points_cancellations": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Counts `EVENT_BASED` pending-point cancellations the nightly job has completed."
+          },
+          "tier_recalculations": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Counts cards the nightly job recalculated that produced at least one tier transaction."
+          },
+          "object": {
+            "type": "string",
+            "const": "program_daily_tasks_summary_report",
+            "description": "Object type marker. Always `program_daily_tasks_summary_report`."
+          }
+        },
+        "required": [
+          "id",
+          "points_expirations",
+          "points_activations",
+          "points_cancellations",
+          "tier_recalculations",
+          "object"
+        ]
+      },
+      "DailyTasksReportSummaryResponse": {
+        "type": "object",
+        "description": "Program daily tasks summary report result.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "List of all-time counts of nightly tasks that have been already finished for the program. Contains one row when activity was recorded, ordered by `id` descending. Counters with no finished tasks are 0. Scheduled activations and expirations are not included.",
+            "items": {
+              "$ref": "#/components/schemas/ProgramDailyTasksSummaryReport"
+            }
+          },
+          "object": {
+            "type": "string",
+            "const": "report",
+            "description": "Object type marker. Always `report`."
+          }
+        },
+        "required": [
+          "data",
+          "object"
+        ]
+      },
+      "LoyaltiesProgramsReportsDailyTasksSummaryListResponseBody": {
+        "title": "Loyalties Programs Reports Daily Tasks Summary List Response Body",
+        "type": "object",
+        "description": "Response body schema for **GET** `/v2/loyalties/programs/{programId}/reports/daily-tasks/summary`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DailyTasksReportSummaryResponse"
+          }
+        ]
+      },
       "MembersReportDailyEntry": {
         "type": "object",
         "description": "Member and card changes for one aggregation period. Counters that did not change in the period are 0.",
@@ -163346,6 +163422,116 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/v2/loyalties/programs/{programId}/reports/daily-tasks/summary": {
+      "parameters": [
+        {
+          "name": "programId",
+          "in": "path",
+          "required": true,
+          "description": "Identifies the loyalty program. Format `lprg_[a-f0-9]+`.",
+          "schema": {
+            "type": "string",
+            "pattern": "^lprg_[a-f0-9]+$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listProgramDailyTasksSummaryReports",
+        "tags": [
+          "LV2-Programs"
+        ],
+        "summary": "List program daily tasks summary reports",
+        "description": "Returns all-time counts of nightly tasks the job has already finished for the program.\n\nThe response contains one row when activity was recorded, and an empty `data` array otherwise. This method has no query parameters or filters.\n\nDoes not list what is scheduled. Pending points, activation dates, and expiration dates that are still waiting do not appear. A count is stored on the date the job finishes the task. Tasks finished before this report existed are not included.\n\nDistinct from **List program daily task reports**, which returns the same counters per date period.\n\nReturns `404` when the program does not exist.\n\nA successful call records no activity.",
+        "responses": {
+          "200": {
+            "description": "Program daily tasks summary report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsReportsDailyTasksSummaryListResponseBody"
+                },
+                "examples": {
+                  "Summary daily tasks report": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": "lpdts_12d8b27ab4e0fcb6e1",
+                          "points_expirations": 5,
+                          "points_activations": 1,
+                          "points_cancellations": 1,
+                          "tier_recalculations": 1,
+                          "object": "program_daily_tasks_summary_report"
+                        }
+                      ],
+                      "object": "report"
+                    }
+                  },
+                  "Empty daily tasks summary report": {
+                    "value": {
+                      "data": [],
+                      "object": "report"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Program not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f58429fc4bf7b2",
+                      "request_id": "v-131e4b76ad2e099010",
+                      "resource_id": "lprg_128f58429fc4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id missing",
+                      "request_id": "v-131e4b76ad2e099011",
+                      "resource_id": "missing",
+                      "resource_type": "program"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Internal server error": {
+                    "value": {
+                      "code": 500,
+                      "key": "api_error",
+                      "message": "Something went wrong. Don't worry, your campaigns are still safe and the Voucherify Team has been notified. Check out our Help Center and forums for help, or head back to home."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v2/loyalties/programs/{programId}/reports/members/daily": {
