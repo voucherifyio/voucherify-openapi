@@ -441,6 +441,68 @@
       }
     },
     "schemas": {
+      "LoyaltyPointsGrant": {
+        "title": "Loyalty Points Grant",
+        "type": "object",
+        "description": "Destination of a `LOYALTY_POINTS` reward on a `v2/loyalties` (loyalty hub) card after the points are granted. Present on `customer.rewarded` and on reward-redemption completed events. Absent on created and pending while the card is not resolved yet.",
+        "properties": {
+          "points": {
+            "type": "integer",
+            "description": "Number of points granted to the loyalty hub card."
+          },
+          "program": {
+            "type": "object",
+            "description": "Loyalty hub program that received the points.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique loyalty hub program ID.",
+                "example": "lprg_18f58429f4c4bf7b2",
+                "pattern": "^lprg_[a-f0-9]+$"
+              },
+              "name": {
+                "type": "string",
+                "description": "Program name. Omitted when the program lookup fails at event publish time."
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "member": {
+            "type": "object",
+            "description": "Program member that owns the card.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique loyalty hub member ID."
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "card": {
+            "type": "object",
+            "description": "Loyalty hub card that received the points.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique loyalty hub card ID."
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "points",
+          "program",
+          "member",
+          "card"
+        ]
+      },
       "ParameterCode": {
         "type": "string",
         "example": "2CpRCE2c"
@@ -29118,10 +29180,11 @@
               "null",
               "object"
             ],
-            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty card.",
+            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty hub card.",
             "properties": {
               "amount": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Gift card credits changed by the event. Integer in the smallest currency unit (e.g. `100` cents for `$1.00`)."
               },
               "points": {
                 "type": "integer"
@@ -30632,10 +30695,32 @@
             "$ref": "#/components/schemas/RewardAssignment"
           },
           "source": {
-            "type": "string"
+            "type": "object",
+            "description": "Source that triggered the reward redemption.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique identifier of the source that triggered the event."
+              },
+              "type": {
+                "type": "string",
+                "description": "Type of the source that triggered the event."
+              }
+            }
           },
           "balance": {
-            "type": "integer"
+            "type": "object",
+            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty hub card.",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "description": "Gift card credits changed by the event. Integer in the smallest currency unit (e.g. `100` cents for `$1.00`)."
+              },
+              "points": {
+                "type": "integer",
+                "description": "Number of loyalty hub points granted by the event."
+              }
+            }
           }
         }
       },
@@ -34043,6 +34128,14 @@
               "LOYALTY_POINTS"
             ],
             "description": "Reward type. `LOYALTY_POINTS` credits points on a `v2/loyalties` (loyalty hub) card (for example from a referral tier)."
+          },
+          "loyalty_points": {
+            "description": "Loyalty hub card destination after a `LOYALTY_POINTS` reward is granted. Present on `customer.rewarded` and on reward-redemption completed events. Omitted for other reward types and on created or pending redemptions before the grant.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltyPointsGrant"
+              }
+            ]
           }
         }
       },
@@ -52519,14 +52612,15 @@
               "null",
               "object"
             ],
+            "description": "Source that triggered the reward redemption.",
             "properties": {
               "id": {
                 "type": "string",
-                "description": "Unique identifier of the reward redemption."
+                "description": "Unique identifier of the source that triggered the event."
               },
               "type": {
                 "type": "string",
-                "description": "Type of the source triggering the event."
+                "description": "Type of the source that triggered the event."
               }
             }
           },
@@ -52535,10 +52629,15 @@
               "null",
               "object"
             ],
-            "description": "Balance changed by the event.",
+            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty hub card.",
             "properties": {
               "amount": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Gift card credits changed by the event. Integer in the smallest currency unit (e.g. `100` cents for `$1.00`)."
+              },
+              "points": {
+                "type": "integer",
+                "description": "Number of loyalty hub points granted by the event."
               }
             }
           }
@@ -52654,11 +52753,11 @@
               "null",
               "object"
             ],
-            "description": "Balance changed by the event.",
+            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty hub card.",
             "properties": {
               "amount": {
                 "type": "integer",
-                "description": "Gift card amount changed by the event."
+                "description": "Gift card credits changed by the event. Integer in the smallest currency unit (e.g. `100` cents for `$1.00`)."
               },
               "points": {
                 "type": "integer",
@@ -178808,19 +178907,37 @@
                       "object": "redemption"
                     },
                     "reward": {
-                      "assignment_id": "rewa_XiIei2UpOYkLQxZ4J3U2pYlK",
-                      "product": {
-                        "id": "prod_0df14b7e7d8975079d",
-                        "source_id": "star-th-bottle",
-                        "name": "Star Thermal Bottle"
-                      },
                       "id": "rew_oOrlSAeYmfh6gYGOH7JMYVzv",
-                      "object": "reward",
+                      "assignment_id": "rewa_XiIei2UpOYkLQxZ4J3U2pYlK",
                       "name": "Material",
-                      "type": "CAMPAIGN"
+                      "object": "reward",
+                      "type": "LOYALTY_POINTS",
+                      "parameters": {
+                        "loyalty_points": {
+                          "points": 20,
+                          "program_id": "lprg_18f58429f4c4bf7b2",
+                          "card_definition_id": "lcdef_0b1e6460adca4210b8",
+                          "on_missing_member": "ENROLL"
+                        }
+                      },
+                      "loyalty_points": {
+                        "points": 20,
+                        "program": {
+                          "id": "lprg_18f58429f4c4bf7b2",
+                          "name": "Demo program"
+                        },
+                        "member": {
+                          "id": "mem_example"
+                        },
+                        "card": {
+                          "id": "card_example"
+                        }
+                      }
                     },
                     "referral_tier": null,
-                    "balance": null,
+                    "balance": {
+                      "points": 20
+                    },
                     "custom_event": null,
                     "customer_event": null
                   }
@@ -179086,15 +179203,18 @@
                     },
                     "reward": {
                       "id": "rew_6cXu5JUKsjDo1T1LmFLF3eML",
+                      "assignment_id": "rewa_W4BkaZz7mOwwzlIMfBVQJo0j",
                       "name": "reward",
-                      "type": "CAMPAIGN",
                       "object": "reward",
-                      "product": {
-                        "id": "prod_0d460f397b92a82905",
-                        "name": "laptop",
-                        "source_id": "laptop_123"
-                      },
-                      "assignment_id": "rewa_W4BkaZz7mOwwzlIMfBVQJo0j"
+                      "type": "LOYALTY_POINTS",
+                      "parameters": {
+                        "loyalty_points": {
+                          "points": 20,
+                          "program_id": "lprg_18f58429f4c4bf7b2",
+                          "card_definition_id": "lcdef_0b1e6460adca4210b8",
+                          "on_missing_member": "ENROLL"
+                        }
+                      }
                     },
                     "source": {
                       "id": "r_0ebe386a24c311bff7",
@@ -179240,15 +179360,18 @@
                     },
                     "reward": {
                       "id": "rew_6cXu5JUKsjDo1T1LmFLF3eML",
+                      "assignment_id": "rewa_W4BkaZz7mOwwzlIMfBVQJo0j",
                       "name": "reward",
-                      "type": "CAMPAIGN",
                       "object": "reward",
-                      "product": {
-                        "id": "prod_0d460f397b92a82905",
-                        "name": "laptop",
-                        "source_id": "laptop_123"
-                      },
-                      "assignment_id": "rewa_W4BkaZz7mOwwzlIMfBVQJo0j"
+                      "type": "LOYALTY_POINTS",
+                      "parameters": {
+                        "loyalty_points": {
+                          "points": 20,
+                          "program_id": "lprg_18f58429f4c4bf7b2",
+                          "card_definition_id": "lcdef_0b1e6460adca4210b8",
+                          "on_missing_member": "ENROLL"
+                        }
+                      }
                     },
                     "source": {
                       "id": "r_0ebe386a24c311bff7",
@@ -179473,37 +179596,32 @@
                       "source_type": "redemption"
                     },
                     "reward": {
-                      "assignment_id": "rewa_7121trqxIdcdPv6ToVwn6JXq",
-                      "voucher": {
-                        "id": "v_7cNPiXkbCZJ4SkCil4XFZulEi3Z7ejmD",
-                        "code": "tKSTdVk2",
-                        "discount": {
-                          "type": "PERCENT",
-                          "amount_limit": 10000,
-                          "percent_off": 10,
-                          "effect": "APPLY_TO_ORDER"
-                        },
-                        "type": "DISCOUNT_VOUCHER",
-                        "campaign": "Discount coupon for loyalty",
-                        "campaign_id": "camp_XqNwzVA81QY0Lw4NsiTp26cT",
-                        "is_referral_code": false,
-                        "holder_id": "cust_2myfc5acSBgoMV72R5tyTBc8",
-                        "category_id": null,
-                        "active": true,
-                        "created_at": "2024-05-13T12: 25: 59.630Z",
-                        "redemption": {
-                          "quantity": 1,
-                          "redeemed_quantity": 0
-                        },
-                        "start_date": null,
-                        "expiration_date": null,
-                        "metadata": {},
-                        "object": "voucher"
-                      },
                       "id": "rew_UtRGHxt98jwCzodkskxQ7KLp",
-                      "object": "reward",
+                      "assignment_id": "rewa_7121trqxIdcdPv6ToVwn6JXq",
                       "name": "10% discount coupon",
-                      "type": "CAMPAIGN"
+                      "object": "reward",
+                      "type": "LOYALTY_POINTS",
+                      "parameters": {
+                        "loyalty_points": {
+                          "points": 20,
+                          "program_id": "lprg_18f58429f4c4bf7b2",
+                          "card_definition_id": "lcdef_0b1e6460adca4210b8",
+                          "on_missing_member": "ENROLL"
+                        }
+                      },
+                      "loyalty_points": {
+                        "points": 20,
+                        "program": {
+                          "id": "lprg_18f58429f4c4bf7b2",
+                          "name": "Demo program"
+                        },
+                        "member": {
+                          "id": "mem_example"
+                        },
+                        "card": {
+                          "id": "card_example"
+                        }
+                      }
                     },
                     "reward_assignment": {
                       "id": "rewa_7121trqxIdcdPv6ToVwn6JXq",
@@ -179523,7 +179641,9 @@
                       "id": "r_0ebe369389d0528f1f",
                       "type": "redemption"
                     },
-                    "balance": null,
+                    "balance": {
+                      "points": 20
+                    },
                     "publication": {
                       "id": "pub_wTfqQlLXnV5VCaBaswHnTOpdjAr8L4l7",
                       "object": "publication",

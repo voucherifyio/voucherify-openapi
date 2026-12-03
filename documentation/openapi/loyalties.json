@@ -19610,10 +19610,11 @@
               "null",
               "object"
             ],
-            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty card.",
+            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty hub card.",
             "properties": {
               "amount": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Gift card credits changed by the event. Integer in the smallest currency unit (e.g. `100` cents for `$1.00`)."
               },
               "points": {
                 "type": "integer"
@@ -23150,6 +23151,14 @@
               "LOYALTY_POINTS"
             ],
             "description": "Reward type. `LOYALTY_POINTS` credits points on a `v2/loyalties` (loyalty hub) card (for example from a referral tier)."
+          },
+          "loyalty_points": {
+            "description": "Loyalty hub card destination after a `LOYALTY_POINTS` reward is granted. Present on `customer.rewarded` and on reward-redemption completed events. Omitted for other reward types and on created or pending redemptions before the grant.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltyPointsGrant"
+              }
+            ]
           }
         }
       },
@@ -23380,10 +23389,32 @@
             "$ref": "#/components/schemas/RewardAssignment"
           },
           "source": {
-            "type": "string"
+            "type": "object",
+            "description": "Source that triggered the reward redemption.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique identifier of the source that triggered the event."
+              },
+              "type": {
+                "type": "string",
+                "description": "Type of the source that triggered the event."
+              }
+            }
           },
           "balance": {
-            "type": "integer"
+            "type": "object",
+            "description": "Balance changed by the event. The `amount` property details a change in a gift card. The `points` property details a change in a loyalty hub card.",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "description": "Gift card credits changed by the event. Integer in the smallest currency unit (e.g. `100` cents for `$1.00`)."
+              },
+              "points": {
+                "type": "integer",
+                "description": "Number of loyalty hub points granted by the event."
+              }
+            }
           }
         }
       },
@@ -24608,6 +24639,68 @@
             "description": "Sku name."
           }
         }
+      },
+      "LoyaltyPointsGrant": {
+        "title": "Loyalty Points Grant",
+        "type": "object",
+        "description": "Destination of a `LOYALTY_POINTS` reward on a `v2/loyalties` (loyalty hub) card after the points are granted. Present on `customer.rewarded` and on reward-redemption completed events. Absent on created and pending while the card is not resolved yet.",
+        "properties": {
+          "points": {
+            "type": "integer",
+            "description": "Number of points granted to the loyalty hub card."
+          },
+          "program": {
+            "type": "object",
+            "description": "Loyalty hub program that received the points.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique loyalty hub program ID.",
+                "example": "lprg_18f58429f4c4bf7b2",
+                "pattern": "^lprg_[a-f0-9]+$"
+              },
+              "name": {
+                "type": "string",
+                "description": "Program name. Omitted when the program lookup fails at event publish time."
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "member": {
+            "type": "object",
+            "description": "Program member that owns the card.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique loyalty hub member ID."
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "card": {
+            "type": "object",
+            "description": "Loyalty hub card that received the points.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique loyalty hub card ID."
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "points",
+          "program",
+          "member",
+          "card"
+        ]
       },
       "SimpleCustomerRequiredObjectType": {
         "type": "object",
