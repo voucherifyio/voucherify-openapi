@@ -1,3 +1,25 @@
+/**
+ * SDKs: keep `channel` as a free string on export envelopes.
+ * Docs OpenAPI adds `API` | `WEBSITE`; generating that enum would break
+ * existing SDK callers that treated `channel` as an open string.
+ */
+export const stripExportChannelEnumsForSdks = (schemas: any) => {
+  const schemaNames = [
+    "ExportScheduledBase",
+    "ExportBase",
+    "CampaignsTransactionsExport",
+    "VoucherTransactionsExport",
+    "LoyaltiesPointsExpirationExportCreateResponseBody",
+  ];
+
+  for (const name of schemaNames) {
+    const channel = schemas?.[name]?.properties?.channel;
+    if (channel && Object.prototype.hasOwnProperty.call(channel, "enum")) {
+      delete channel.enum;
+    }
+  }
+};
+
 /** Ruby SDK: keep `fixed_month` / `fixed_day` from OpenAPI; only restore `period_type` default `MONTH`. */
 export const restoreLoyaltyExpirationRulesPeriodTypeDefault = (schema: {
   properties?: {

@@ -10803,7 +10803,7 @@
           "Programs"
         ],
         "summary": "List program pending point buckets",
-        "description": "Returns a cursor-paginated list of pending point buckets for every member in the program. Every bucket has status `PENDING`. Pending points wait for activation (`PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`), following the card definition.\n\nThe list starts on the next project day. The current day's bucket is omitted because it's still accumulating.\n\nOptionally, filter by `card_definition_id` when the program has more than one point wallet. Order by `date`.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List card pending point buckets](/api-reference/programs/list-card-pending-point-buckets), which scopes the list to one member card.\n\nBucket IDs from this list are the `bucketId` for [Activate pending point bucket](/api-reference/programs/activate-pending-point-bucket) and [Cancel pending point bucket](/api-reference/programs/cancel-pending-point-bucket).\n\nA successful call records no activity.",
+        "description": "Returns a cursor-paginated list of pending point buckets for every member in the program. Every bucket has status `PENDING`. Pending points wait for activation (`PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`), following the card definition.\n\nFor a CSV of the same buckets, use [Export program pending point buckets](/api-reference/programs/export-program-pending-point-buckets). The export is asynchronous and may take some time; track it with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports).\n\nThe list starts on the next project day. The current day's bucket is omitted because it's still accumulating.\n\nOptionally, filter by `card_definition_id` when the program has more than one point wallet. Order by `date`.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List card pending point buckets](/api-reference/programs/list-card-pending-point-buckets), which scopes the list to one member card.\n\nBucket IDs from this list are the `bucketId` for [Activate pending point bucket](/api-reference/programs/activate-pending-point-bucket) and [Cancel pending point bucket](/api-reference/programs/cancel-pending-point-bucket).\n\nA successful call records no activity.",
         "parameters": [
           {
             "name": "limit",
@@ -11034,6 +11034,257 @@
           },
           "404": {
             "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f5429f4c4bf7b2",
+                      "request_id": "v-12d749a01991f0e278",
+                      "resource_id": "lprg_128f5429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program id pattern mismatch": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-12d749a01991f0e279",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Internal server error": {
+                    "value": {
+                      "code": 500,
+                      "key": "api_error",
+                      "message": "Something went wrong. Don't worry, your campaigns are still safe and the Voucherify Team has been notified. Check out our Help Center and forums for help, or head back to home."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-App-Id": [],
+            "X-App-Token": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v2/loyalties/programs/{programId}/pending-points/export": {
+      "parameters": [
+        {
+          "name": "programId",
+          "in": "path",
+          "required": true,
+          "description": "Identifies the loyalty program. Format `lprg_[a-f0-9]+`.",
+          "schema": {
+            "type": "string",
+            "pattern": "^lprg_[a-f0-9]+$"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Export program pending point buckets",
+        "description": "Schedules an asynchronous CSV export of pending point buckets for every member in the program. The export may take some time depending on the amount of data to be exported.\n\nOnly buckets with status `PENDING` are included. The export starts with data from the next project day. The current day's bucket is omitted because it's still accumulating.\n\nTo export pending point buckets:\n1. In the export request, use `parameters` to select which fields will be exported, in what order, and which data will be filtered. Omit `parameters.fields` to use the default field set at CSV generation time. Omitted fields aren't echoed in the scheduled export `parameters`.\n2. Use the returned `id` to track the export status with the [Get Export](/api-reference/exports/get-export) method, or find the job in [List Exports](/api-reference/exports/list-exports). The export is also available in Voucherify's **Audit log** > **Exports**.\n3. When `status` is `DONE`, the CSV file is ready. Use the URL in `result` to download the file. You must be logged in to your Voucherify account on a given cluster in the browser to download the file.\n\nThe path `programId` is applied as a filter automatically. Optionally filter by `card_definition_id` when the program has more than one point wallet. Order by `date`.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List program pending point buckets](/api-reference/programs/list-program-pending-point-buckets), which returns a cursor-paginated JSON list instead of a CSV file.\n\nAn example export file can look as follows:\n\n| **Field** | **Definition** | **Example Export** |\n|:---|:---|:---|\n| `id` | Unique pending point bucket ID. | `lcppb_137d10161f94a9e75c` |\n| `program_id` | Identifies the loyalty program. | `lprg_128f58429f4c4bf7b2` |\n| `member_id` | Identifies the member that owns the card. | `lmbr_128f962dbc8c4ba5dc` |\n| `card_id` | Identifies the card the bucket belongs to. | `lcrd_128f962dbd8c4ba5df` |\n| `card_definition_id` | Identifies the card definition. | `lcdef_128f495f720c4bec8c` |\n| `card_type` | Card type. Currently, only `INDIVIDUAL` is supported. | `INDIVIDUAL` |\n| `points` | Number of pending points in the bucket (`points.total`). | `10` |\n| `date` | Scheduled activation date of the pending points (`YYYY-MM-DD`). For the `EVENT_BASED` type this is the cancellation deadline. | `2026-12-13` |\n| `type` | Pending points activation type from the card definition. | - `PERIOD_BASED` <br /> - `FIXED_DATES` <br /> - `EVENT_BASED` |\n| `status` | Bucket status. This export includes `PENDING` only. | `PENDING` |\n| `created_at` | Timestamp when the bucket was created (ISO 8601). | `2026-12-02T17:52:19.703Z` |\n| `updated_at` | Timestamp when the bucket was last updated (ISO 8601), or empty when never updated. |  |\n\nDefault CSV columns when `parameters.fields` is omitted: `id`, `program_id`, `member_id`, `card_id`, `card_definition_id`, `points`, `date`, `type`, `status`, `created_at`. Those defaults aren't stored on the export object.\n\nThe schedule response includes server-applied `parameters.filters.program_id`, `parameters.export_context.current_project_date`, and `key_id` (the application ID).\n\nA successful call records no activity.",
+        "operationId": "exportProgramPendingPoints",
+        "parameters": [],
+        "requestBody": {
+          "description": "Specifies the fields, order, and filters for the pending point buckets CSV export.",
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoyaltiesProgramsPendingPointsExportCreateRequestBody"
+              },
+              "examples": {
+                "Default fields": {
+                  "summary": "Omits fields; CSV uses the default column set",
+                  "value": {}
+                },
+                "Selected fields": {
+                  "summary": "Chooses CSV columns and optional card definition filter",
+                  "value": {
+                    "parameters": {
+                      "fields": [
+                        "id",
+                        "program_id",
+                        "member_id",
+                        "card_id",
+                        "card_definition_id",
+                        "points",
+                        "date",
+                        "type",
+                        "status",
+                        "created_at"
+                      ],
+                      "order": "date",
+                      "filters": {
+                        "card_definition_id": {
+                          "conditions": {
+                            "$is": [
+                              "lcdef_128f495f720c4bec8c"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the scheduled export object. Use the `id` with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports) to track status and retrieve the download URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsPendingPointsExportCreateResponseBody"
+                },
+                "examples": {
+                  "Default fields": {
+                    "summary": "Scheduled export when the request omits fields",
+                    "value": {
+                      "id": "exp_Ka34L6yoZSfqhXWeW1i3EGsD",
+                      "object": "export",
+                      "created_at": "2026-12-04T12:50:56.429Z",
+                      "status": "SCHEDULED",
+                      "channel": "API",
+                      "exported_object": "loyalty_pending_points",
+                      "parameters": {
+                        "filters": {
+                          "program_id": {
+                            "conditions": {
+                              "$in": [
+                                "lprg_128f58429f4c4bf7b2"
+                              ]
+                            }
+                          }
+                        },
+                        "export_context": {
+                          "current_project_date": "2026-12-04"
+                        }
+                      },
+                      "result": null,
+                      "user_id": null,
+                      "key_id": "5168a5a0-c93d-4428-b93c-fdbee8700680"
+                    }
+                  },
+                  "Selected fields": {
+                    "summary": "Scheduled export when fields are provided",
+                    "value": {
+                      "id": "exp_Ka34L6yoZSfqhXWeW1i3EGsD",
+                      "object": "export",
+                      "created_at": "2026-12-04T12:50:56.429Z",
+                      "status": "SCHEDULED",
+                      "channel": "API",
+                      "exported_object": "loyalty_pending_points",
+                      "parameters": {
+                        "fields": [
+                          "id",
+                          "program_id",
+                          "member_id",
+                          "card_id",
+                          "card_definition_id",
+                          "points",
+                          "date",
+                          "type",
+                          "status",
+                          "created_at"
+                        ],
+                        "order": "date",
+                        "filters": {
+                          "program_id": {
+                            "conditions": {
+                              "$in": [
+                                "lprg_128f58429f4c4bf7b2"
+                              ]
+                            }
+                          },
+                          "card_definition_id": {
+                            "conditions": {
+                              "$is": [
+                                "lcdef_128f495f720c4bec8c"
+                              ]
+                            }
+                          }
+                        },
+                        "export_context": {
+                          "current_project_date": "2026-12-04"
+                        }
+                      },
+                      "result": null,
+                      "user_id": null,
+                      "key_id": "5168a5a0-c93d-4428-b93c-fdbee8700680"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed validation, or `parameters.fields` includes an unsupported field (`invalid_export_fields`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid payload": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .parameters.fields must be array",
+                      "request_id": "v-12d749a01991f0e27f"
+                    }
+                  },
+                  "Invalid export fields": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_export_fields",
+                      "message": "Invalid Export",
+                      "details": "Unsupported field used. Allowed fields: id, program_id, member_id, card_id, card_definition_id, card_type, points, date, type, status, created_at, updated_at",
+                      "request_id": "v-12d749a01991f0e280"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The program doesn't exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30205,6 +30456,31 @@
           }
         ]
       },
+      "LoyaltiesProgramsPendingPointsExportCreateRequestBody": {
+        "title": "Loyalties Programs Pending Points Export Create Request Body",
+        "description": "Request body schema for **POST** `/v2/loyalties/programs/{programId}/pending-points/export`.",
+        "type": "object",
+        "properties": {
+          "parameters": {
+            "description": "Defines the fields, order, and filters for the pending point buckets CSV export.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyPendingPointsParameters"
+              }
+            ]
+          }
+        }
+      },
+      "LoyaltiesProgramsPendingPointsExportCreateResponseBody": {
+        "title": "Loyalties Programs Pending Points Export Create Response Body",
+        "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/pending-points/export`.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExportLoyaltyPendingPointsScheduled"
+          }
+        ]
+      },
       "LoyaltiesProgramsExpiringPointsListRequestQuery": {
         "title": "Loyalties Programs Expiring Points List Request Query",
         "description": "Request query schema for **GET** `/v2/loyalties/programs/{programId}/expiring-points`.",
@@ -38210,6 +38486,70 @@
         "required": [
           "data",
           "object"
+        ]
+      },
+      "ExportLoyaltyPendingPointsParameters": {
+        "title": "Export Loyalty Pending Points Parameters",
+        "type": "object",
+        "properties": {
+          "order": {
+            "description": "Orders the export. Prefix a field with `-` for descending order. Omit to default to `date` at CSV generation time. Omitted order isn't echoed on the scheduled export.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyPendingPointsOrder"
+              }
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "description": "Data fields that will be exported as CSV columns. Omit to use the default field set at CSV generation time. Omitted fields aren't echoed on the scheduled export.",
+            "items": {
+              "$ref": "#/components/schemas/ExportLoyaltyPendingPointsFields"
+            }
+          },
+          "filters": {
+            "description": "Filter conditions for the export. The path `programId` is applied automatically. Optionally filter by `card_definition_id`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardPointsListQuery"
+              }
+            ]
+          }
+        }
+      },
+      "ExportLoyaltyPendingPointsScheduled": {
+        "title": "Export Loyalty Pending Points Scheduled",
+        "type": "object",
+        "description": "Scheduled export object returned by **POST** `/v2/loyalties/programs/{programId}/pending-points/export`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExportScheduledBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "exported_object": {
+                "type": "string",
+                "default": "loyalty_pending_points",
+                "enum": [
+                  "loyalty_pending_points"
+                ],
+                "description": "The type of exported object."
+              },
+              "parameters": {
+                "description": "Parameters stored on the scheduled export.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExportLoyaltyPendingPointsResponseParameters"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "exported_object",
+              "parameters"
+            ]
+          }
         ]
       },
       "ReportCardDefinitionIdFilterConditions": {
@@ -47666,6 +48006,142 @@
           "object"
         ]
       },
+      "ExportLoyaltyPendingPointsOrder": {
+        "title": "Export Loyalty Pending Points Order",
+        "type": "string",
+        "description": "How the export is ordered. Prefix a field with `-` for descending order. Defaults to `date`.",
+        "enum": [
+          "date",
+          "-date"
+        ]
+      },
+      "ExportLoyaltyPendingPointsFields": {
+        "title": "Export Loyalty Pending Points Fields",
+        "type": "string",
+        "description": "Fields that can be included in a `loyalty_pending_points` CSV export.",
+        "enum": [
+          "id",
+          "program_id",
+          "member_id",
+          "card_id",
+          "card_definition_id",
+          "card_type",
+          "points",
+          "date",
+          "type",
+          "status",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ExportScheduledBase": {
+        "title": "Export Scheduled Base",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique export ID."
+          },
+          "object": {
+            "type": "string",
+            "default": "export",
+            "enum": [
+              "export"
+            ],
+            "description": "The type of object being represented. This object stores information about the export."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp representing the date and time when the export was scheduled in ISO 8601 format."
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of the export. Informs you whether the export has already been completed, i.e. indicates whether the file containing the exported data has been generated.",
+            "default": "SCHEDULED",
+            "enum": [
+              "SCHEDULED"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel through which the export was triggered. `API` for application-key calls. `WEBSITE` when scheduled from the Dashboard.",
+            "enum": [
+              "API",
+              "WEBSITE"
+            ]
+          },
+          "result": {
+            "type": "null",
+            "description": "Contains the URL of the CSV file. Always `null` while the export is `SCHEDULED`."
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Identifies the Dashboard user who initiated the export when `channel` is `WEBSITE`. `null` for API exports."
+          },
+          "key_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Application ID that scheduled the export. May be `null` when no application key is associated with the request."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "created_at",
+          "status",
+          "result",
+          "user_id",
+          "key_id"
+        ]
+      },
+      "ExportLoyaltyPendingPointsResponseParameters": {
+        "title": "Export Loyalty Pending Points Response Parameters",
+        "type": "object",
+        "description": "Parameters stored on the scheduled export object.",
+        "properties": {
+          "order": {
+            "description": "How the export is ordered. Present only when the request set `order`. Otherwise the CSV defaults to `date` at generation time.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyPendingPointsOrder"
+              }
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "description": "CSV columns requested in the body. Absent when the request omitted `fields`; the default column set is applied at generation time.",
+            "items": {
+              "$ref": "#/components/schemas/ExportLoyaltyPendingPointsFields"
+            }
+          },
+          "filters": {
+            "description": "Filter conditions stored on the export, including the path `programId`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyPendingPointsResponseFilters"
+              }
+            ]
+          },
+          "export_context": {
+            "description": "Server-applied context for the export job.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyPendingPointsExportContext"
+              }
+            ]
+          }
+        },
+        "required": [
+          "filters",
+          "export_context"
+        ]
+      },
       "TiersReportDailyEntry": {
         "type": "object",
         "description": "Aggregated daily program tier-movement statistics for one period, tier structure, and tier. All numeric fields default to 0.",
@@ -52917,6 +53393,47 @@
           "expires_at"
         ]
       },
+      "ExportLoyaltyPendingPointsResponseFilters": {
+        "title": "Export Loyalty Pending Points Response Filters",
+        "type": "object",
+        "description": "Filters stored on the scheduled export. Always includes `program_id` from the path. May also include request filters such as `card_definition_id`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CardPointsListQuery"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "program_id": {
+                "description": "Identifies the loyalty program from the path. Format `lprg_[a-f0-9]+`.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExportLoyaltyPendingPointsProgramIdFilter"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "program_id"
+            ]
+          }
+        ]
+      },
+      "ExportLoyaltyPendingPointsExportContext": {
+        "title": "Export Loyalty Pending Points Export Context",
+        "type": "object",
+        "description": "Server-applied export context. Present on the scheduled export response. Don't send this in the request.",
+        "properties": {
+          "current_project_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Project date used to bound the pending-points window when the export was scheduled (`YYYY-MM-DD`)."
+          }
+        },
+        "required": [
+          "current_project_date"
+        ]
+      },
       "ReportLimitFailureCountBase": {
         "type": "object",
         "properties": {
@@ -56578,6 +57095,34 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "ExportLoyaltyPendingPointsProgramIdFilter": {
+        "title": "Export Loyalty Pending Points Program Id Filter",
+        "type": "object",
+        "description": "Program ID filter applied from the path `programId`. Present on the scheduled export response.",
+        "properties": {
+          "conditions": {
+            "type": "object",
+            "properties": {
+              "$in": {
+                "type": "array",
+                "description": "Matches the path `programId`. Format `lprg_[a-f0-9]+`.",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^lprg_[a-f0-9]+$"
+                }
+              }
+            },
+            "required": [
+              "$in"
+            ]
+          }
+        },
+        "required": [
+          "conditions"
         ]
       },
       "CardDefinitionPointsExpirationRollingExpirationPeriodInput": {
