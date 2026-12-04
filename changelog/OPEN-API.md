@@ -17,6 +17,7 @@ Documented GET `/v2/loyalties/programs/{programId}/rewards/transactions`.
 
 - Added `LoyaltiesProgramsRewardsTransactionsListRequestQuery` and `LoyaltiesProgramsRewardsTransactionsListResponseBody` (reuses `MemberRewardPurchaseListResponse`; cursor `lcrstrx_[a-f0-9]+`, items are `reward_transaction` with type `PURCHASE`).
 - Documented program-wide stored reward purchase transactions for all members. Purchases rejected before persistence do not appear; optional filters on `id`, `reward_id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Clarified that `REFUND` rows are omitted and a refunded purchase stays listed as `type` `PURCHASE` with `status` `REFUNDED`. Same wording on GET `.../members/{memberId}/rewards/purchases`.
 - Distinguished the endpoint from GET `.../members/{memberId}/rewards/purchases`, which scopes the list to one member.
 - Added `200`, `400`, `404`, and `500` response examples.
 
