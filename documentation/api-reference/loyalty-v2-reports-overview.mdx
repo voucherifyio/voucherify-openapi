@@ -1,17 +1,33 @@
 ---
 title: "Reports: Overview"
-description: "Understand how Loyalty v2 report endpoints return aggregated spending, earnings, tier movements, earning-rule statistics, and finished nightly task counts for programs and members"
-keywords: ['loyalty v2', 'loyalty reports', 'points spending', 'points earnings', 'tier reports', 'earning rule reports', 'daily tasks report']
+description: "Understand how Loyalty v2 Reports endpoints list program-wide pending and expiring points and transactions, and how aggregated daily and summary reports cover spending, earnings, tiers, rewards, members, and finished nightly tasks"
+keywords: ['loyalty v2', 'loyalty reports', 'pending points', 'expiring points', 'card transactions', 'tier transactions', 'order transactions', 'reward transactions', 'benefit transactions', 'points spending', 'points earnings', 'tier reports', 'earning rule reports', 'daily tasks report']
 diataxis: "explanation"
 ---
 
-Reports return read-only, aggregated statistics for a loyalty program or for a specific member within that program. Use them for dashboards, operational monitoring, and analytics – not for reconstructing individual transactions. Transaction and activity list endpoints are for per-event details.
+The Reports group covers two kinds of program-scoped reads. Program-wide lists return cursor-paginated pending-point buckets, expiring-point buckets, and transaction rows across every member. Aggregated report endpoints return daily or all-time statistics for dashboards and operational monitoring.
 
-Every report endpoint is scoped under a program (`programId`). Member-scoped reports additionally require `memberId` and either a card or an earning rule identifier.
+Every endpoint in this group is scoped under a program (`programId`). Member-scoped daily reports additionally require `memberId` and either a card or an earning rule identifier. For create, activate, cancel, expire, purchase, and payment flows on a single member or card, use the [Members](/api-reference/loyalty-v2-members-overview) endpoints.
 
-## Program reports
+## Program-wide lists
 
-Program reports cover five metric families. Each family exposes a daily breakdown over a date range and an all-time summary, except daily tasks, which has only the daily breakdown.
+These endpoints share cursor pagination (`limit`, `order`, `cursor`, and optional `filters`). Transaction lists default to `-id` (newest first). Pending-point buckets order by `date`; expiring-point buckets order by `expiration_date`. Use `card_definition_id` when the program has more than one point wallet. They return `404` when the program doesn't exist. A successful call records no activity.
+
+| List | What it returns | Typical filters |
+| --- | --- | --- |
+| [Pending point buckets](/api-reference/programs/list-program-pending-point-buckets) | `PENDING` buckets waiting for activation across all members. Starts on the next project day | `card_definition_id` |
+| [Expiring points buckets](/api-reference/programs/list-program-expiring-points-buckets) | `ACTIVE` expiration buckets from the current project day onward | `card_definition_id`, `expiration_date` |
+| [Card transactions](/api-reference/programs/list-program-card-transactions) | Card transactions for every member | `id`, `card_definition_id`, `created_at` |
+| [Tier transactions](/api-reference/programs/list-program-tier-transactions) | Joins, leaves, upgrades, downgrades, expiration changes, and evaluation refreshes | `card_id`, `card_definition_id`, `created_at` |
+| [Order transactions](/api-reference/programs/list-program-order-transactions) | Stored `PAY_WITH_POINTS` payments. Dry-run (`SIMULATED`) results aren't stored and don't appear | `id`, `card_definition_id`, `created_at` |
+| [Reward transactions](/api-reference/programs/list-program-reward-transactions) | Stored `PURCHASE` rows. Purchases rejected before persistence don't appear. A refunded purchase stays `PURCHASE` with status `REFUNDED` | `id`, `reward_id`, `card_definition_id`, `created_at` |
+| [Benefit transactions](/api-reference/programs/list-program-benefit-transactions) | Benefit fulfillments (`FULFILLMENT`) for every member | `benefit_id`, `created_at` |
+
+Member-scoped siblings of these lists live under [Members](/api-reference/loyalty-v2-members-overview).
+
+## Program aggregated reports
+
+Aggregated reports cover the metric families below. Most families expose a daily breakdown over a date range and an all-time summary. Daily-tasks summary is all-time only and accepts no query parameters.
 
 | Metric family | What it measures | Optional filters |
 | --- | --- | --- |
@@ -19,9 +35,12 @@ Program reports cover five metric families. Each family exposes a daily breakdow
 | Points earnings | Points earned across the program | Earning rule, card definition |
 | Tiers | Tier movements (joins, upgrades, downgrades, and related events) | Tier structure, tier |
 | Earning rules | Earning-rule evaluation outcomes, including success and failure counts with a failures breakdown | Earning rule |
-| Daily tasks | Counts of nightly tasks the job has already finished: point expirations, pending-point activations, pending-point cancellations, and cards whose recalculation produced at least one tier transaction. Periods with no finished tasks are omitted. Scheduled dates and points that are still waiting are not included. See [List program daily task reports](/api-reference/programs/list-program-daily-task-reports). | None |
+| Rewards | Reward-purchase counts and outcomes | Reward |
+| Reward spendings | Points spent on approved reward purchases | Reward, cost, spending, card definition |
+| Members | Member and card change counts | None |
+| Daily tasks | Counts of nightly tasks the job has already finished: point expirations, pending-point activations, pending-point cancellations, and cards whose recalculation produced at least one tier transaction. Periods with no finished tasks are omitted on the daily breakdown. Scheduled dates and points that are still waiting aren't included. See [List program daily task reports](/api-reference/programs/list-program-daily-task-reports) and [List program daily tasks summary reports](/api-reference/programs/list-program-daily-tasks-summary-reports). | None |
 
-Daily endpoints require `start_date`, `end_date`, and `resolution`. Summary endpoints return totals for the lifetime of the program (subject to any filters you pass).
+Daily endpoints require `start_date`, `end_date`, and `resolution`. Summary endpoints return totals for the lifetime of the program (subject to any filters you pass), except daily-tasks summary, which has no filters.
 
 ## Member reports
 
@@ -29,11 +48,11 @@ There are two member-scoped daily reports:
 - [Card daily points](/api-reference/programs/get-card-daily-points-report): Aggregated points statistics for one of the member's loyalty cards over a date range and resolution.
 - [Earning-rule daily](/api-reference/programs/list-member-earning-rule-daily-reports): Aggregated usage statistics for one earning rule and one member over a date range and resolution.
 
-These endpoints do not have summary counterparts in the Reports group. For per-transaction detail on a card, use the card transactions list under [Members](/api-reference/loyalty-v2-members-overview).
+These endpoints don't have summary counterparts in the Reports group. For per-transaction detail on one card, use the card transactions list under [Members](/api-reference/loyalty-v2-members-overview), or the program-wide [card transactions](/api-reference/programs/list-program-card-transactions) list when you need every member in the program.
 
 ## Date range and resolution
 
-Daily reports share the same resolution options and range caps.
+Daily aggregated reports share the same resolution options and range caps.
 
 | `resolution` | Maximum date range |
 | --- | --- |
@@ -46,13 +65,14 @@ Daily reports share the same resolution options and range caps.
 
 ## Filters
 
-Program reports accept optional `filters` query parameters that narrow results by resource ID. For example, `filters[card_definition_id][conditions][$is]=lcdef_…` can be used with spending reports, or `filters[tier_id][conditions][$is]=lt_…` with tier reports. Filters use the same condition-operator shape as other Loyalty v2 and general Voucherify API list endpoints.
+Program aggregated reports accept optional `filters` query parameters that narrow results by resource ID. For example, `filters[card_definition_id][conditions][$is]=lcdef_…` can be used with spending reports, or `filters[tier_id][conditions][$is]=lt_…` with tier reports. Program-wide lists use the same deep-object filter shape for the fields in the table above. Filters use the same condition-operator shape as other Loyalty v2 and general Voucherify API list endpoints.
 
 ## Related resources
 
 - [Loyalty v2 API: Overview](/api-reference/loyalty-v2-api-overview) for the full Loyalty v2 API map.
 - [Programs overview](/api-reference/loyalty-v2-programs-overview) for the program container these reports aggregate.
-- [Members overview](/api-reference/loyalty-v2-members-overview) for card transactions and member activity.
+- [Members overview](/api-reference/loyalty-v2-members-overview) for member-scoped cards, purchases, payments, and transaction lists.
 - [Earning rules overview](/api-reference/loyalty-v2-earning-rules-overview) for the rules measured by earning-rule reports.
 - [Tier Structures overview](/api-reference/loyalty-v2-tier-structures-overview) for the tiers measured by tier reports.
+- [Rewards overview](/api-reference/loyalty-v2-rewards-overview) for rewards measured by reward and reward-spending reports.
 - [Loyalty v2 developer overview](/guides/loyalty-v2-overview) for integration orientation.
