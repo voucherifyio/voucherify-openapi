@@ -21,6 +21,13 @@ Documented GET `/v2/loyalties/programs/{programId}/rewards/transactions`.
 - Distinguished the endpoint from GET `.../members/{memberId}/rewards/purchases`, which scopes the list to one member.
 - Added `200`, `400`, `404`, and `500` response examples.
 
+Documented GET `/v2/loyalties/programs/{programId}/benefits/transactions`.
+
+- Added `LoyaltiesProgramsBenefitsTransactionsListRequestQuery` and `LoyaltiesProgramsBenefitsTransactionsListResponseBody` (reuses `MemberBenefitTransactionListResponse`; cursor `lcrsbtx_[a-f0-9]+`, items are `benefit_transaction` with type `FULFILLMENT`).
+- Documented program-wide benefit fulfillment transactions for all members, with optional filters on `benefit_id` and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/benefits/transactions`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
 Updated Loyalty v2 transaction schemas with ID `pattern` values where the platform uses fixed formats.
 
 - Applied patterns on member and program transaction list responses and related request or result models, including `TierTransaction`, `OrderPaymentTransaction`, `RewardPurchaseTransaction`, `BenefitTransaction`, shared `MemberTransactionBase` / `MemberCardTransactionBase`, nested references in `CardTransactionDetails`, and `TierTransactionOrigin` array items (`lctx_…`, `seg_…`).
