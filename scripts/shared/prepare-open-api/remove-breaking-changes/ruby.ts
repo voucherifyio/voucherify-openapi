@@ -5,11 +5,14 @@ import {
   restoreLoyaltyExpirationRulesPeriodTypeDefault,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
+  stripExportChannelEnumsForSdks,
 } from "./utils";
 
 const removeRubyBreakingChanges = {
   before: (_openApi: unknown): typeof OpenAPI => {
     const openApi = _openApi as typeof OpenAPI;
+
+    stripExportChannelEnumsForSdks(openApi.components.schemas);
 
     //Remove required on requestBody:
     for (const [path, methods] of Object.entries(openApi.paths)) {

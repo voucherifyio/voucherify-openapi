@@ -426,6 +426,7 @@
 | /v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/reports/daily                      | get    | List card daily points reports                 | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/members/{memberId}/earning-rules/{earningRuleId}/reports/daily       | get    | List member earning-rule daily reports         | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/pending-points                                                       | get    | List program pending point buckets             |                                      |               |
+| /v2/loyalties/programs/{programId}/pending-points/export                                                | post   | Export program pending point buckets           |                                      |               |
 | /v2/loyalties/programs/{programId}/expiring-points                                                      | get    | List program expiring points buckets           |                                      |               |
 | /v2/loyalties/programs/{programId}/cards/transactions                                                   | get    | List program card transactions                 |                                      |               |
 | /v2/loyalties/programs/{programId}/tiers/transactions                                                   | get    | List program tier transactions                 |                                      |               |
