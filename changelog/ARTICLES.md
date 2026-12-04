@@ -5,6 +5,18 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-04
+Updated `loyalty-v2-reports-overview.mdx` for the Reports API group.
+- Described program-wide cursor lists for pending and expiring point 
+buckets and for card, tier, order, reward, and benefit 
+transactions, with links to each list endpoint and notes on 
+pagination, ordering, and member-scoped siblings.
+- Split aggregated daily and summary reports into a separate section; 
+added rewards, reward spendings, and members metric families and 
+the daily-tasks summary report.
+- Clarified filters for aggregated reports versus program-wide lists 
+and cross-links to Members and Rewards overviews.
+
 ## 2026-12-02
 
 Updated `loyalty-v2-rewards-overview.mdx` with a note that distinguishes Loyalty v2 program rewards from v1 `/v1/rewards` (referral and legacy loyalty), including the `LOYALTY_POINTS` overlap with loyalty hub cards.
