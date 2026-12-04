@@ -4,6 +4,15 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-04
+
+Documented GET `/v2/loyalties/programs/{programId}/orders/transactions`.
+
+- Added `LoyaltiesProgramsOrdersTransactionsListRequestQuery` and `LoyaltiesProgramsOrdersTransactionsListResponseBody` (reuses `MemberOrderPaymentListResponse`; cursor `lcrsotx_[a-f0-9]+`, items are `order_transaction`).
+- Documented program-wide stored `PAY_WITH_POINTS` order transactions for all members. Dry-run (`SIMULATED`) results are not persisted and are not listed. Optional filters on `id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/orders/payments`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
 ## 2026-12-03
 
 Documented Loyalty Hub `LOYALTY_POINTS` grant fields on customer reward webhook schemas.
