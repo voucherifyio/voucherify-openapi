@@ -10,14 +10,14 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
 
 - Describes the shared export lifecycle (Get Export, List Exports, **Audit log** > **Exports**, and browser download) and when to use exports versus Reports.
-- Added cards and a summary table for all three exports (`loyalty_pending_points`, `loyalty_expiring_points`, `loyalty_card_transactions`) with links to the matching program-wide list endpoints.
-- Added a **Request and schedule response** section: optional `parameters` in the request; server-applied `program_id` and `export_context` on the schedule response; how `current_project_date` bounds bucket exports versus card-transaction jobs.
-- Added per-export sections for pending-point buckets, expiring-point buckets, and card transactions.
+- Added cards and a summary table for all four exports (`loyalty_pending_points`, `loyalty_expiring_points`, `loyalty_card_transactions`, `loyalty_tier_transactions`) with links to the matching program-wide list endpoints.
+- Added a **Request and schedule response** section: optional `parameters` in the request; server-applied `program_id` and `export_context` on the schedule response; how `current_project_date` bounds bucket exports versus card- and tier-transaction jobs.
+- Added per-export sections for pending-point buckets, expiring-point buckets, card transactions, and tier transactions.
 
 Updated `loyalty-v2-reports-overview.mdx`.
 
-- Linked expiring-point buckets and card transactions program-wide lists to their CSV export endpoints.
-- Expanded the related-resources link to Loyalty exports to cover all three export types.
+- Linked expiring-point buckets, card transactions, and tier transactions program-wide lists to their CSV export endpoints.
+- Expanded the related-resources link to Loyalty exports to cover all four export types.
 
 ## 2026-12-04
 
