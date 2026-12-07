@@ -1,7 +1,7 @@
 ---
 title: "Loyalty exports: Overview"
-description: "Schedule asynchronous CSV exports of Loyalty v2 program data, including pending point buckets, expiring point buckets, and card transactions"
-keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'expiring points export', 'card transactions export', 'CSV export', 'async export']
+description: "Schedule asynchronous CSV exports of Loyalty v2 program data, including pending point buckets, expiring point buckets, card transactions, and tier transactions"
+keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'expiring points export', 'card transactions export', 'tier transactions export', 'CSV export', 'async export']
 diataxis: "explanation"
 ---
 
@@ -27,6 +27,10 @@ These endpoints are distinct from the cursor-paginated JSON lists under [Reports
   `loyalty_card_transactions` — card transactions for every member in the program.
 </Card>
 
+<Card title="Export program tier transactions" icon="ranking-star" href="/api-reference/programs/export-program-tier-transactions">
+  `loyalty_tier_transactions` — tier joins, leaves, upgrades, downgrades, and related events for every member in the program.
+</Card>
+
 </CardGroup>
 
 | Export | `exported_object` | Matching JSON list |
@@ -34,12 +38,13 @@ These endpoints are distinct from the cursor-paginated JSON lists under [Reports
 | [Pending point buckets](/api-reference/programs/export-program-pending-point-buckets) | `loyalty_pending_points` | [List program pending point buckets](/api-reference/programs/list-program-pending-point-buckets) |
 | [Expiring point buckets](/api-reference/programs/export-program-expiring-points-buckets) | `loyalty_expiring_points` | [List program expiring points buckets](/api-reference/programs/list-program-expiring-points-buckets) |
 | [Card transactions](/api-reference/programs/export-program-card-transactions) | `loyalty_card_transactions` | [List program card transactions](/api-reference/programs/list-program-card-transactions) |
+| [Tier transactions](/api-reference/programs/export-program-tier-transactions) | `loyalty_tier_transactions` | [List program tier transactions](/api-reference/programs/list-program-tier-transactions) |
 
 ## Request and schedule response
 
 The request body is optional. When you send it, use `parameters` only: `fields`, `order`, and `filters`. You don't set `exported_object` or `export_context` in the request. Voucherify sets `exported_object` on the scheduled export from the endpoint you call.
 
-On the schedule response, `parameters.filters` always includes `program_id` from the path. Pending-point and expiring-point exports also include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That date bounds which buckets the worker includes in the CSV, matching the window of the list API for the same export type. For card transactions, `export_context` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
+On the schedule response, `parameters.filters` always includes `program_id` from the path. Pending-point and expiring-point exports also include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That date bounds which buckets the worker includes in the CSV, matching the window of the list API for the same export type. For card and tier transactions, `export_context` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
 
 If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaults at generation time. Those omitted properties aren't copied onto the scheduled export `parameters`.
 
@@ -54,6 +59,10 @@ If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaul
 ## Card transactions
 
 [Export program card transactions](/api-reference/programs/export-program-card-transactions) schedules a CSV of card transactions for every member in the program. The path `programId` is applied as a filter automatically. Optionally filter by `id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.
+
+## Tier transactions
+
+[Export program tier transactions](/api-reference/programs/export-program-tier-transactions) schedules a CSV of tier transactions for every member in the program: joins, leaves, upgrades, downgrades, expiration changes, and evaluation refreshes. The path `programId` is applied as a filter automatically. Optionally filter by `card_id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.
 
 ## Related resources
 

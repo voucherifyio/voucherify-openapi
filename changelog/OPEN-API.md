@@ -6,6 +6,15 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-07
 
+Documented POST `/v2/loyalties/programs/{programId}/tiers/transactions/export`.
+
+- Added `LoyaltiesProgramsTiersTransactionsExportCreateRequestBody` and `LoyaltiesProgramsTiersTransactionsExportCreateResponseBody` (`ExportLoyaltyTierTransactionsScheduled` with `exported_object` `loyalty_tier_transactions`).
+- Added `ExportLoyaltyTierTransactionsParameters`, `ExportLoyaltyTierTransactionsFields`, `ExportLoyaltyTierTransactionsOrder`, and response-only `ExportLoyaltyTierTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `card_id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of tier transactions for every member in the program (joins, leaves, upgrades, downgrades, expiration changes, and evaluation refreshes). Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted. Order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which tier transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/tiers/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
 Documented POST `/v2/loyalties/programs/{programId}/cards/transactions/export`.
 
 - Added `LoyaltiesProgramsCardsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsCardsTransactionsExportCreateResponseBody` (`ExportLoyaltyCardTransactionsScheduled` with `exported_object` `loyalty_card_transactions`).
@@ -23,11 +32,13 @@ Documented POST `/v2/loyalties/programs/{programId}/expiring-points/export`.
 - Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/expiring-points` (cursor-paginated JSON list).
 - Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
 
-Clarified `current_project_date` on `ExportLoyaltyPendingPointsExportContext`, `ExportLoyaltyExpiringPointsExportContext` (bucket window aligned with the matching list API), and on `ExportLoyaltyCardTransactionsExportContext` (schedule-time project date; no effect on CSV row selection).
+Clarified `current_project_date` on `ExportLoyaltyPendingPointsExportContext`, `ExportLoyaltyExpiringPointsExportContext` (bucket window aligned with the matching list API), and on `ExportLoyaltyCardTransactionsExportContext` and `ExportLoyaltyTierTransactionsExportContext` (schedule-time project date; no effect on CSV row selection).
 
 Updated GET `/v2/loyalties/programs/{programId}/expiring-points` description to link to the expiring-point buckets CSV export.
 
 Updated GET `/v2/loyalties/programs/{programId}/cards/transactions` description to link to the card transactions CSV export.
+
+Updated GET `/v2/loyalties/programs/{programId}/tiers/transactions` description to link to the tier transactions CSV export.
 
 Clarified on POST `/v2/loyalties/programs/{programId}/pending-points/export` that omitted `parameters.fields` aren't returned on the scheduled export response.
 
