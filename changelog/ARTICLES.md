@@ -5,6 +5,14 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-07
+
+Updated `loyalty-v2-exports-overview.mdx` for Loyalty v2 CSV exports beyond pending point buckets.
+
+- Added a summary table for pending point buckets and card transactions exports with `exported_object` values and links to the matching program-wide list endpoints.
+- Added a card transactions section (filters, ordering, and `card_definition_id`).
+- Clarified how `parameters.export_context.current_project_date` bounds the pending-point export versus appearing on card-transaction jobs without affecting CSV contents.
+
 ## 2026-12-04
 
 Added `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
