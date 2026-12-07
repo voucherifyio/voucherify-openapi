@@ -15,9 +15,23 @@ Documented POST `/v2/loyalties/programs/{programId}/cards/transactions/export`.
 - Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/cards/transactions` (cursor-paginated JSON list).
 - Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
 
-Clarified `current_project_date` on `ExportLoyaltyPendingPointsExportContext` (pending-point window from the next project day, aligned with the list API) and on `ExportLoyaltyCardTransactionsExportContext` (schedule-time project date; no effect on CSV row selection).
+Documented POST `/v2/loyalties/programs/{programId}/expiring-points/export`.
+
+- Added `LoyaltiesProgramsExpiringPointsExportCreateRequestBody` and `LoyaltiesProgramsExpiringPointsExportCreateResponseBody` (`ExportLoyaltyExpiringPointsScheduled` with `exported_object` `loyalty_expiring_points`).
+- Added `ExportLoyaltyExpiringPointsParameters`, `ExportLoyaltyExpiringPointsFields`, `ExportLoyaltyExpiringPointsOrder`, and response-only `ExportLoyaltyExpiringPointsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `card_definition_id` and `expiration_date`).
+- Documented asynchronous CSV export of `ACTIVE` expiration buckets for every member in the program, starting on the current project day. Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/expiring-points` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Clarified `current_project_date` on `ExportLoyaltyPendingPointsExportContext`, `ExportLoyaltyExpiringPointsExportContext` (bucket window aligned with the matching list API), and on `ExportLoyaltyCardTransactionsExportContext` (schedule-time project date; no effect on CSV row selection).
+
+Updated GET `/v2/loyalties/programs/{programId}/expiring-points` description to link to the expiring-point buckets CSV export.
 
 Updated GET `/v2/loyalties/programs/{programId}/cards/transactions` description to link to the card transactions CSV export.
+
+Clarified on POST `/v2/loyalties/programs/{programId}/pending-points/export` that omitted `parameters.fields` aren't returned on the scheduled export response.
+
+Updated POST `/v1/campaigns/{campaignId}/transactions/export` and POST `/v1/loyalties/{campaignId}/transactions/export` descriptions to mention **Audit log** > **Exports**. Restored the legacy-loyalty warning block on POST `/v1/loyalties/{campaignId}/transactions/export`.
 
 ## 2026-12-04
 
