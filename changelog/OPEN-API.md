@@ -6,6 +6,21 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-04
 
+Documented POST `/v2/loyalties/programs/{programId}/pending-points/export`.
+
+- Added `LoyaltiesProgramsPendingPointsExportCreateRequestBody` and `LoyaltiesProgramsPendingPointsExportCreateResponseBody` (`ExportLoyaltyPendingPointsScheduled` with `exported_object` `loyalty_pending_points`).
+- Added `ExportLoyaltyPendingPointsParameters`, `ExportLoyaltyPendingPointsFields`, `ExportLoyaltyPendingPointsOrder`, and response-only `ExportLoyaltyPendingPointsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and `card_definition_id` filters).
+- Documented asynchronous CSV export of `PENDING` pending-point buckets for every member in the program, starting from the next project day. Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/pending-points` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`, including program id pattern mismatch), and `500` response examples.
+
+Updated export object schemas for scheduled and completed exports.
+
+- Documented `key_id` (application ID that scheduled the export) on `ExportScheduledBase`, `ExportBase`, `CampaignsTransactionsExport`, `VoucherTransactionsExport`, and `LoyaltiesPointsExpirationExportCreateResponseBody`.
+- Clarified `channel` on scheduled export schemas as `API` or `WEBSITE` and expanded descriptions on POST `/v1/exports`, GET `/v1/exports`, GET `/v1/exports/{exportId}`, and POST `/v1/campaigns/{campaignId}/transactions/export`.
+
+Updated GET `/v2/loyalties/programs/{programId}/pending-points` description to link to the pending-point buckets CSV export.
+
 Documented GET `/v2/loyalties/programs/{programId}/orders/transactions`.
 
 - Added `LoyaltiesProgramsOrdersTransactionsListRequestQuery` and `LoyaltiesProgramsOrdersTransactionsListResponseBody` (reuses `MemberOrderPaymentListResponse`; cursor `lcrsotx_[a-f0-9]+`, items are `order_transaction`).
