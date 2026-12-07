@@ -1,7 +1,7 @@
 ---
 title: "Loyalty exports: Overview"
-description: "Schedule asynchronous CSV exports of Loyalty v2 program data, starting with pending point buckets"
-keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'CSV export', 'async export']
+description: "Schedule asynchronous CSV exports of Loyalty v2 program data, including pending point buckets and card transactions"
+keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'card transactions export', 'CSV export', 'async export']
 diataxis: "explanation"
 ---
 
@@ -9,11 +9,22 @@ Loyalty exports schedule asynchronous CSV jobs for program-scoped Loyalty v2 dat
 
 These endpoints are distinct from the cursor-paginated JSON lists under [Reports](/api-reference/loyalty-v2-reports-overview). Use Reports when you need interactive paging. Use Loyalty exports when you need a downloadable CSV.
 
+| Export | `exported_object` | Matching JSON list |
+| --- | --- | --- |
+| [Pending point buckets](/api-reference/programs/export-program-pending-point-buckets) | `loyalty_pending_points` | [List program pending point buckets](/api-reference/programs/list-program-pending-point-buckets) |
+| [Card transactions](/api-reference/programs/export-program-card-transactions) | `loyalty_card_transactions` | [List program card transactions](/api-reference/programs/list-program-card-transactions) |
+
 ## Pending point buckets
 
 [Export program pending point buckets](/api-reference/programs/export-program-pending-point-buckets) schedules a CSV of `PENDING` buckets for every member in the program. The export starts with data from the next project day. The current day's bucket is omitted because it is still accumulating. Optionally filter by `card_definition_id` when the program has more than one point wallet.
 
-For the matching JSON list, see [List program pending point buckets](/api-reference/programs/list-program-pending-point-buckets).
+The schedule response includes `parameters.export_context.current_project_date`. The export worker uses that project date to bound which buckets are included (same window as the list API).
+
+## Card transactions
+
+[Export program card transactions](/api-reference/programs/export-program-card-transactions) schedules a CSV of card transactions for every member in the program. The path `programId` is applied as a filter automatically. Optionally filter by `id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.
+
+The schedule response may include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That value is stored on the export record and does not change which transactions appear in the CSV; only `parameters.filters` and your field selections do.
 
 ## Related resources
 

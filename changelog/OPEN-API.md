@@ -4,6 +4,21 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-07
+
+Documented POST `/v2/loyalties/programs/{programId}/cards/transactions/export`.
+
+- Added `LoyaltiesProgramsCardsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsCardsTransactionsExportCreateResponseBody` (`ExportLoyaltyCardTransactionsScheduled` with `exported_object` `loyalty_card_transactions`).
+- Added `ExportLoyaltyCardTransactionsParameters`, `ExportLoyaltyCardTransactionsFields`, `ExportLoyaltyCardTransactionsOrder`, and response-only `ExportLoyaltyCardTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of card transactions for every member in the program. Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted. Order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/cards/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Clarified `current_project_date` on `ExportLoyaltyPendingPointsExportContext` (pending-point window from the next project day, aligned with the list API) and on `ExportLoyaltyCardTransactionsExportContext` (schedule-time project date; no effect on CSV row selection).
+
+Updated GET `/v2/loyalties/programs/{programId}/cards/transactions` description to link to the card transactions CSV export.
+
 ## 2026-12-04
 
 Documented POST `/v2/loyalties/programs/{programId}/pending-points/export`.
