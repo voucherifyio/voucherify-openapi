@@ -6,11 +6,22 @@
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-04
+
+Added `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
+
+- Describes asynchronous CSV exports for program-scoped Loyalty v2 data, starting with pending point buckets.
+- Links to export program pending point buckets, the matching list endpoint, and shared exports tracking.
+
+Updated `loyalty-v2-api-overview.mdx`.
+
+- Added Loyalty exports to the API map, resource connection notes, and a card linking to the exports overview.
+
 Updated `loyalty-v2-reports-overview.mdx` for the Reports API group.
 - Described program-wide cursor lists for pending and expiring point 
 buckets and for card, tier, order, reward, and benefit 
 transactions, with links to each list endpoint and notes on 
 pagination, ordering, and member-scoped siblings.
+- Linked pending point buckets to the CSV export endpoint and cross-linked `loyalty-v2-exports-overview.mdx` under related resources.
 - Split aggregated daily and summary reports into a separate section; 
 added rewards, reward spendings, and members metric families and 
 the daily-tasks summary report.
