@@ -1,33 +1,78 @@
 ---
 title: "Loyalty exports: Overview"
-description: "Schedule asynchronous CSV exports of Loyalty v2 program data, including pending point buckets and card transactions"
-keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'card transactions export', 'CSV export', 'async export']
+description: "Schedule asynchronous CSV exports of Loyalty v2 program data, including pending point buckets, expiring point buckets, and card transactions"
+keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'expiring points export', 'card transactions export', 'CSV export', 'async export']
 diataxis: "explanation"
 ---
 
-Loyalty exports schedule asynchronous CSV jobs for program-scoped Loyalty v2 data. The export may take some time depending on the amount of data. Track the job with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports). When `status` is `DONE`, download the file from the URL in `result`.
+Loyalty exports schedule asynchronous CSV jobs for program-scoped Loyalty v2 data. Each call returns the same [export object](/api-reference/exports/export-object) shape as other Voucherify exports: you get an `id`, an `exported_object` type, and a `status` that moves from scheduling to `DONE`.
 
-These endpoints are distinct from the cursor-paginated JSON lists under [Reports](/api-reference/loyalty-v2-reports-overview). Use Reports when you need interactive paging. Use Loyalty exports when you need a downloadable CSV.
+The export may take some time depending on the amount of data. Track the job with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports). Finished jobs also appear in **Audit log** > **Exports**. When `status` is `DONE`, download the file from the URL in `result`. You must be logged in to your Voucherify account on the cluster in the browser to download it.
+
+These endpoints are distinct from the cursor-paginated JSON lists under [Reports](/api-reference/loyalty-v2-reports-overview). Use Reports when you need interactive paging. Use Loyalty exports when you need a downloadable CSV for the same program-wide datasets.
+
+## Exports in this group
+
+<CardGroup cols={1}>
+
+<Card title="Export program pending point buckets" icon="clock" href="/api-reference/programs/export-program-pending-point-buckets">
+  `loyalty_pending_points` — `PENDING` activation buckets from the next project day onward.
+</Card>
+
+<Card title="Export program expiring points buckets" icon="hourglass" href="/api-reference/programs/export-program-expiring-points-buckets">
+  `loyalty_expiring_points` — `ACTIVE` expiration buckets from the current project day onward.
+</Card>
+
+<Card title="Export program card transactions" icon="receipt" href="/api-reference/programs/export-program-card-transactions">
+  `loyalty_card_transactions` — card transactions for every member in the program.
+</Card>
+
+</CardGroup>
 
 | Export | `exported_object` | Matching JSON list |
 | --- | --- | --- |
 | [Pending point buckets](/api-reference/programs/export-program-pending-point-buckets) | `loyalty_pending_points` | [List program pending point buckets](/api-reference/programs/list-program-pending-point-buckets) |
+| [Expiring point buckets](/api-reference/programs/export-program-expiring-points-buckets) | `loyalty_expiring_points` | [List program expiring points buckets](/api-reference/programs/list-program-expiring-points-buckets) |
 | [Card transactions](/api-reference/programs/export-program-card-transactions) | `loyalty_card_transactions` | [List program card transactions](/api-reference/programs/list-program-card-transactions) |
+
+## Request and schedule response
+
+The request body is optional. When you send it, use `parameters` only: `fields`, `order`, and `filters`. You don't set `exported_object` or `export_context` in the request. Voucherify sets `exported_object` on the scheduled export from the endpoint you call.
+
+On the schedule response, `parameters.filters` always includes `program_id` from the path. Pending-point and expiring-point exports also include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That date bounds which buckets the worker includes in the CSV, matching the window of the list API for the same export type. For card transactions, `export_context` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
+
+If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaults at generation time. Those omitted properties aren't copied onto the scheduled export `parameters`.
 
 ## Pending point buckets
 
-[Export program pending point buckets](/api-reference/programs/export-program-pending-point-buckets) schedules a CSV of `PENDING` buckets for every member in the program. The export starts with data from the next project day. The current day's bucket is omitted because it is still accumulating. Optionally filter by `card_definition_id` when the program has more than one point wallet.
+[Export program pending point buckets](/api-reference/programs/export-program-pending-point-buckets) schedules a CSV of `PENDING` buckets for every member in the program. The export starts with data from the next project day. The current day's bucket is omitted because it is still accumulating. Optionally filter by `card_definition_id` when the program has more than one point wallet. Order by `date`.
 
-The schedule response includes `parameters.export_context.current_project_date`. The export worker uses that project date to bound which buckets are included (same window as the list API).
+## Expiring point buckets
+
+[Export program expiring points buckets](/api-reference/programs/export-program-expiring-points-buckets) schedules a CSV of `ACTIVE` expiration buckets for every member in the program. The export starts on the current project day. Earlier buckets are omitted. Optionally filter by `card_definition_id` and `expiration_date`. Order by `expiration_date`.
 
 ## Card transactions
 
 [Export program card transactions](/api-reference/programs/export-program-card-transactions) schedules a CSV of card transactions for every member in the program. The path `programId` is applied as a filter automatically. Optionally filter by `id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.
 
-The schedule response may include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That value is stored on the export record and does not change which transactions appear in the CSV; only `parameters.filters` and your field selections do.
-
 ## Related resources
 
-- [Loyalty v2 API: Overview](/api-reference/loyalty-v2-api-overview) for the full Loyalty v2 API map.
-- [Reports: Overview](/api-reference/loyalty-v2-reports-overview) for cursor-paginated pending-point and transaction lists.
-- [Exports](/api-reference/exports/export-object) for the shared export object, status tracking, and download flow.
+<CardGroup cols={2}>
+
+<Card title="Loyalty v2 API: Overview" icon="book" href="/api-reference/loyalty-v2-api-overview">
+  Map Programs, Members, Reports, and the rest of the Loyalty v2 API.
+</Card>
+
+<Card title="Reports: Overview" icon="chart-line" href="/api-reference/loyalty-v2-reports-overview">
+  Cursor-paginated lists and aggregated statistics for the same program data.
+</Card>
+
+<Card title="CSV export with API" icon="file-csv" href="/guides/csv-export">
+  Shared export lifecycle, filters, and download behavior across Voucherify exports.
+</Card>
+
+<Card title="Export object" icon="database" href="/api-reference/exports/export-object">
+  Status values, result URL, and fields common to every export type.
+</Card>
+
+</CardGroup>

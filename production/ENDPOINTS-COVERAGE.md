@@ -428,6 +428,7 @@
 | /v2/loyalties/programs/{programId}/pending-points                                                       | get    | List program pending point buckets             |                                      |               |
 | /v2/loyalties/programs/{programId}/pending-points/export                                                | post   | Export program pending point buckets           |                                      |               |
 | /v2/loyalties/programs/{programId}/expiring-points                                                      | get    | List program expiring points buckets           |                                      |               |
+| /v2/loyalties/programs/{programId}/expiring-points/export                                               | post   | Export program expiring points buckets         |                                      |               |
 | /v2/loyalties/programs/{programId}/cards/transactions                                                   | get    | List program card transactions                 |                                      |               |
 | /v2/loyalties/programs/{programId}/cards/transactions/export                                            | post   | Export program card transactions               |                                      |               |
 | /v2/loyalties/programs/{programId}/tiers/transactions                                                   | get    | List program tier transactions                 |                                      |               |
