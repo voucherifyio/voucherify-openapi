@@ -1,7 +1,7 @@
 ---
 title: "Loyalty exports: Overview"
-description: "Understand how Loyalty v2 export endpoints schedule asynchronous CSV jobs for program-wide pending and expiring point buckets and for card, tier, order, and reward transactions"
-keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'expiring points export', 'card transactions export', 'tier transactions export', 'order transactions export', 'reward transactions export', 'CSV export', 'async export']
+description: "Understand how Loyalty v2 export endpoints schedule asynchronous CSV jobs for program-wide pending and expiring point buckets and for card, tier, order, reward, and benefit transactions"
+keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'expiring points export', 'card transactions export', 'tier transactions export', 'order transactions export', 'reward transactions export', 'benefit transactions export', 'CSV export', 'async export']
 diataxis: "explanation"
 ---
 
@@ -15,7 +15,7 @@ Every endpoint in this group is scoped under a program (`programId`). These expo
 
 These endpoints share the same schedule flow. The request body is optional. When you send it, use `parameters` only: `fields`, `order`, and `filters`. You don't have to set `exported_object` or `export_context` in the request. Voucherify sets `exported_object` on the scheduled export from the endpoint you call.
 
-On the schedule response, `parameters.filters` always includes `program_id` from the path. Pending-point and expiring-point exports also include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That date bounds which buckets the worker includes in the CSV, matching the window of the list API for the same export type. For card, tier, order, and reward transactions, `export_context` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
+On the schedule response, `parameters.filters` always includes `program_id` from the path. Pending-point and expiring-point exports also include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That date bounds which buckets the worker includes in the CSV, matching the window of the list API for the same export type. For card, tier, order, reward, and benefit transactions, `export_context` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
 
 If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaults at generation time. Those omitted properties aren't copied onto the scheduled export `parameters`. The endpoints return `404` when the program doesn't exist. A successful schedule call records an `export.scheduled` activity. It appears on the export's **Activity** tab.
 
@@ -27,11 +27,13 @@ If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaul
 | [Tier transactions](/api-reference/programs/export-program-tier-transactions) | `loyalty_tier_transactions` | Joins, leaves, upgrades, downgrades, expiration changes, and evaluation refreshes. Matching list: [List program tier transactions](/api-reference/programs/list-program-tier-transactions) | `card_id`, `card_definition_id`, `created_at` |
 | [Order transactions](/api-reference/programs/export-program-order-transactions) | `loyalty_order_transactions` | Stored `PAY_WITH_POINTS` payments. Dry-run (`SIMULATED`) results aren't stored and don't appear. Matching list: [List program order transactions](/api-reference/programs/list-program-order-transactions) | `id`, `card_definition_id`, `created_at` |
 | [Reward transactions](/api-reference/programs/export-program-reward-transactions) | `loyalty_reward_transactions` | Stored `PURCHASE` rows. Purchases rejected before persistence don't appear. `REFUND` rows aren't included; a refunded purchase stays `PURCHASE` with status `REFUNDED`. Matching list: [List program reward transactions](/api-reference/programs/list-program-reward-transactions) | `id`, `reward_id`, `card_definition_id`, `created_at` |
+| [Benefit transactions](/api-reference/programs/export-program-benefit-transactions) | `loyalty_benefit_transactions` | Benefit fulfillments (`FULFILLMENT`) for every member. Matching list: [List program benefit transactions](/api-reference/programs/list-program-benefit-transactions) | `benefit_id`, `created_at` |
 
 Transaction exports order by `id` (default `-id`, newest first). Pending-point buckets order by `date`; expiring-point buckets order by `expiration_date`. Use `card_definition_id` when the program has more than one point wallet.
 
 ## Related resources
 
+The following pages tie into loyalty exports:
 - [Loyalty v2 API: Overview](/api-reference/loyalty-v2-api-overview) for the full Loyalty v2 API map.
 - [Reports: Overview](/api-reference/loyalty-v2-reports-overview) for cursor-paginated lists and aggregated statistics for the same program data.
 - [Programs overview](/api-reference/loyalty-v2-programs-overview) for the program container these exports cover.
