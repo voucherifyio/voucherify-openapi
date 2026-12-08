@@ -434,6 +434,7 @@
 | /v2/loyalties/programs/{programId}/tiers/transactions                                                   | get    | List program tier transactions                 |                                      |               |
 | /v2/loyalties/programs/{programId}/tiers/transactions/export                                            | post   | Export program tier transactions               |                                      |               |
 | /v2/loyalties/programs/{programId}/orders/transactions                                                  | get    | List program order transactions                |                                      |               |
+| /v2/loyalties/programs/{programId}/orders/transactions/export                                           | post   | Export program order transactions              |                                      |               |
 | /v2/loyalties/programs/{programId}/rewards/transactions                                                 | get    | List program reward transactions               |                                      |               |
 | /v2/loyalties/programs/{programId}/benefits/transactions                                                | get    | List program benefit transactions              |                                      |               |
 | /v2/loyalties/programs/{programId}/reports/spending/daily                                               | get    | List program spending daily reports            | <font color='green'>supported</font> |               |
