@@ -13064,7 +13064,7 @@
           "Programs"
         ],
         "summary": "List program order transactions",
-        "description": "Returns a cursor-paginated list of stored `PAY_WITH_POINTS` order transactions for every member in the program. Dry-run (`SIMULATED`) results aren't stored and don't appear.\n\nFilter by `id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List member order payments](/api-reference/programs/list-member-order-payments), which scopes the list to one member.\n\nA successful call records no activity.",
+        "description": "Returns a cursor-paginated list of stored `PAY_WITH_POINTS` order transactions for every member in the program. Dry-run (`SIMULATED`) results aren't stored and don't appear.\n\nFilter by `id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id`, newest first). Use `card_definition_id` when the program has more than one point wallet.\n\nReturns `404` when the program doesn't exist.\n\nFor a CSV of the same transactions, use [Export program order transactions](/api-reference/programs/export-program-order-transactions). The export is asynchronous and may take some time; track it with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports).\n\nDistinct from [List member order payments](/api-reference/programs/list-member-order-payments), which scopes the list to one member.\n\nA successful call records no activity.",
         "parameters": [
           {
             "name": "limit",
@@ -13342,6 +13342,257 @@
                     }
                   },
                   "Program id pattern mismatch": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-12d749a01991f0e279",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Internal server error": {
+                    "value": {
+                      "code": 500,
+                      "key": "api_error",
+                      "message": "Something went wrong. Don't worry, your campaigns are still safe and the Voucherify Team has been notified. Check out our Help Center and forums for help, or head back to home."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-App-Id": [],
+            "X-App-Token": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v2/loyalties/programs/{programId}/orders/transactions/export": {
+      "parameters": [
+        {
+          "name": "programId",
+          "in": "path",
+          "required": true,
+          "description": "Identifies the loyalty program. Format `lprg_[a-f0-9]+`.",
+          "schema": {
+            "type": "string",
+            "pattern": "^lprg_[a-f0-9]+$"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Export program order transactions",
+        "description": "Schedules an asynchronous CSV export of stored `PAY_WITH_POINTS` order transactions for every member in the program. The export may take some time depending on the amount of data to be exported.\n\nDry-run (`SIMULATED`) results aren't stored and don't appear in the CSV.\n\nTo export order transactions:\n1. In the export request, use `parameters` to select which fields will be exported, in what order, and which data will be filtered. Omit `parameters.fields` to use the default field set at CSV generation time. Omitted fields aren't returned in the scheduled export `parameters`.\n2. Use the returned `id` to track the export status with the [Get Export](/api-reference/exports/get-export) method, or find the job in [List Exports](/api-reference/exports/list-exports). The export is also available in Voucherify's **Audit log** > **Exports**.\n3. When `status` is `DONE`, the CSV file is ready. Use the URL in `result` to download the file. You must be logged in to your Voucherify account on a given cluster in the browser to download the file.\n\nThe path `programId` is applied as a filter automatically. Optionally filter by `id`, `card_definition_id`, and `created_at`. Order by `id` (default `-id` when omitted; prefix `-` for descending).\n\nReturns `404` when the program doesn't exist.\n\nDistinct from [List program order transactions](/api-reference/programs/list-program-order-transactions), which returns a cursor-paginated JSON list instead of a CSV file.\n\nAn example export file can look as follows:\n\n| **Field** | **Definition** | **Example Export** |\n|:---|:---|:---|\n| `id` | Unique order transaction ID. | `lotx_1370e82edce2c76f58` |\n| `program_id` | Identifies the loyalty program. | `lprg_128f58429f4c4bf7b2` |\n| `member_id` | Identifies the member that owns the card. | `lmbr_1370e82ddec16e6abb` |\n| `card_id` | Identifies the card the transaction belongs to. | `lcrd_1370e82de0c16e6ac0` |\n| `card_definition_id` | Identifies the card definition. | `lcdef_128f4a88414c4bed69` |\n| `card_transaction_id` | Related card transaction ID, when present. | `lctx_12fa668cdb6025dac3` |\n| `order_id` | Identifies the order. | `ord_0cb7811f1c07765800` |\n| `type` | Transaction type. This export includes `PAY_WITH_POINTS` only. | `PAY_WITH_POINTS` |\n| `status` | Transaction status. | - `PENDING` <br /> - `PROCESSING` <br /> - `APPROVED` <br /> - `REJECTED` |\n| `created_at` | Timestamp when the transaction was created (ISO 8601). | `2026-10-08T07:43:10.653Z` |\n| `updated_at` | Timestamp when the transaction was last updated (ISO 8601), or empty when never updated. |  |\n| `details` | Transaction details as a JSON string. Shape depends on `type`. | `{}` |\n\nDefault CSV columns when `parameters.fields` is omitted: `id`, `program_id`, `member_id`, `card_id`, `card_definition_id`, `order_id`, `type`, `status`, `created_at`, `details`. Those defaults aren't stored on the export object.\n\nThe schedule response includes server-applied `parameters.filters.program_id`, `parameters.export_context.current_project_date`, and `key_id` (the application ID).\n\nA successful call records no activity.",
+        "operationId": "exportProgramOrderTransactions",
+        "parameters": [],
+        "requestBody": {
+          "description": "Specifies the fields, order, and filters for the order transactions CSV export.",
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoyaltiesProgramsOrdersTransactionsExportCreateRequestBody"
+              },
+              "examples": {
+                "Default fields": {
+                  "summary": "Omits fields; CSV uses the default column set",
+                  "value": {}
+                },
+                "Selected fields": {
+                  "summary": "Chooses CSV columns and optional filters",
+                  "value": {
+                    "parameters": {
+                      "fields": [
+                        "id",
+                        "program_id",
+                        "member_id",
+                        "card_id",
+                        "card_definition_id",
+                        "order_id",
+                        "type",
+                        "status",
+                        "created_at",
+                        "details"
+                      ],
+                      "order": "-id",
+                      "filters": {
+                        "card_definition_id": {
+                          "conditions": {
+                            "$is": [
+                              "lcdef_128f4a88414c4bed69"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the scheduled export object. Use the `id` with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports) to track status and retrieve the download URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltiesProgramsOrdersTransactionsExportCreateResponseBody"
+                },
+                "examples": {
+                  "Default fields": {
+                    "summary": "Scheduled export when the request omits fields",
+                    "value": {
+                      "id": "exp_Nsm8hm3C4BuQpjf8La2VRBbd",
+                      "object": "export",
+                      "created_at": "2026-12-08T09:42:12.228Z",
+                      "status": "SCHEDULED",
+                      "channel": "API",
+                      "exported_object": "loyalty_order_transactions",
+                      "parameters": {
+                        "filters": {
+                          "program_id": {
+                            "conditions": {
+                              "$in": [
+                                "lprg_128f58429f4c4bf7b2"
+                              ]
+                            }
+                          }
+                        },
+                        "export_context": {
+                          "current_project_date": "2026-12-08"
+                        }
+                      },
+                      "result": null,
+                      "user_id": null,
+                      "key_id": "5168a5a0-c93d-4428-b93c-fdbee8700680"
+                    }
+                  },
+                  "Selected fields": {
+                    "summary": "Scheduled export when fields are provided",
+                    "value": {
+                      "id": "exp_Ka34L6yoZSfqhXWeW1i3EGsD",
+                      "object": "export",
+                      "created_at": "2026-12-04T12:50:56.429Z",
+                      "status": "SCHEDULED",
+                      "channel": "API",
+                      "exported_object": "loyalty_order_transactions",
+                      "parameters": {
+                        "fields": [
+                          "id",
+                          "program_id",
+                          "member_id",
+                          "card_id",
+                          "card_definition_id",
+                          "order_id",
+                          "type",
+                          "status",
+                          "created_at",
+                          "details"
+                        ],
+                        "order": "-id",
+                        "filters": {
+                          "program_id": {
+                            "conditions": {
+                              "$in": [
+                                "lprg_128f58429f4c4bf7b2"
+                              ]
+                            }
+                          },
+                          "card_definition_id": {
+                            "conditions": {
+                              "$is": [
+                                "lcdef_128f4a88414c4bed69"
+                              ]
+                            }
+                          }
+                        },
+                        "export_context": {
+                          "current_project_date": "2026-12-04"
+                        }
+                      },
+                      "result": null,
+                      "user_id": null,
+                      "key_id": "5168a5a0-c93d-4428-b93c-fdbee8700680"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed validation, or `parameters.fields` includes an unsupported field (`invalid_export_fields`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid payload": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .parameters.fields must be array",
+                      "request_id": "v-12d749a01991f0e27f"
+                    }
+                  },
+                  "Invalid export fields": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_export_fields",
+                      "message": "Invalid Export",
+                      "details": "Unsupported field used. Allowed fields: id, program_id, member_id, card_id, card_definition_id, card_transaction_id, order_id, type, status, created_at, updated_at, details",
+                      "request_id": "v-12d749a01991f0e280"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The program doesn't exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f5429f4c4bf7b2",
+                      "request_id": "v-12d749a01991f0e278",
+                      "resource_id": "lprg_128f5429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID pattern mismatch": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -31539,6 +31790,31 @@
           }
         ]
       },
+      "LoyaltiesProgramsOrdersTransactionsExportCreateRequestBody": {
+        "title": "Loyalties Programs Orders Transactions Export Create Request Body",
+        "description": "Request body schema for **POST** `/v2/loyalties/programs/{programId}/orders/transactions/export`.",
+        "type": "object",
+        "properties": {
+          "parameters": {
+            "description": "Defines the fields, order, and filters for the order transactions CSV export.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsParameters"
+              }
+            ]
+          }
+        }
+      },
+      "LoyaltiesProgramsOrdersTransactionsExportCreateResponseBody": {
+        "title": "Loyalties Programs Orders Transactions Export Create Response Body",
+        "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/orders/transactions/export`.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsScheduled"
+          }
+        ]
+      },
       "LoyaltiesProgramsRewardsTransactionsListRequestQuery": {
         "title": "Loyalties Programs Rewards Transactions List Request Query",
         "type": "object",
@@ -39557,6 +39833,70 @@
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/ExportLoyaltyTierTransactionsResponseParameters"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "exported_object",
+              "parameters"
+            ]
+          }
+        ]
+      },
+      "ExportLoyaltyOrderTransactionsParameters": {
+        "title": "Export Loyalty Order Transactions Parameters",
+        "type": "object",
+        "properties": {
+          "order": {
+            "description": "Orders the export. Prefix a field with `-` for descending order. Omit to default to `-id` at CSV generation time. Omitted order isn't returned on the scheduled export response.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsOrder"
+              }
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "description": "Data fields that will be exported as CSV columns. Omit to use the default field set at CSV generation time. Omitted fields aren't returned on the scheduled export response.",
+            "items": {
+              "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsFields"
+            }
+          },
+          "filters": {
+            "description": "Filter conditions for the export. The path `programId` is applied automatically. Optionally filter by `id`, `card_definition_id`, and `created_at`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LoyaltiesProgramsOrdersTransactionsListRequestQuery"
+              }
+            ]
+          }
+        }
+      },
+      "ExportLoyaltyOrderTransactionsScheduled": {
+        "title": "Export Loyalty Order Transactions Scheduled",
+        "type": "object",
+        "description": "Scheduled export object returned by **POST** `/v2/loyalties/programs/{programId}/orders/transactions/export`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExportScheduledBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "exported_object": {
+                "type": "string",
+                "default": "loyalty_order_transactions",
+                "enum": [
+                  "loyalty_order_transactions"
+                ],
+                "description": "The type of exported object."
+              },
+              "parameters": {
+                "description": "Parameters stored on the scheduled export.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsResponseParameters"
                   }
                 ]
               }
@@ -49368,6 +49708,76 @@
           "export_context"
         ]
       },
+      "ExportLoyaltyOrderTransactionsOrder": {
+        "title": "Export Loyalty Order Transactions Order",
+        "type": "string",
+        "description": "Orders the export. Prefix a field with `-` for descending order. Defaults to `-id`.",
+        "enum": [
+          "id",
+          "-id"
+        ]
+      },
+      "ExportLoyaltyOrderTransactionsFields": {
+        "title": "Export Loyalty Order Transactions Fields",
+        "type": "string",
+        "description": "Fields that can be included in a `loyalty_order_transactions` CSV export.",
+        "enum": [
+          "id",
+          "program_id",
+          "member_id",
+          "card_id",
+          "card_definition_id",
+          "card_transaction_id",
+          "order_id",
+          "type",
+          "status",
+          "created_at",
+          "updated_at",
+          "details"
+        ]
+      },
+      "ExportLoyaltyOrderTransactionsResponseParameters": {
+        "title": "Export Loyalty Order Transactions Response Parameters",
+        "type": "object",
+        "description": "Parameters stored on the scheduled export object.",
+        "properties": {
+          "order": {
+            "description": "Orders the export. Present only when the request set `order`. Otherwise the CSV defaults to `-id` at generation time.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsOrder"
+              }
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "description": "CSV columns requested in the body. Absent when the request omitted `fields`; the default column set is applied at generation time.",
+            "items": {
+              "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsFields"
+            }
+          },
+          "filters": {
+            "description": "Filter conditions stored on the export, including the path `programId`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsResponseFilters"
+              }
+            ]
+          },
+          "export_context": {
+            "description": "Server-applied context for the export job.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportLoyaltyOrderTransactionsExportContext"
+              }
+            ]
+          }
+        },
+        "required": [
+          "filters",
+          "export_context"
+        ]
+      },
       "TiersReportDailyEntry": {
         "type": "object",
         "description": "Aggregated daily program tier-movement statistics for one period, tier structure, and tier. All numeric fields default to 0.",
@@ -54777,6 +55187,47 @@
             "type": "string",
             "format": "date",
             "description": "Project calendar date (`YYYY-MM-DD`) at schedule time, from the project's timezone. Stored for the job record. Does not affect which tier transactions are included in the CSV."
+          }
+        },
+        "required": [
+          "current_project_date"
+        ]
+      },
+      "ExportLoyaltyOrderTransactionsResponseFilters": {
+        "title": "Export Loyalty Order Transactions Response Filters",
+        "type": "object",
+        "description": "Filters stored on the scheduled export. Always includes `program_id` from the path. May also include request filters such as `id`, `card_definition_id`, and `created_at`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LoyaltiesProgramsOrdersTransactionsListRequestQuery"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "program_id": {
+                "description": "Identifies the loyalty program from the path. Format `lprg_[a-f0-9]+`.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ExportLoyaltyPendingPointsProgramIdFilter"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "program_id"
+            ]
+          }
+        ]
+      },
+      "ExportLoyaltyOrderTransactionsExportContext": {
+        "title": "Export Loyalty Order Transactions Export Context",
+        "type": "object",
+        "description": "Server-applied export context on the scheduled export response.",
+        "properties": {
+          "current_project_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Project calendar date (`YYYY-MM-DD`) at schedule time, from the project's timezone. Stored for the job record. Does not affect which order transactions are included in the CSV."
           }
         },
         "required": [
