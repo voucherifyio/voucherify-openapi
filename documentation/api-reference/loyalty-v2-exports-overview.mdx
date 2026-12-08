@@ -5,9 +5,9 @@ keywords: ['loyalty v2', 'loyalty exports', 'pending points export', 'expiring p
 diataxis: "explanation"
 ---
 
-The Loyalty exports group schedules asynchronous CSV jobs for program-scoped Loyalty v2 data. Each call returns the same [export object](/api-reference/exports/export-object) shape as other Voucherify exports: an `id`, an `exported_object` type, and a `status` that moves from scheduling to `DONE`.
+The Loyalty exports group schedules asynchronous CSV jobs for program-scoped Loyalty v2 data. Each call returns the same [export object](/api-reference/exports/export-object) shape as other Voucherify exports: an `id`, an `exported_object` type, and a `status` that starts at `SCHEDULED` and moves to `DONE`.
 
-The export may take some time depending on the amount of data. Track the job with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports). Finished jobs also appear in **Audit log** > **Exports**. When `status` is `DONE`, download the file from the URL in `result`. You must be logged in to your Voucherify account on the cluster in the browser to download it.
+The export may take some time depending on the amount of data. Track the job with [Get Export](/api-reference/exports/get-export) or [List Exports](/api-reference/exports/list-exports). The export is also available in **Audit log** > **Exports**. When `status` is `DONE`, download the file from the URL in `result`. You must be logged in to your Voucherify account on a given cluster in the browser to download it.
 
 Every endpoint in this group is scoped under a program (`programId`). These exports are distinct from the cursor-paginated JSON lists under [Reports](/api-reference/loyalty-v2-reports-overview). Use Reports when you need interactive paging. Use Loyalty exports when you need a downloadable CSV for the same program-wide datasets.
 
@@ -15,9 +15,9 @@ Every endpoint in this group is scoped under a program (`programId`). These expo
 
 These endpoints share the same schedule flow. The request body is optional. When you send it, use `parameters` only: `fields`, `order`, and `filters`. You don't have to set `exported_object` or `export_context` in the request. Voucherify sets `exported_object` on the scheduled export from the endpoint you call.
 
-On the schedule response, `parameters.filters` always includes `program_id` from the path. Pending-point and expiring-point exports also include `parameters.export_context.current_project_date` (the project calendar date when the job was scheduled). That date bounds which buckets the worker includes in the CSV, matching the window of the list API for the same export type. For card, tier, order, reward, and benefit transactions, `export_context` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
+On the schedule response, `parameters.filters` always includes `program_id` from the path, and `parameters.export_context.current_project_date` is the project calendar date when the job was scheduled. For pending-point and expiring-point exports, that date bounds which buckets the worker includes, matching the window of the list API for the same export type. For card, tier, order, reward, and benefit transactions, `current_project_date` is stored on the job record and doesn't change which rows appear; only `parameters.filters` and your column choices do.
 
-If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaults at generation time. Those omitted properties aren't copied onto the scheduled export `parameters`. The endpoints return `404` when the program doesn't exist. A successful schedule call records an `export.scheduled` activity. It appears on the export's **Activity** tab.
+If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaults at generation time. Those omitted properties aren't copied onto the scheduled export `parameters`. The endpoints return `400` when `parameters.fields` includes an unsupported field, and `404` when the program doesn't exist. A successful schedule call records an `export.scheduled` activity. It appears on the export's **Activity** tab. This activity has no event page.
 
 | Export | `exported_object` | What it exports | Typical filters |
 | --- | --- | --- | --- |
@@ -29,11 +29,10 @@ If you omit `parameters.fields` or `parameters.order`, the CSV still uses defaul
 | [Reward transactions](/api-reference/programs/export-program-reward-transactions) | `loyalty_reward_transactions` | Stored `PURCHASE` rows. Purchases rejected before persistence don't appear. `REFUND` rows aren't included; a refunded purchase stays `PURCHASE` with status `REFUNDED`. Matching list: [List program reward transactions](/api-reference/programs/list-program-reward-transactions) | `id`, `reward_id`, `card_definition_id`, `created_at` |
 | [Benefit transactions](/api-reference/programs/export-program-benefit-transactions) | `loyalty_benefit_transactions` | Benefit fulfillments (`FULFILLMENT`) for every member. Matching list: [List program benefit transactions](/api-reference/programs/list-program-benefit-transactions) | `benefit_id`, `created_at` |
 
-Transaction exports order by `id` (default `-id`, newest first). Pending-point buckets order by `date`; expiring-point buckets order by `expiration_date`. Use `card_definition_id` when the program has more than one point wallet.
+Transaction exports order by `id` (default `-id`, newest first). Pending-point buckets order by `date`; expiring-point buckets order by `expiration_date`. Use `card_definition_id` on the point-bucket exports and on card, tier, order, and reward transaction exports when the program has more than one point wallet.
 
 ## Related resources
 
-The following pages tie into loyalty exports:
 - [Loyalty v2 API: Overview](/api-reference/loyalty-v2-api-overview) for the full Loyalty v2 API map.
 - [Reports: Overview](/api-reference/loyalty-v2-reports-overview) for cursor-paginated lists and aggregated statistics for the same program data.
 - [Programs overview](/api-reference/loyalty-v2-programs-overview) for the program container these exports cover.

@@ -13,8 +13,11 @@ Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
 - Added order transactions export (`loyalty_order_transactions`) with a link to the matching list endpoint.
 - Added reward transactions export (`loyalty_reward_transactions`) with `PURCHASE`-only CSV scope, `REFUND` omission, and a link to the matching list endpoint.
 - Added benefit transactions export (`loyalty_benefit_transactions`) with a link to the matching list endpoint.
-- Documented the shared optional `parameters` body, server-applied `program_id` and `export_context` on the schedule response, and how `current_project_date` bounds bucket exports versus transaction exports.
-- Clarified that a successful schedule call records an `export.scheduled` activity on the export's **Activity** tab.
+- Documented the shared optional `parameters` body, export `status` starting at `SCHEDULED`, and tracking through Get Export, List Exports, and **Audit log** > **Exports** (including while the job is still running).
+- Clarified server-applied `program_id` and `parameters.export_context.current_project_date` on every schedule response, and how `current_project_date` bounds bucket exports versus transaction exports.
+- Documented `400` when `parameters.fields` includes an unsupported field and `404` when the program doesn't exist.
+- Clarified that a successful schedule call records an `export.scheduled` activity on the export's **Activity** tab (no event page).
+- Noted `card_definition_id` on point-bucket exports and on card, tier, order, and reward transaction exports when the program has more than one point wallet.
 
 Updated `loyalty-v2-reports-overview.mdx`.
 
