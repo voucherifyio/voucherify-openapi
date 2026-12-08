@@ -9,16 +9,17 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
 
-- Restructured the overview around one program-scoped exports table for pending-point buckets, expiring-point buckets, and program-wide card, tier, order, and reward transactions.
+- Restructured the overview around one program-scoped exports table for pending-point buckets, expiring-point buckets, and program-wide card, tier, order, reward, and benefit transactions.
 - Added order transactions export (`loyalty_order_transactions`) with a link to the matching list endpoint.
 - Added reward transactions export (`loyalty_reward_transactions`) with `PURCHASE`-only CSV scope, `REFUND` omission, and a link to the matching list endpoint.
+- Added benefit transactions export (`loyalty_benefit_transactions`) with a link to the matching list endpoint.
 - Documented the shared optional `parameters` body, server-applied `program_id` and `export_context` on the schedule response, and how `current_project_date` bounds bucket exports versus transaction exports.
 - Clarified that a successful schedule call records an `export.scheduled` activity on the export's **Activity** tab.
 
 Updated `loyalty-v2-reports-overview.mdx`.
 
-- Linked the program order and reward transactions lists to the CSV export endpoints.
-- Expanded the related-resources link to Loyalty exports to cover order and reward transactions.
+- Linked the program order, reward, and benefit transactions lists to the CSV export endpoints.
+- Expanded the related-resources link to Loyalty exports to cover order, reward, and benefit transactions.
 
 ## 2026-12-07
 

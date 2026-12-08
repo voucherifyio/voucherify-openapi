@@ -6,6 +6,17 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-08
 
+Documented POST `/v2/loyalties/programs/{programId}/benefits/transactions/export`.
+
+- Added `LoyaltiesProgramsBenefitsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsBenefitsTransactionsExportCreateResponseBody` (`ExportLoyaltyBenefitTransactionsScheduled` with `exported_object` `loyalty_benefit_transactions`).
+- Added `ExportLoyaltyBenefitTransactionsParameters`, `ExportLoyaltyBenefitTransactionsFields`, `ExportLoyaltyBenefitTransactionsOrder`, and response-only `ExportLoyaltyBenefitTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `benefit_id` and `created_at`).
+- Documented asynchronous CSV export of benefit fulfillments (`FULFILLMENT`) for every member in the program. Optional `parameters.fields` and `order`; order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which benefit transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/benefits/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Updated GET `/v2/loyalties/programs/{programId}/benefits/transactions` description to link to the benefit transactions CSV export.
+
 Documented POST `/v2/loyalties/programs/{programId}/rewards/transactions/export`.
 
 - Added `LoyaltiesProgramsRewardsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsRewardsTransactionsExportCreateResponseBody` (`ExportLoyaltyRewardTransactionsScheduled` with `exported_object` `loyalty_reward_transactions`).
