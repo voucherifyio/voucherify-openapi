@@ -6,6 +6,15 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-08
 
+Documented POST `/v2/loyalties/programs/{programId}/rewards/transactions/export`.
+
+- Added `LoyaltiesProgramsRewardsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsRewardsTransactionsExportCreateResponseBody` (`ExportLoyaltyRewardTransactionsScheduled` with `exported_object` `loyalty_reward_transactions`).
+- Added `ExportLoyaltyRewardTransactionsParameters`, `ExportLoyaltyRewardTransactionsFields`, `ExportLoyaltyRewardTransactionsOrder`, and response-only `ExportLoyaltyRewardTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `id`, `reward_id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of stored `PURCHASE` reward transactions for every member in the program. Purchases rejected before persistence don't appear. `REFUND` rows aren't included; a refunded purchase stays `PURCHASE` with `status` `REFUNDED`. Optional `parameters.fields` and `order`; order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which reward transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/rewards/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
 Documented POST `/v2/loyalties/programs/{programId}/orders/transactions/export`.
 
 - Added `LoyaltiesProgramsOrdersTransactionsExportCreateRequestBody` and `LoyaltiesProgramsOrdersTransactionsExportCreateResponseBody` (`ExportLoyaltyOrderTransactionsScheduled` with `exported_object` `loyalty_order_transactions`).
@@ -21,7 +30,13 @@ Clarified loyalty activity, Workflows loyalty-transaction events, and export aud
 - Updated POST `/v2/loyalties/programs/{programId}/members` and POST `/v2/loyalties/programs/{programId}/members/batch` to link the tier `JOINED` loyalty-transaction event when a new card qualifies for a tier on enrollment.
 - Updated DELETE `/v2/loyalties/programs/{programId}/members/{memberId}` to link the tier `LEFT` loyalty-transaction event for the transaction recorded when a tiered card assignment is removed.
 - Updated POST `/v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/points`, POST pending-point activate and cancel, POST expiring-point expire, POST `/v2/loyalties/programs/{programId}/members/{memberId}/rewards/purchases`, POST `/v2/loyalties/programs/{programId}/members/{memberId}/orders/payments`, and POST `/v2/loyalties/programs/{programId}/rewards/purchases/{rewardTransactionId}/refund` with links to the card, reward, and order transaction events they dispatch, and to applicable tier transaction types when balance changes move the member between tiers. `DRY_RUN` reward purchases and order payments record no Workflows event.
-- Updated POST `/v2/loyalties/programs/{programId}/pending-points/export`, POST `/v2/loyalties/programs/{programId}/expiring-points/export`, POST `/v2/loyalties/programs/{programId}/cards/transactions/export`, POST `/v2/loyalties/programs/{programId}/tiers/transactions/export`, and POST `/v2/loyalties/programs/{programId}/orders/transactions/export` to state that a successful schedule call records an `export.scheduled` activity on the export's Activity tab (not a Loyalty activity or Workflows event page).
+- Updated POST `/v2/loyalties/programs/{programId}/pending-points/export`, POST `/v2/loyalties/programs/{programId}/expiring-points/export`, POST `/v2/loyalties/programs/{programId}/cards/transactions/export`, POST `/v2/loyalties/programs/{programId}/tiers/transactions/export`, POST `/v2/loyalties/programs/{programId}/orders/transactions/export`, and POST `/v2/loyalties/programs/{programId}/rewards/transactions/export` to state that a successful schedule call records an `export.scheduled` activity on the export's Activity tab (not a Loyalty activity or Workflows event page).
+
+Renamed `ExportLoyaltyPendingPointsProgramIdFilter` to `ExportLoyaltyProgramIdFilter` for shared use on Loyalty v2 analytics export response filters.
+
+Updated `exported_object` on Loyalty v2 scheduled export schemas (`ExportLoyaltyPendingPointsScheduled`, `ExportLoyaltyExpiringPointsScheduled`, `ExportLoyaltyCardTransactionsScheduled`, `ExportLoyaltyTierTransactionsScheduled`, `ExportLoyaltyOrderTransactionsScheduled`, `ExportLoyaltyRewardTransactionsScheduled`) to use `const` instead of a single-value `enum` and `default`.
+
+Updated GET `/v2/loyalties/programs/{programId}/rewards/transactions` description to link to the reward transactions CSV export.
 
 ## 2026-12-07
 
