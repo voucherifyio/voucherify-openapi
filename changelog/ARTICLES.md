@@ -5,6 +5,20 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-08
+
+Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
+
+- Restructured the overview around one program-scoped exports table for pending-point buckets, expiring-point buckets, and program-wide card, tier, and order transactions.
+- Added order transactions export (`loyalty_order_transactions`) with a link to the matching list endpoint.
+- Documented the shared optional `parameters` body, server-applied `program_id` and `export_context` on the schedule response, and how `current_project_date` bounds bucket exports.
+- Clarified that a successful schedule call records an `export.scheduled` activity on the export's **Activity** tab.
+
+Updated `loyalty-v2-reports-overview.mdx`.
+
+- Linked the program order transactions list to the CSV export endpoint.
+- Expanded the related-resources link to Loyalty exports to cover order transactions.
+
 ## 2026-12-07
 
 Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
