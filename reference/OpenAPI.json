@@ -77983,8 +77983,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Pending points activation policy. Defaults to `IMMEDIATE`."
+            ]
           },
           "earning_limits": {
             "oneOf": [
@@ -78276,10 +78275,111 @@
             "description": "Sliding expiration configuration. Required when `type` is `SLIDING_EXPIRATION`, must be `null` otherwise."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_EXPIRATION"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "rolling_expiration": {
+                  "type": "null"
+                },
+                "calendar_expiration": {
+                  "type": "null"
+                },
+                "sliding_expiration": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "ROLLING_EXPIRATION"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "rolling_expiration"
+              ],
+              "properties": {
+                "rolling_expiration": {
+                  "$ref": "#/components/schemas/CardDefinitionPointsExpirationRollingExpirationInput"
+                },
+                "calendar_expiration": {
+                  "type": "null"
+                },
+                "sliding_expiration": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "CALENDAR_EXPIRATION"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "calendar_expiration"
+              ],
+              "properties": {
+                "rolling_expiration": {
+                  "type": "null"
+                },
+                "calendar_expiration": {
+                  "$ref": "#/components/schemas/CardDefinitionPointsExpirationCalendarExpirationInput"
+                },
+                "sliding_expiration": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "SLIDING_EXPIRATION"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "sliding_expiration"
+              ],
+              "properties": {
+                "rolling_expiration": {
+                  "type": "null"
+                },
+                "calendar_expiration": {
+                  "type": "null"
+                },
+                "sliding_expiration": {
+                  "$ref": "#/components/schemas/CardDefinitionPointsExpirationSlidingExpirationInput"
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionPointsExpirationRollingExpirationInput": {
         "type": "object",
@@ -78306,7 +78406,7 @@
       },
       "CardDefinitionPointsExpirationRollingExpirationPeriodInput": {
         "type": "object",
-        "description": "Rolling expiration period. The maximum `value` depends on `unit`:\n1-90 for `DAY`, 1-12 for `MONTH`, 1-5 for `YEAR` (enforced via if/then conditions).",
+        "description": "Rolling expiration period. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-5 for `YEAR`.",
         "properties": {
           "unit": {
             "type": "string",
@@ -78412,10 +78512,57 @@
             "description": "Month number (1–12). Required when `type` is `END_OF_PARTICULAR_MONTH`. Must be `null` otherwise."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "END_OF_PARTICULAR_MONTH"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "value",
+                "type"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "not": {
+                    "const": "END_OF_PARTICULAR_MONTH"
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionPointsExpirationCalendarExpirationInput": {
         "type": "object",
@@ -78427,8 +78574,7 @@
               "$ref": "#/components/schemas/CardDefinitionCalendarDateInput"
             },
             "minItems": 1,
-            "maxItems": 20,
-            "description": "List of calendar dates on which points expire (1-20 dates)."
+            "maxItems": 20
           }
         },
         "required": [
@@ -78438,7 +78584,7 @@
       },
       "CardDefinitionCalendarDateInput": {
         "type": "object",
-        "description": "A calendar date (day + month). The maximum `day` depends on `month`\n(enforced via if/then conditions): 29 for February, 30 for April/June/September/November,\n31 for the remaining months.",
+        "description": "A calendar date (day + month). The maximum `day` depends on `month`: 29 for February, 30 for April/June/September/November, 31 for the remaining months.",
         "properties": {
           "day": {
             "type": "integer",
@@ -78453,11 +78599,82 @@
             "description": "Month number (1–12)."
           }
         },
-        "required": [
-          "day",
-          "month"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "day",
+              "month"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "month": {
+                  "const": 2
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 29
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "month": {
+                  "enum": [
+                    4,
+                    6,
+                    9,
+                    11
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "month": {
+                  "enum": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    8,
+                    10,
+                    12
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionSlidingExpirationActivityBase": {
         "type": "object",
@@ -78498,12 +78715,38 @@
                 "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that reset the expiration window.\nRequired with 1-10 unique items when `custom_activity` is `true`."
               },
               "period": {
-                "$ref": "#/components/schemas/CardDefinitionPointsExpirationSlidingExpirationPeriodInput"
+                "$ref": "#/components/schemas/CardDefinitionPeriodInput",
+                "description": "Sliding expiration period. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR`."
               }
             },
             "required": [
               "period"
             ]
+          },
+          {
+            "if": {
+              "properties": {
+                "custom_activity": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "custom_activity_types"
+              ],
+              "properties": {
+                "custom_activity_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^ms_[a-zA-Z0-9]+"
+                  },
+                  "minItems": 1,
+                  "maxItems": 10
+                }
+              }
+            }
           }
         ],
         "unevaluatedProperties": false
@@ -78514,7 +78757,6 @@
           "value": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 90,
             "description": "Period length. Maximum: 90 for `DAY`, 12 for `MONTH`, 1 for `YEAR`."
           },
           "unit": {
@@ -78527,23 +78769,74 @@
             "description": "Period unit."
           }
         },
-        "required": [
-          "value",
-          "unit"
-        ]
-      },
-      "CardDefinitionPointsExpirationSlidingExpirationPeriodInput": {
-        "description": "Sliding expiration period. The maximum `value` depends on `unit`:\n1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR` (enforced via if/then conditions).",
         "allOf": [
           {
-            "$ref": "#/components/schemas/CardDefinitionPeriodInput"
+            "required": [
+              "unit",
+              "value"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "unit": {
+                  "const": "DAY"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 90
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "unit": {
+                  "const": "MONTH"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "unit": {
+                  "const": "YEAR"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              }
+            }
           }
         ],
-        "unevaluatedProperties": false
+        "additionalProperties": false,
+        "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR`."
       },
       "CardDefinitionPendingPointsInput": {
         "type": "object",
-        "description": "Pending points activation policy.\nConditional requirements based on `type`:\n- `IMMEDIATE`: `period_based`, `fixed_dates` and `event_based` must be `null`/absent.\n- `PERIOD_BASED`: `period_based` is required; the other two must be `null`/absent.\n- `FIXED_DATES`: `fixed_dates` is required; the other two must be `null`/absent.\n- `EVENT_BASED`: `event_based` is required; the other two must be `null`/absent.",
+        "description": "Pending points activation policy. Conditional requirements based on `type`:\n- `IMMEDIATE`: `period_based`, `fixed_dates` and `event_based` must be `null`/absent.\n- `PERIOD_BASED`: `period_based` is required; the other two must be `null`/absent.\n- `FIXED_DATES`: `fixed_dates` is required; the other two must be `null`/absent.\n- `EVENT_BASED`: `event_based` is required; the other two must be `null`/absent.",
         "properties": {
           "type": {
             "type": "string",
@@ -78585,36 +78878,128 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Event-based activation. Required when `type` is `EVENT_BASED`, must be `null` otherwise."
+            ]
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "IMMEDIATE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "period_based": {
+                  "type": "null"
+                },
+                "fixed_dates": {
+                  "type": "null"
+                },
+                "event_based": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "PERIOD_BASED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "period_based"
+              ],
+              "properties": {
+                "period_based": {
+                  "$ref": "#/components/schemas/CardDefinitionPendingPointsPeriodBasedInput"
+                },
+                "fixed_dates": {
+                  "type": "null"
+                },
+                "event_based": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "FIXED_DATES"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "fixed_dates"
+              ],
+              "properties": {
+                "period_based": {
+                  "type": "null"
+                },
+                "fixed_dates": {
+                  "$ref": "#/components/schemas/CardDefinitionPendingPointsFixedDatesInput"
+                },
+                "event_based": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "EVENT_BASED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "event_based"
+              ],
+              "properties": {
+                "period_based": {
+                  "type": "null"
+                },
+                "fixed_dates": {
+                  "type": "null"
+                },
+                "event_based": {
+                  "$ref": "#/components/schemas/CardDefinitionPendingPointsEventBasedInput"
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionPendingPointsPeriodBasedInput": {
         "type": "object",
         "description": "Period-based pending points activation - points activate after a fixed period.",
         "properties": {
           "period": {
-            "$ref": "#/components/schemas/CardDefinitionPendingPointsPeriodBasedPeriodInput"
+            "$ref": "#/components/schemas/CardDefinitionPeriodInput",
+            "description": "Pending period after which points activate. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1–12 for `MONTH`, 1-1 for `YEAR`."
           }
         },
         "required": [
           "period"
         ],
         "additionalProperties": false
-      },
-      "CardDefinitionPendingPointsPeriodBasedPeriodInput": {
-        "description": "Pending period. The maximum `value` depends on `unit`:\n1-90 for `DAY`, 1–12 for `MONTH`, 1-1 for `YEAR` (enforced via if/then conditions).",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CardDefinitionPeriodInput"
-          }
-        ],
-        "unevaluatedProperties": false
       },
       "CardDefinitionPendingPointsFixedDatesInput": {
         "type": "object",
@@ -78650,7 +79035,8 @@
             "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that activate pending points. 1-10 unique items."
           },
           "cancel_period": {
-            "$ref": "#/components/schemas/CardDefinitionPendingPointsEventBasedCancelPeriodInput"
+            "$ref": "#/components/schemas/CardDefinitionPeriodInput",
+            "description": "Period after which non-activated pending points are cancelled. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1–12 for `MONTH`, 1-1 for `YEAR`."
           }
         },
         "required": [
@@ -78658,15 +79044,6 @@
           "cancel_period"
         ],
         "additionalProperties": false
-      },
-      "CardDefinitionPendingPointsEventBasedCancelPeriodInput": {
-        "description": "Period after which non-activated pending points are cancelled. The maximum `value`\ndepends on `unit`: 1-90 for `DAY`, 1–12 for `MONTH`, 1-1 for `YEAR`\n(enforced via if/then conditions).",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CardDefinitionPeriodInput"
-          }
-        ],
-        "unevaluatedProperties": false
       },
       "CardDefinitionEarningLimitsInput": {
         "type": "object",
@@ -78709,10 +79086,66 @@
             "description": "Limit definitions. Empty/null when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
+                  },
+                  "maxItems": 1
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionEarningLimitsGlobalLimitInput": {
         "description": "A global earning limit, discriminated by `type`:\n`BALANCE_BASED` (maximum card balance) or `TIME_BASED` (maximum points earned per period).",
@@ -78780,7 +79213,7 @@
           "current_period": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalTimeBasedCurrentPeriodInput"
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
               },
               {
                 "type": "null"
@@ -78789,10 +79222,33 @@
             "description": "Current-period configuration. Required when `type` is `CURRENT_PERIOD`."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "CURRENT_PERIOD"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "current_period"
+              ],
+              "properties": {
+                "current_period": {
+                  "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionTimeBasedCurrentPeriodInput": {
         "type": "object",
@@ -78811,16 +79267,8 @@
         },
         "required": [
           "unit"
-        ]
-      },
-      "CardDefinitionEarningLimitsGlobalTimeBasedCurrentPeriodInput": {
-        "description": "Calendar period unit used to reset the time-based earning limit.",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
-          }
         ],
-        "unevaluatedProperties": false
+        "additionalProperties": false
       },
       "CardDefinitionEarningLimitsGlobalTimeBasedPointsInput": {
         "type": "object",
@@ -78861,10 +79309,65 @@
             "description": "Limit definitions with unique types. Empty/null when `type` is `NO_LIMIT`; at least 1 item required when `type` is `LIMITED`."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionEarningLimitsTransactionsLimitInput": {
         "description": "A per-transaction earning limit, discriminated by `type`:\n`POINTS` (maximum points earned per transaction) or `SPENDING`\n(minimum order amount required to earn points).",
@@ -78957,10 +79460,66 @@
             "description": "Limit definitions. Empty/null when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
+                  },
+                  "maxItems": 1
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionSpendingLimitsGlobalLimitInput": {
         "description": "A global spending limit, discriminated by `type`:\n`SPENDING_BASED` (total points spent) or `TIME_BASED` (points spent per period).",
@@ -79028,7 +79587,7 @@
           "current_period": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalTimeBasedCurrentPeriodInput"
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
               },
               {
                 "type": "null"
@@ -79037,11 +79596,13 @@
             "description": "Current-period configuration. Required when `type` is `CURRENT_PERIOD`."
           }
         },
-        "required": [
-          "type"
-        ],
         "additionalProperties": false,
         "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
           {
             "if": {
               "properties": {
@@ -79056,21 +79617,12 @@
               ],
               "properties": {
                 "current_period": {
-                  "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalTimeBasedCurrentPeriodInput"
+                  "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
                 }
               }
             }
           }
         ]
-      },
-      "CardDefinitionSpendingLimitsGlobalTimeBasedCurrentPeriodInput": {
-        "description": "Calendar period unit used to reset the time-based spending limit.",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
-          }
-        ],
-        "unevaluatedProperties": false
       },
       "CardDefinitionSpendingLimitsGlobalTimeBasedPointsInput": {
         "type": "object",
@@ -79112,10 +79664,66 @@
             "description": "Limit definitions. Empty/null when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
+                  },
+                  "maxItems": 1
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionSpendingLimitsTransactionsLimitInput": {
         "description": "A per-transaction spending limit. Currently only the `POINTS` type is supported.",
@@ -79187,10 +79795,66 @@
             "description": "Refund methods. Empty/null when `type` is `NONE`; exactly 1 item required when `type` is `REFUNDABLE`. Currently only one method is allowed."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NONE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "methods": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "REFUNDABLE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "methods"
+              ],
+              "properties": {
+                "methods": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionRefundsSpentPointsMethodInput": {
         "description": "A spent points refund method. Currently only the `RETURN_POINTS` type is supported.",
@@ -79249,10 +79913,66 @@
             "description": "Revoke methods. Empty/null when `type` is `NONE`; exactly 1 item required when `type` is `REFUNDABLE`."
           }
         },
-        "required": [
-          "type"
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NONE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "methods": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "REFUNDABLE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "methods"
+              ],
+              "properties": {
+                "methods": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       "CardDefinitionRefundsEarnedPointsMethodInput": {
         "description": "An earned points revoke method, discriminated by `type`:\n`REVOKE_FROM_PENDING` (only valid when `pending_points.type` is `PERIOD_BASED`,\n`FIXED_DATES` or `EVENT_BASED`) or `REVOKE_FROM_BALANCE`.",
