@@ -60860,7 +60860,7 @@
       },
       "LoyaltyV2ActivityCardDefinitionRefundsSpentPointsMethod": {
         "type": "object",
-        "description": "A spent points refund method.",
+        "description": "A spent points refund method (`RETURN_POINTS`). Only `mode: REFUND_ALL` is supported today; `REFUND_ITEM` and `REFUND_AMOUNT` are not supported yet.",
         "properties": {
           "type": {
             "type": "string",
@@ -60874,7 +60874,7 @@
               "REFUND_ITEM",
               "REFUND_AMOUNT"
             ],
-            "description": "Refund mode."
+            "description": "How spent points are restored on refund. Supported today: `REFUND_ALL`. Not supported yet: `REFUND_ITEM`, `REFUND_AMOUNT` (accepted and stored; no runtime effect yet)."
           }
         },
         "required": [
@@ -60908,16 +60908,16 @@
         ]
       },
       "LoyaltyV2ActivityCardDefinitionRefundsEarnedPointsMethod": {
-        "description": "An earned points revoke method: `REVOKE_FROM_PENDING` or `REVOKE_FROM_BALANCE`.",
+        "description": "Earned-points revoke method: `REVOKE_FROM_PENDING` or `REVOKE_FROM_BALANCE`. Can be set on the card definition; revoke-on-refund is not available yet.",
         "oneOf": [
           {
             "type": "object",
-            "description": "Revoke earned points from pending points.",
+            "description": "Revoke from pending points. Stored only; revoke-on-refund is not available yet.",
             "properties": {
               "type": {
                 "type": "string",
                 "const": "REVOKE_FROM_PENDING",
-                "description": "Revoke method type."
+                "description": "Revoke method type. Can be set and stored; revoke-on-refund is not available yet."
               }
             },
             "required": [
@@ -60926,12 +60926,12 @@
           },
           {
             "type": "object",
-            "description": "Revoke earned points from the card balance.",
+            "description": "Revoke from card balance. Stored only; revoke-on-refund is not available yet.",
             "properties": {
               "type": {
                 "type": "string",
                 "const": "REVOKE_FROM_BALANCE",
-                "description": "Revoke method type."
+                "description": "Revoke method type. Can be set and stored; revoke-on-refund is not available yet."
               },
               "mode": {
                 "type": "string",
@@ -60939,7 +60939,7 @@
                   "REVOKE_TO_ZERO",
                   "REVOKE_BELOW_ZERO"
                 ],
-                "description": "Revoke mode."
+                "description": "`REVOKE_TO_ZERO` — stop at zero. `REVOKE_BELOW_ZERO` — allow negative balance (needs `allow_negative: true`). Stored only; revoke-on-refund is not available yet."
               }
             },
             "required": [
@@ -60954,7 +60954,7 @@
       },
       "LoyaltyV2ActivityCardDefinitionRefundsEarnedPoints": {
         "type": "object",
-        "description": "How points earned on a refunded order are handled.",
+        "description": "How points earned on a refunded order are handled. Stored on the card definition; revoke-on-refund is not available yet.",
         "properties": {
           "type": {
             "type": "string",
@@ -60962,14 +60962,14 @@
               "NONE",
               "REFUNDABLE"
             ],
-            "description": "Whether earned points are revocable on refund."
+            "description": "Whether earned points should be revoked on refund. Revoke-on-refund is not available yet."
           },
           "methods": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LoyaltyV2ActivityCardDefinitionRefundsEarnedPointsMethod"
             },
-            "description": "Revoke methods. Empty array when `type` is `NONE`."
+            "description": "Revoke methods. Empty array when `type` is `NONE`. Stored with the card definition; revoke-on-refund is not available yet."
           }
         },
         "required": [
@@ -63450,7 +63450,7 @@
       },
       "LoyaltyV2ActivityEarningRuleTriggerLimitsFrequencyLimitTimeBasedPeriod": {
         "type": "object",
-        "description": "Time-based frequency limit period. Currently only `CURRENT_PERIOD` is supported; when selected, `current_period` is required.",
+        "description": "Time-based frequency limit period. Currently only `CURRENT_PERIOD` is supported. When selected, `current_period` is required.",
         "properties": {
           "type": {
             "type": "string",
@@ -63699,7 +63699,7 @@
       },
       "LoyaltyV2ActivityEarningRuleEarningLimitsGlobalTimeBasedPeriod": {
         "type": "object",
-        "description": "Time-based earning limit period. Currently only `CURRENT_PERIOD` is supported; when selected, `current_period` is required.",
+        "description": "Time-based earning limit period. Currently only `CURRENT_PERIOD` is supported. When selected, `current_period` is required.",
         "properties": {
           "type": {
             "type": "string",
@@ -65561,7 +65561,7 @@
       },
       "LoyaltyV2ActivityBenefitStock": {
         "type": "object",
-        "description": "Stock configuration of the benefit. When `type` is `LIMITED` the `limited` object is\nrequired; when `type` is `UNLIMITED` the `limited` object must be omitted or `null`.",
+        "description": "Stock configuration of the benefit. When `type` is `LIMITED` the `limited` object is\nrequired. When `type` is `UNLIMITED` the `limited` object must be omitted or `null`.",
         "properties": {
           "type": {
             "type": "string",
@@ -66929,7 +66929,7 @@
           },
           "downgrade": {
             "$ref": "#/components/schemas/LoyaltyV2ActivityTierDowngrade",
-            "description": "Tier-level downgrade behavior. Always present; when the tier has no downgrade configured, an empty object (no `type`) is returned."
+            "description": "Tier-level downgrade behavior. Always present. When the tier has no downgrade configured, an empty object (no `type`) is returned."
           },
           "points_expiration": {
             "$ref": "#/components/schemas/TierPointsExpiration",
@@ -77953,7 +77953,8 @@
               "ACTIVE",
               null
             ],
-            "description": "Initial status. Allowed values on create are `DRAFT` and `ACTIVE`. Defaults to `DRAFT` when omitted or `null`."
+            "description": "Initial status. Allowed values on create are `DRAFT` and `ACTIVE`. Defaults to `DRAFT` when omitted or `null`.",
+            "default": "DRAFT"
           },
           "code_config": {
             "oneOf": [
@@ -77963,7 +77964,14 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "default": {
+              "length": 10,
+              "pattern": "##########",
+              "charset": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+              "prefix": "",
+              "postfix": ""
+            }
           },
           "points_expiration": {
             "oneOf": [
@@ -77973,7 +77981,10 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "default": {
+              "type": "NO_EXPIRATION"
+            }
           },
           "pending_points": {
             "oneOf": [
@@ -77983,7 +77994,10 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "default": {
+              "type": "IMMEDIATE"
+            }
           },
           "earning_limits": {
             "oneOf": [
@@ -77994,7 +78008,17 @@
                 "type": "null"
               }
             ],
-            "description": "Points earning limits. Defaults to `NO_LIMIT` for both global and transaction limits."
+            "description": "Points earning limits. Defaults to `NO_LIMIT` for both global and transaction limits.",
+            "default": {
+              "global": {
+                "type": "NO_LIMIT",
+                "limits": []
+              },
+              "transactions": {
+                "type": "NO_LIMIT",
+                "limits": []
+              }
+            }
           },
           "spending_limits": {
             "oneOf": [
@@ -78005,7 +78029,15 @@
                 "type": "null"
               }
             ],
-            "description": "Points spending limits. Defaults to `NO_LIMIT` for both global and transaction limits."
+            "description": "Points spending limits. Defaults to `NO_LIMIT` for both global and transaction limits.",
+            "default": {
+              "global": {
+                "type": "NO_LIMIT"
+              },
+              "transactions": {
+                "type": "NO_LIMIT"
+              }
+            }
           },
           "refunds": {
             "oneOf": [
@@ -78016,7 +78048,17 @@
                 "type": "null"
               }
             ],
-            "description": "Refund handling configuration. Defaults to `NONE` for both spent and earned points."
+            "description": "Refund handling configuration. Defaults to `NONE` for both spent and earned points.",
+            "default": {
+              "spent_points": {
+                "type": "NONE",
+                "methods": []
+              },
+              "earned_points": {
+                "type": "NONE",
+                "methods": []
+              }
+            }
           },
           "balance_settings": {
             "oneOf": [
@@ -78027,7 +78069,9 @@
                 "type": "null"
               }
             ],
-            "description": "Card balance settings. Defaults to `allow_negative: false`."
+            "default": {
+              "allow_negative": false
+            }
           },
           "pay_with_points": {
             "oneOf": [
@@ -78038,14 +78082,17 @@
                 "type": "null"
               }
             ],
-            "description": "Pay-with-points configuration. Defaults to `NO_PAYMENTS`."
+            "default": {
+              "type": "NO_PAYMENTS"
+            }
           },
           "metadata": {
             "type": [
               "object",
               "null"
             ],
-            "description": "Arbitrary key-value metadata attached to the card definition."
+            "description": "Arbitrary key-value metadata attached to the card definition.",
+            "default": {}
           }
         },
         "required": [
@@ -78676,8 +78723,9 @@
           }
         ]
       },
-      "CardDefinitionSlidingExpirationActivityBase": {
+      "CardDefinitionPointsExpirationSlidingExpirationInput": {
         "type": "object",
+        "description": "Sliding expiration configuration - points expiration slides on member activity.\nAt least one of `earning_activity`, `spending_activity` or `custom_activity` must be `true`.\nWhen `custom_activity` is `true`, `custom_activity_types` is required with 1-10 unique\ncustom event schema IDs.",
         "properties": {
           "earning_activity": {
             "type": "boolean",
@@ -78690,35 +78738,27 @@
           "custom_activity": {
             "type": "boolean",
             "description": "Whether the configured custom events reset the expiration window."
+          },
+          "custom_activity_types": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "pattern": "^ms_[a-zA-Z0-9]+"
+            },
+            "maxItems": 10,
+            "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that reset the expiration window.\nRequired with 1-10 unique items when `custom_activity` is `true`."
+          },
+          "period": {
+            "$ref": "#/components/schemas/CardDefinitionPeriodInput",
+            "description": "Sliding expiration period. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR`."
           }
-        }
-      },
-      "CardDefinitionPointsExpirationSlidingExpirationInput": {
-        "description": "Sliding expiration configuration - points expiration slides on member activity.\nAt least one of `earning_activity`, `spending_activity` or `custom_activity` must be `true`.\nWhen `custom_activity` is `true`, `custom_activity_types` is required with 1-10 unique\ncustom event schema IDs.",
+        },
+        "additionalProperties": false,
         "allOf": [
           {
-            "$ref": "#/components/schemas/CardDefinitionSlidingExpirationActivityBase"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "custom_activity_types": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "string",
-                  "pattern": "^ms_[a-zA-Z0-9]+"
-                },
-                "maxItems": 10,
-                "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that reset the expiration window.\nRequired with 1-10 unique items when `custom_activity` is `true`."
-              },
-              "period": {
-                "$ref": "#/components/schemas/CardDefinitionPeriodInput",
-                "description": "Sliding expiration period. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR`."
-              }
-            },
             "required": [
               "period"
             ]
@@ -78748,8 +78788,7 @@
               }
             }
           }
-        ],
-        "unevaluatedProperties": false
+        ]
       },
       "CardDefinitionPeriodInput": {
         "type": "object",
@@ -79062,363 +79101,6 @@
         ],
         "additionalProperties": false
       },
-      "CardDefinitionEarningLimitsGlobalInput": {
-        "type": "object",
-        "description": "Global (per card) earning limits. When `type` is `NO_LIMIT`, `limits` must be\nempty or `null`; when `type` is `LIMITED`, `limits` must contain exactly 1 limit.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "NO_LIMIT",
-              "LIMITED"
-            ],
-            "description": "Whether global earning limits apply."
-          },
-          "limits": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
-            },
-            "maxItems": 1,
-            "description": "Limit definitions. Empty/null when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "NO_LIMIT"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "limits": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "LIMITED"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "limits"
-              ],
-              "properties": {
-                "limits": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
-                  },
-                  "maxItems": 1
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionEarningLimitsGlobalLimitInput": {
-        "description": "A global earning limit, discriminated by `type`:\n`BALANCE_BASED` (maximum card balance) or `TIME_BASED` (maximum points earned per period).",
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Balance-based limit - the card balance cannot exceed `max` points.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "BALANCE_BASED",
-                "description": "Limit type."
-              },
-              "max": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Maximum card balance in points."
-              }
-            },
-            "required": [
-              "type",
-              "max"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "description": "Time-based limit - at most `points.max` points can be earned per period.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "TIME_BASED",
-                "description": "Limit type."
-              },
-              "period": {
-                "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalTimeBasedPeriodInput"
-              },
-              "points": {
-                "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalTimeBasedPointsInput"
-              }
-            },
-            "required": [
-              "type",
-              "period",
-              "points"
-            ],
-            "additionalProperties": false
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type"
-        }
-      },
-      "CardDefinitionEarningLimitsGlobalTimeBasedPeriodInput": {
-        "type": "object",
-        "description": "Time-based earning limit period. When `type` is `CURRENT_PERIOD` (the only\nallowed value), `current_period` is required.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "CURRENT_PERIOD"
-            ],
-            "description": "Period type. Currently only `CURRENT_PERIOD` (current calendar period) is supported."
-          },
-          "current_period": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Current-period configuration. Required when `type` is `CURRENT_PERIOD`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "CURRENT_PERIOD"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "current_period"
-              ],
-              "properties": {
-                "current_period": {
-                  "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionTimeBasedCurrentPeriodInput": {
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "enum": [
-              "DAY",
-              "WEEK",
-              "MONTH",
-              "QUARTER",
-              "YEAR"
-            ],
-            "description": "Calendar period unit."
-          }
-        },
-        "required": [
-          "unit"
-        ],
-        "additionalProperties": false
-      },
-      "CardDefinitionEarningLimitsGlobalTimeBasedPointsInput": {
-        "type": "object",
-        "description": "Points cap for the time-based earning limit.",
-        "properties": {
-          "max": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "Maximum points that can be earned within the period (1 to 9007199254740991)."
-          }
-        },
-        "required": [
-          "max"
-        ],
-        "additionalProperties": false
-      },
-      "CardDefinitionEarningLimitsTransactionsInput": {
-        "type": "object",
-        "description": "Per-transaction earning limits. When `type` is `NO_LIMIT`, `limits` must be\nempty or `null`; when `type` is `LIMITED`, `limits` must contain at least 1 limit.\nEach limit `type` may appear at most once in the array.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "NO_LIMIT",
-              "LIMITED"
-            ],
-            "description": "Whether per-transaction earning limits apply."
-          },
-          "limits": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
-            },
-            "description": "Limit definitions with unique types. Empty/null when `type` is `NO_LIMIT`; at least 1 item required when `type` is `LIMITED`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "NO_LIMIT"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "limits": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "LIMITED"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "limits"
-              ],
-              "properties": {
-                "limits": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionEarningLimitsTransactionsLimitInput": {
-        "description": "A per-transaction earning limit, discriminated by `type`:\n`POINTS` (maximum points earned per transaction) or `SPENDING`\n(minimum order amount required to earn points).",
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Points limit - at most `max` points can be earned in a single transaction.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "POINTS",
-                "description": "Limit type."
-              },
-              "max": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Maximum points earned per transaction."
-              }
-            },
-            "required": [
-              "type",
-              "max"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "description": "Spending threshold - points are only earned when the transaction amount is at least `min_amount`.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "SPENDING",
-                "description": "Limit type."
-              },
-              "min_amount": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Minimum transaction amount required to earn points."
-              }
-            },
-            "required": [
-              "type",
-              "min_amount"
-            ],
-            "additionalProperties": false
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type"
-        }
-      },
       "CardDefinitionSpendingLimitsInput": {
         "type": "object",
         "description": "Points spending limits.",
@@ -79436,327 +79118,9 @@
         ],
         "additionalProperties": false
       },
-      "CardDefinitionSpendingLimitsGlobalInput": {
-        "type": "object",
-        "description": "Global (per card) spending limits. When `type` is `NO_LIMIT`, `limits` must be\nempty or `null`; when `type` is `LIMITED`, `limits` must contain exactly 1 limit.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "NO_LIMIT",
-              "LIMITED"
-            ],
-            "description": "Whether global spending limits apply."
-          },
-          "limits": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
-            },
-            "maxItems": 1,
-            "description": "Limit definitions. Empty/null when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "NO_LIMIT"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "limits": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "LIMITED"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "limits"
-              ],
-              "properties": {
-                "limits": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
-                  },
-                  "maxItems": 1
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionSpendingLimitsGlobalLimitInput": {
-        "description": "A global spending limit, discriminated by `type`:\n`SPENDING_BASED` (total points spent) or `TIME_BASED` (points spent per period).",
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Spending-based limit - at most `max` points can be spent in total.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "SPENDING_BASED",
-                "description": "Limit type."
-              },
-              "max": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Maximum total points spent."
-              }
-            },
-            "required": [
-              "type",
-              "max"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "description": "Time-based limit - at most `points.max` points can be spent per period.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "TIME_BASED",
-                "description": "Limit type."
-              },
-              "period": {
-                "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalTimeBasedPeriodInput"
-              },
-              "points": {
-                "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalTimeBasedPointsInput"
-              }
-            },
-            "required": [
-              "type",
-              "period",
-              "points"
-            ],
-            "additionalProperties": false
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type"
-        }
-      },
-      "CardDefinitionSpendingLimitsGlobalTimeBasedPeriodInput": {
-        "type": "object",
-        "description": "Time-based spending limit period. When `type` is `CURRENT_PERIOD` (the only allowed value), `current_period` is required.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "CURRENT_PERIOD"
-            ],
-            "description": "Period type. Currently only `CURRENT_PERIOD` (current calendar period) is supported."
-          },
-          "current_period": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Current-period configuration. Required when `type` is `CURRENT_PERIOD`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "CURRENT_PERIOD"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "current_period"
-              ],
-              "properties": {
-                "current_period": {
-                  "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionSpendingLimitsGlobalTimeBasedPointsInput": {
-        "type": "object",
-        "description": "Points cap for the time-based spending limit.",
-        "properties": {
-          "max": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "Maximum points that can be spent within the period (1 to 9007199254740991)."
-          }
-        },
-        "required": [
-          "max"
-        ],
-        "additionalProperties": false
-      },
-      "CardDefinitionSpendingLimitsTransactionsInput": {
-        "type": "object",
-        "description": "Per-transaction spending limits. When `type` is `NO_LIMIT`, `limits` must be\nempty or `null`; when `type` is `LIMITED`, `limits` must contain exactly 1 limit.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "NO_LIMIT",
-              "LIMITED"
-            ],
-            "description": "Whether per-transaction spending limits apply."
-          },
-          "limits": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
-            },
-            "maxItems": 1,
-            "description": "Limit definitions. Empty/null when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "NO_LIMIT"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "limits": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "LIMITED"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "limits"
-              ],
-              "properties": {
-                "limits": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
-                  },
-                  "maxItems": 1
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionSpendingLimitsTransactionsLimitInput": {
-        "description": "A per-transaction spending limit. Currently only the `POINTS` type is supported.",
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Points limit - at most `max` points can be spent in a single transaction.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "POINTS",
-                "description": "Limit type."
-              },
-              "max": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Maximum points spent per transaction."
-              }
-            },
-            "required": [
-              "type",
-              "max"
-            ],
-            "additionalProperties": false
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type"
-        }
-      },
       "CardDefinitionRefundsInput": {
         "type": "object",
-        "description": "Refund handling configuration.",
+        "description": "Refund policy for spent and earned points. Some options can be saved on the card definition before they take effect on refunds—see nested schemas.",
         "properties": {
           "spent_points": {
             "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsInput"
@@ -79771,259 +79135,9 @@
         ],
         "additionalProperties": false
       },
-      "CardDefinitionRefundsSpentPointsInput": {
-        "type": "object",
-        "description": "How points spent on a refunded order are handled. When `type` is `NONE`,\n`methods` must be empty or `null`; when `type` is `REFUNDABLE`, `methods`\nmust contain exactly 1 method.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "NONE",
-              "REFUNDABLE"
-            ],
-            "description": "Whether spent points are refundable."
-          },
-          "methods": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
-            },
-            "maxItems": 1,
-            "description": "Refund methods. Empty/null when `type` is `NONE`; exactly 1 item required when `type` is `REFUNDABLE`. Currently only one method is allowed."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "NONE"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "methods": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "REFUNDABLE"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "methods"
-              ],
-              "properties": {
-                "methods": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 1,
-                  "items": {
-                    "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionRefundsSpentPointsMethodInput": {
-        "description": "A spent points refund method. Currently only the `RETURN_POINTS` type is supported.",
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Return spent points back to the card.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "RETURN_POINTS",
-                "description": "Refund method type."
-              },
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "REFUND_ALL",
-                  "REFUND_ITEM",
-                  "REFUND_AMOUNT"
-                ],
-                "description": "Refund mode: on full-order refund (`REFUND_ALL`), per-item refund (`REFUND_ITEM`) or amount-based refund (`REFUND_AMOUNT`)."
-              }
-            },
-            "required": [
-              "type",
-              "mode"
-            ],
-            "additionalProperties": false
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type"
-        }
-      },
-      "CardDefinitionRefundsEarnedPointsInput": {
-        "type": "object",
-        "description": "How points earned on a refunded order are handled. When `type` is `NONE`,\n`methods` must be empty or `null`; when `type` is `REFUNDABLE`, `methods`\nmust contain exactly 1 method.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "NONE",
-              "REFUNDABLE"
-            ],
-            "description": "Whether earned points are revocable on refund."
-          },
-          "methods": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
-            },
-            "maxItems": 1,
-            "description": "Revoke methods. Empty/null when `type` is `NONE`; exactly 1 item required when `type` is `REFUNDABLE`."
-          }
-        },
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "NONE"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "methods": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "type": {
-                  "const": "REFUNDABLE"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "methods"
-              ],
-              "properties": {
-                "methods": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 1,
-                  "items": {
-                    "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardDefinitionRefundsEarnedPointsMethodInput": {
-        "description": "An earned points revoke method, discriminated by `type`:\n`REVOKE_FROM_PENDING` (only valid when `pending_points.type` is `PERIOD_BASED`,\n`FIXED_DATES` or `EVENT_BASED`) or `REVOKE_FROM_BALANCE`.",
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Revoke earned points from pending points.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "REVOKE_FROM_PENDING",
-                "description": "Revoke method type."
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "description": "Revoke earned points from the card balance.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "REVOKE_FROM_BALANCE",
-                "description": "Revoke method type."
-              },
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "REVOKE_TO_ZERO",
-                  "REVOKE_BELOW_ZERO"
-                ],
-                "description": "Revoke mode. `REVOKE_BELOW_ZERO` requires `balance_settings.allow_negative` to be `true`."
-              }
-            },
-            "required": [
-              "type",
-              "mode"
-            ],
-            "additionalProperties": false
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type"
-        }
-      },
       "CardDefinitionBalanceSettingsInput": {
         "type": "object",
-        "description": "Card balance settings. `allow_negative` can only be `true` when\n`points_expiration.type` is `NO_EXPIRATION`.",
+        "description": "Card balance settings. `allow_negative` can only be `true` when `points_expiration.type` is `NO_EXPIRATION`.",
         "properties": {
           "allow_negative": {
             "type": "boolean",
@@ -80036,7 +79150,7 @@
         "additionalProperties": false
       },
       "CardDefinitionPayWithPointsInput": {
-        "description": "Pay-with-points configuration, discriminated by `type`:\n`NO_PAYMENTS` (paying with points disabled) or `EXCHANGE_RATIO`\n(points can be exchanged for money using a formula).",
+        "description": "Pay-with-points configuration, discriminated by `type`: `NO_PAYMENTS` (paying with points disabled) or `EXCHANGE_RATIO` (points can be exchanged for money using a formula).",
         "oneOf": [
           {
             "type": "object",
@@ -80076,29 +79190,6 @@
         "discriminator": {
           "propertyName": "type"
         }
-      },
-      "CardDefinitionPayWithPointsExchangeRatioInput": {
-        "type": "object",
-        "description": "Exchange ratio used to convert points into money.",
-        "properties": {
-          "formula": {
-            "oneOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 2000
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "description": "Exchange ratio formula. A string expression (1-2000 characters) or a number.\nNumbers are converted to strings server-side."
-          }
-        },
-        "required": [
-          "formula"
-        ],
-        "additionalProperties": false
       },
       "LoyaltiesCardDefinitionsListRequestQuery": {
         "type": "object",
@@ -81313,31 +80404,37 @@
         ]
       },
       "CardDefinitionPointsExpirationSlidingExpiration": {
+        "type": "object",
         "description": "Sliding expiration configuration.",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CardDefinitionSlidingExpirationActivityBase"
+        "properties": {
+          "earning_activity": {
+            "type": "boolean",
+            "description": "Whether earning points resets the expiration window."
           },
-          {
-            "type": "object",
-            "properties": {
-              "custom_activity_types": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Custom event schema IDs that reset the expiration window. Empty array when `custom_activity` is false."
-              },
-              "period": {
-                "$ref": "#/components/schemas/LoyaltyV2ActivityCardDefinitionPeriod",
-                "description": "Sliding expiration period. Unit is one of `DAY`, `MONTH`, `YEAR`."
-              }
+          "spending_activity": {
+            "type": "boolean",
+            "description": "Whether spending points resets the expiration window."
+          },
+          "custom_activity": {
+            "type": "boolean",
+            "description": "Whether the configured custom events reset the expiration window."
+          },
+          "custom_activity_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
             },
-            "required": [
-              "custom_activity_types",
-              "period"
-            ]
+            "description": "Custom event schema IDs that reset the expiration window. Empty array when `custom_activity` is false."
+          },
+          "period": {
+            "$ref": "#/components/schemas/LoyaltyV2ActivityCardDefinitionPeriod",
+            "description": "Sliding expiration period. Unit is one of `DAY`, `MONTH`, `YEAR`."
           }
+        },
+        "additionalProperties": false,
+        "required": [
+          "custom_activity_types",
+          "period"
         ]
       },
       "CardDefinitionPendingPoints": {
@@ -81682,7 +80779,7 @@
       },
       "CardDefinitionRefundsEarnedPoints": {
         "type": "object",
-        "description": "How points earned on a refunded order are handled.",
+        "description": "How points earned on a refunded order are handled. Stored on the card definition; revoke-on-refund is not available yet.",
         "properties": {
           "type": {
             "type": "string",
@@ -81690,14 +80787,14 @@
               "NONE",
               "REFUNDABLE"
             ],
-            "description": "Whether earned points are revocable on refund."
+            "description": "Whether earned points should be revoked on refund. Revoke-on-refund is not available yet."
           },
           "methods": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LoyaltyV2ActivityCardDefinitionRefundsEarnedPointsMethod"
             },
-            "description": "Revoke methods. Empty array when `type` is `NONE`."
+            "description": "Revoke methods. Empty array when `type` is `NONE`. Stored with the card definition; revoke-on-refund is not available yet."
           }
         },
         "required": [
@@ -83802,7 +82899,7 @@
       },
       "EarningRuleTriggerLimitsFrequencyLimitTimeBasedPeriod": {
         "type": "object",
-        "description": "Time-based frequency limit period. Currently only `CURRENT_PERIOD` is supported; when selected, `current_period` is required.",
+        "description": "Time-based frequency limit period. Currently only `CURRENT_PERIOD` is supported. When selected, `current_period` is required.",
         "properties": {
           "type": {
             "type": "string",
@@ -86273,7 +85370,7 @@
       },
       "TierQualificationRulesUpsert": {
         "type": "object",
-        "description": "Tier qualification rules. When `type` is `POINTS`, `points` is required and `segment` must be `null`/omitted; when `type` is `POINTS_AND_SEGMENT`, both `points`\nand `segment` are required.",
+        "description": "Tier qualification rules. When `type` is `POINTS`, `points` is required and `segment` must be `null`/omitted. When `type` is `POINTS_AND_SEGMENT`, both `points`\nand `segment` are required.",
         "properties": {
           "type": {
             "type": "string",
@@ -87406,7 +86503,7 @@
               },
               "downgrade": {
                 "$ref": "#/components/schemas/LoyaltyV2ActivityTierDowngrade",
-                "description": "Tier-level downgrade behavior. Always present; when the tier has no downgrade configured, an empty object (no `type`) is returned."
+                "description": "Tier-level downgrade behavior. Always present. When the tier has no downgrade configured, an empty object (no `type`) is returned."
               },
               "points_expiration": {
                 "$ref": "#/components/schemas/TierPointsExpiration",
@@ -97311,7 +96408,7 @@
             "description": "Limit type. Always `TIME_BASED`."
           },
           "period": {
-            "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalTimeBasedPeriodInput",
+            "$ref": "#/components/schemas/CardDefinitionTimeBasedPeriodInput",
             "description": "Time period that resets the purchase counter."
           },
           "triggers": {
@@ -100395,6 +99492,888 @@
             "$ref": "#/components/schemas/ExportLoyaltyExpiringPointsScheduled"
           }
         ]
+      },
+      "CardDefinitionTimeBasedPeriodInput": {
+        "type": "object",
+        "description": "Time-based limit period. When `type` is `CURRENT_PERIOD` (the only allowed value), `current_period` is required.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "CURRENT_PERIOD"
+            ],
+            "description": "Period type. Currently only `CURRENT_PERIOD` (current calendar period) is supported."
+          },
+          "current_period": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Current-period configuration. Required when `type` is `CURRENT_PERIOD`."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "CURRENT_PERIOD"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "current_period"
+              ],
+              "properties": {
+                "current_period": {
+                  "$ref": "#/components/schemas/CardDefinitionTimeBasedCurrentPeriodInput"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionTimeBasedPointsInput": {
+        "type": "object",
+        "description": "Maximum points allowed within the time-based period.",
+        "properties": {
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Maximum points within the period (1 to 9007199254740991)."
+          }
+        },
+        "required": [
+          "max"
+        ],
+        "additionalProperties": false
+      },
+      "CardDefinitionEarningLimitsGlobalLimitInput": {
+        "description": "A global earning limit, discriminated by `type`: `BALANCE_BASED` (maximum card balance) or `TIME_BASED` (maximum points earned per period).",
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Balance-based limit. The card balance cannot exceed `max` points.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "BALANCE_BASED",
+                "description": "Limit type."
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum card balance in points."
+              }
+            },
+            "required": [
+              "type",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Time-based limit - at most `points.max` points can be earned per period.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "TIME_BASED",
+                "description": "Limit type."
+              },
+              "period": {
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedPeriodInput"
+              },
+              "points": {
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedPointsInput"
+              }
+            },
+            "required": [
+              "type",
+              "period",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "CardDefinitionEarningLimitsTransactionsLimitInput": {
+        "description": "A per-transaction earning limit, discriminated by `type`: `POINTS` (maximum points earned per transaction) or `SPENDING` (minimum order amount required to earn points).",
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Points limit - at most `max` points can be earned in a single transaction.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "POINTS",
+                "description": "Limit type."
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum points earned per transaction."
+              }
+            },
+            "required": [
+              "type",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Spending threshold - points are only earned when the transaction amount is at least `min_amount`.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "SPENDING",
+                "description": "Limit type."
+              },
+              "min_amount": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Minimum transaction amount required to earn points. Value present as a positive integer in the smallest currency unit (e.g. `100` for $1.00)."
+              }
+            },
+            "required": [
+              "type",
+              "min_amount"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "CardDefinitionSpendingLimitsGlobalLimitInput": {
+        "description": "A global spending limit, discriminated by `type`: `SPENDING_BASED` (total points spent) or `TIME_BASED` (points spent per period).",
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Spending-based limit - at most `max` points can be spent in total.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "SPENDING_BASED",
+                "description": "Limit type."
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum total points spent."
+              }
+            },
+            "required": [
+              "type",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Time-based limit - at most `points.max` points can be spent per period.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "TIME_BASED",
+                "description": "Limit type."
+              },
+              "period": {
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedPeriodInput"
+              },
+              "points": {
+                "$ref": "#/components/schemas/CardDefinitionTimeBasedPointsInput"
+              }
+            },
+            "required": [
+              "type",
+              "period",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "CardDefinitionSpendingLimitsTransactionsLimitInput": {
+        "description": "A per-transaction spending limit. Currently only the `POINTS` type is supported.",
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Points limit - at most `max` points can be spent in a single transaction.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "POINTS",
+                "description": "Limit type."
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum points spent per transaction."
+              }
+            },
+            "required": [
+              "type",
+              "max"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "CardDefinitionRefundsSpentPointsMethodInput": {
+        "description": "A spent points refund method. Currently only `RETURN_POINTS` is supported. For `mode`, only `REFUND_ALL` is supported today; `REFUND_ITEM` and `REFUND_AMOUNT` are accepted and stored but not supported yet.",
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Return spent points back to the card. Only `mode: REFUND_ALL` is supported today; `REFUND_ITEM` and `REFUND_AMOUNT` are not supported yet.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "RETURN_POINTS",
+                "description": "Refund method type."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "REFUND_ALL",
+                  "REFUND_ITEM",
+                  "REFUND_AMOUNT"
+                ],
+                "description": "How spent points are restored on refund. Supported today: `REFUND_ALL` (restore all points used on the refunded order). Not supported yet: `REFUND_ITEM` (restore points assigned to specific items) and `REFUND_AMOUNT` (restore points based on a refund amount). Those values are accepted and stored but have no runtime effect yet."
+              }
+            },
+            "required": [
+              "type",
+              "mode"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "CardDefinitionRefundsEarnedPointsMethodInput": {
+        "description": "Earned-points revoke method: `REVOKE_FROM_PENDING` or `REVOKE_FROM_BALANCE`. Can be set on the card definition; revoke-on-refund is not available yet.",
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Revoke from pending points. Requires `pending_points.type` to be `PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`. Stored only; revoke-on-refund is not available yet.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "REVOKE_FROM_PENDING",
+                "description": "Revoke method type. Can be set and stored; revoke-on-refund is not available yet."
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Revoke from card balance. `REVOKE_BELOW_ZERO` requires `balance_settings.allow_negative: true`. Stored only; revoke-on-refund is not available yet.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "REVOKE_FROM_BALANCE",
+                "description": "Revoke method type. Can be set and stored; revoke-on-refund is not available yet."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "REVOKE_TO_ZERO",
+                  "REVOKE_BELOW_ZERO"
+                ],
+                "description": "`REVOKE_TO_ZERO` — stop at zero. `REVOKE_BELOW_ZERO` — allow negative balance (needs `allow_negative: true`). Stored only; revoke-on-refund is not available yet."
+              }
+            },
+            "required": [
+              "type",
+              "mode"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "CardDefinitionEarningLimitsGlobalInput": {
+        "type": "object",
+        "description": "Global (per card) earning limits. When `type` is `NO_LIMIT`, `limits` must be empty or `null`. When `type` is `LIMITED`, `limits` must contain exactly 1 limit.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NO_LIMIT",
+              "LIMITED"
+            ],
+            "description": "Whether global earning limits apply."
+          },
+          "limits": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
+            },
+            "maxItems": 1,
+            "description": "Limit definitions. Empty/`null` when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`. Discriminated by `type`: `BALANCE_BASED` (maximum card balance) or `TIME_BASED` (maximum points earned per period)."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalLimitInput"
+                  },
+                  "maxItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionEarningLimitsTransactionsInput": {
+        "type": "object",
+        "description": "Per-transaction earning limits. When `type` is `NO_LIMIT`, `limits` must be empty or `null`. When `type` is `LIMITED`, `limits` must contain at least 1 limit. Each limit `type` may appear at most once in the array.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NO_LIMIT",
+              "LIMITED"
+            ],
+            "description": "Whether per-transaction earning limits apply."
+          },
+          "limits": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+            },
+            "description": "Limit definitions with unique types. Empty/`null` when `type` is `NO_LIMIT`; at least 1 item required when `type` is `LIMITED`."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionSpendingLimitsGlobalInput": {
+        "type": "object",
+        "description": "Global (per card) spending limits. When `type` is `NO_LIMIT`, `limits` must be empty or `null`. When `type` is `LIMITED`, `limits` must contain exactly 1 limit.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NO_LIMIT",
+              "LIMITED"
+            ],
+            "description": "Whether global spending limits apply."
+          },
+          "limits": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
+            },
+            "maxItems": 1,
+            "description": "Limit definitions. Empty/`null` when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalLimitInput"
+                  },
+                  "maxItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionSpendingLimitsTransactionsInput": {
+        "type": "object",
+        "description": "Per-transaction spending limits. When `type` is `NO_LIMIT`, `limits` must be empty or `null`. When `type` is `LIMITED`, `limits` must contain exactly 1 limit.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NO_LIMIT",
+              "LIMITED"
+            ],
+            "description": "Whether per-transaction spending limits apply."
+          },
+          "limits": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
+            },
+            "maxItems": 1,
+            "description": "Limit definitions. Empty/`null` when `type` is `NO_LIMIT`; exactly 1 item required when `type` is `LIMITED`."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NO_LIMIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limits": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "LIMITED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "limits"
+              ],
+              "properties": {
+                "limits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionSpendingLimitsTransactionsLimitInput"
+                  },
+                  "maxItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionRefundsSpentPointsInput": {
+        "type": "object",
+        "description": "How points spent on a refunded order are handled. When `type` is `NONE`, `methods` must be empty or `null`. When `type` is `REFUNDABLE`, `methods` must contain exactly 1 method.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "REFUNDABLE"
+            ],
+            "description": "Whether spent points are refundable."
+          },
+          "methods": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
+            },
+            "maxItems": 1,
+            "description": "Refund methods. Empty/`null` when `type` is `NONE`; exactly 1 item required when `type` is `REFUNDABLE`. Currently only one method is allowed."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NONE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "methods": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "REFUNDABLE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "methods"
+              ],
+              "properties": {
+                "methods": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsMethodInput"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionRefundsEarnedPointsInput": {
+        "type": "object",
+        "description": "How points earned on a refunded order are handled. When `type` is `NONE`, `methods` must be empty or `null`. When `type` is `REFUNDABLE`, `methods` must contain exactly 1 method.\n\nThis setting is stored on the card definition. Revoking earned points on refund is not available yet—configuring it has no effect on refunds today.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "REFUNDABLE"
+            ],
+            "description": "Whether earned points should be revoked on refund. `REFUNDABLE` can be set and stored; revoke-on-refund is not available yet."
+          },
+          "methods": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
+            },
+            "maxItems": 1,
+            "description": "Revoke methods. Empty/`null` when `type` is `NONE`; exactly 1 item when `type` is `REFUNDABLE`. Stored with the card definition; revoke-on-refund is not available yet."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "NONE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "methods": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "REFUNDABLE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "methods"
+              ],
+              "properties": {
+                "methods": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/CardDefinitionRefundsEarnedPointsMethodInput"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CardDefinitionPayWithPointsExchangeRatioInput": {
+        "type": "object",
+        "description": "Exchange ratio used to convert points into money.",
+        "properties": {
+          "formula": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Exchange ratio formula. A string expression (1-2000 characters) or a number. Numbers are converted to strings server-side."
+          }
+        },
+        "required": [
+          "formula"
+        ],
+        "additionalProperties": false
+      },
+      "CardDefinitionTimeBasedCurrentPeriodInput": {
+        "type": "object",
+        "description": "Calendar period unit used to reset a time-based limit.",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "DAY",
+              "WEEK",
+              "MONTH",
+              "QUARTER",
+              "YEAR"
+            ],
+            "description": "Calendar period unit."
+          }
+        },
+        "required": [
+          "unit"
+        ],
+        "additionalProperties": false
       }
     },
     "examples": {
@@ -180500,7 +180479,7 @@
           "LV2-Rewards"
         ],
         "summary": "Create reward",
-        "description": "Creates a new reward.\n\n`name`, `type` and `costs` are required. When `type` is `MATERIAL` the `material` object is required and `digital` must be `null`; when `type` is `DIGITAL`, the `digital` object is required and `material` must be `null`.\n\nThe reward can be created directly in `DRAFT` (default) or `ACTIVE` status.\n\nWhen `validity_hours` is not provided it defaults to `{ \"type\": \"ANY_TIME\" }`.\n\nA successful call records [`vl.reward.created`](/api-reference/loyalty-activity/rewards/created).",
+        "description": "Creates a new reward.\n\n`name`, `type` and `costs` are required. When `type` is `MATERIAL` the `material` object is required and `digital` must be `null`. When `type` is `DIGITAL`, the `digital` object is required and `material` must be `null`.\n\nThe reward can be created directly in `DRAFT` (default) or `ACTIVE` status.\n\nWhen `validity_hours` is not provided it defaults to `{ \"type\": \"ANY_TIME\" }`.\n\nA successful call records [`vl.reward.created`](/api-reference/loyalty-activity/rewards/created).",
         "requestBody": {
           "required": true,
           "content": {
