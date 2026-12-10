@@ -14,6 +14,16 @@ Updated `create-point-wallets.mdx` to match Loyalty v2 card definition behavior.
 - After **Save and activate**, only name, metadata, and pay with points remain editable while the point wallet is active.
 - Point wallet lifecycle: activate drafts from the menu; removed deactivate wording.
 
+## 2026-12-09
+
+Added `webhook-payload-designer.mdx` snippet with shared **Default** / **Custom** payload designer rules, `{{}}` variable values, and **Send raw payload** placement.
+
+- Updated `distribution-webhooks.mdx` to import the snippet and keep distribution-specific **Send raw payload** create/edit and legacy default behavior.
+- Updated `build-workflows.mdx` with **Configure a webhook payload** for **Configure payload**, **Default**, **Custom**, and **Send raw payload**; clarified that canvas shortcuts stay off while a dialog is open.
+- Updated `workflow-options-limits.mdx` for Workflows webhook callout payload configuration, variable paths from the trigger and earlier blocks, and **Send raw payload** on **Default** and **Custom**.
+- Updated `workflows.mdx` to note custom webhook payloads and link to webhook callout options.
+- Added the `v20261119_k` public release note to `changelog.mdx` (custom Workflows webhook payloads and IF multi-value operators).
+
 ## 2026-12-08
 
 Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
