@@ -5,6 +5,15 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-10
+
+Updated `create-point-wallets.mdx` to match Loyalty v2 card definition behavior.
+
+- Sliding and event-based pending points: at most 10 custom events (was 20); event-based pending points activate on the custom event or cancel after the cancellation period.
+- Transaction earning limit: exceeding max points caps the earn instead of rejecting it in full.
+- After **Save and activate**, only name, metadata, and pay with points remain editable while the point wallet is active.
+- Point wallet lifecycle: activate drafts from the menu; removed deactivate wording.
+
 ## 2026-12-08
 
 Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.

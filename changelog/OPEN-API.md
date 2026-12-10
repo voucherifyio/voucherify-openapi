@@ -4,6 +4,26 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-10
+
+Verified and updated Loyalty v2 card definition (point wallet) operations and schemas.
+
+- Verified and updated POST `/v2/loyalties/card-definitions`.
+  - Clarified that `name` and `type` are required, `status` is `DRAFT` or `ACTIVE` and defaults to `DRAFT`, and other sections use each field's default when omitted or `null`.
+  - Documented cross-field rules for `balance_settings.allow_negative`, earned-points refund mode `REVOKE_BELOW_ZERO`, and earned-points refund method `REVOKE_FROM_PENDING`.
+  - Removed undocumented `409` from responses. Added `404` when a custom event schema id in `pending_points.event_based.event_types` or `points_expiration.sliding_expiration.custom_activity_types` does not exist.
+  - Added `400` (`invalid_payload`) examples for an empty body, sliding expiration with no activity enabled, duplicate custom event ids, duplicate transaction earning-limit types, and an invalid `pay_with_points.exchange_ratio.formula`.
+  - Renamed operation wrappers to `LoyaltiesCardDefinitionsCreateRequestBody` and `LoyaltiesCardDefinitionsCreateResponseBody` (`CardDefinition` via `allOf`).
+- Updated shared card-definition request schemas used on create and update.
+  - Reused `CardDefinitionPeriodInput` for pending-point and sliding-expiration periods and event-based `cancel_period`. Added `CardDefinitionTimeBasedPeriodInput` and `CardDefinitionTimeBasedPointsInput` for time-based earning and spending limits.
+  - On `CardDefinitionPointsExpirationSlidingExpirationInput`, required at least one of `earning_activity`, `spending_activity`, or `custom_activity` to be `true`. Set `uniqueItems` on `custom_activity_types` and `CardDefinitionPendingPointsEventBasedInput.event_types`.
+  - On `CardDefinitionEarningLimitsTransactionsInput`, rejected two limits with the same `type` when `type` is `LIMITED`.
+  - Clarified that duplicate characters in `code_config.charset` are removed and the first occurrence is kept.
+- Documented `CardDefinition` and nested policy objects for create responses: always-present sections, branch omission rules, `NO_LIMIT` / `NONE` with empty `limits` or `methods`, and stored-only refund notes.
+- Normalized card-definition operation summaries to sentence case (for example, Create card definition, List card definitions).
+
+Clarified POST `/v2/loyalties/rewards` required fields, default `validity_hours`, activity link, and `423` when an `ACTIVE` reward's related resources are not active.
+
 ## 2026-12-08
 
 Documented POST `/v2/loyalties/programs/{programId}/benefits/transactions/export`.
