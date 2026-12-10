@@ -19158,7 +19158,7 @@
           "Card Definitions"
         ],
         "summary": "Create card definition",
-        "description": "Creates a new card definition. Only `name` and `type` are required; all other sections default to server-side as follows:\n- `code_config`: 10-character alphanumeric code pattern (`##########`)\n- `points_expiration`: `NO_EXPIRATION`\n- `pending_points`: `IMMEDIATE`\n- `earning_limits`: global `NO_LIMIT`, transactions `NO_LIMIT`\n- `spending_limits`: global `NO_LIMIT`, transactions `NO_LIMIT`\n- `refunds`: spent points `NONE`, earned points `NONE`\n- `balance_settings`: `allow_negative: false`\n- `pay_with_points`: `NO_PAYMENTS`\n\nCross-field rules:\n- `balance_settings.allow_negative` can only be `true` when `points_expiration.type`  is `NO_EXPIRATION`. Additionally, the earned points refund mode `REVOKE_BELOW_ZERO`  requires `balance_settings.allow_negative` to be `true`.\n- The earned points refund method `REVOKE_FROM_PENDING` requires `pending_points.type` to be one of `PERIOD_BASED`, `FIXED_DATES`, `EVENT_BASED`.\n\nA successful call records [`vl.card_definition.created`](/api-reference/loyalty-activity/card-definitions/created).",
+        "description": "Creates a card definition. `name` and `type` are required. `status` is `DRAFT` or `ACTIVE` and defaults to `DRAFT`. Other sections use the defaults on each field.\n\n`balance_settings.allow_negative` can be `true` only when `points_expiration.type` is `NO_EXPIRATION`. Earned-points refund mode `REVOKE_BELOW_ZERO` requires `balance_settings.allow_negative` to be `true`. Earned-points refund method `REVOKE_FROM_PENDING` requires `pending_points.type` to be `PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`.\n\nA successful call records [`vl.card_definition.created`](/api-reference/loyalty-activity/card-definitions/created).",
         "requestBody": {
           "required": true,
           "content": {
@@ -19372,11 +19372,79 @@
             }
           },
           "400": {
-            "description": "Validation error - the request body or query parameters are invalid.",
+            "description": "Validation error. The request body is invalid. This operation has no query parameters.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Empty payload": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "The payload cannot be empty",
+                      "request_id": "v-0c8b6b35294af6f101"
+                    }
+                  },
+                  "Sliding expiration with no activity": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .points_expiration.sliding_expiration must have at least one activity type (earning_activity, spending_activity, or custom_activity) enabled",
+                      "request_id": "v-0c8b6b35294af6f102"
+                    }
+                  },
+                  "Duplicate custom activity types": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .points_expiration.sliding_expiration.custom_activity_types must contain only unique values",
+                      "request_id": "v-0c8b6b35294af6f103"
+                    }
+                  },
+                  "Duplicate transaction earning limit types": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .earning_limits.transactions.limits must contain only unique transaction earning limit types",
+                      "request_id": "v-0c8b6b35294af6f104"
+                    }
+                  },
+                  "Invalid exchange ratio formula": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Param 'pay_with_points.exchange_ratio.formula' is invalid. Operator '(' not used correctly in NUMERIC formula.",
+                      "request_id": "v-0c8b6b35294af6f105"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A custom event schema id in `pending_points.event_based.event_types` or `points_expiration.sliding_expiration.custom_activity_types` does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Custom event schemas not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find custom_event_schemas with ids [ ms_not_found_event_1, ms_not_found_event_2 ]",
+                      "request_id": "v-0c8b6b35294af6f106"
+                    }
+                  }
                 }
               }
             }
@@ -27915,7 +27983,7 @@
             }
           },
           "400": {
-            "description": "Validation error — request body failed validation, or a related campaign or tier relation is invalid.",
+            "description": "Validation error – request body failed validation, or a related campaign or tier relation is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28062,7 +28130,7 @@
             }
           },
           "423": {
-            "description": "Resource locked — creating an `ACTIVE` reward requires related card definitions and tier structures to be `ACTIVE`, and digital campaign-backed rewards reject a draft campaign.",
+            "description": "Resource locked – creating an `ACTIVE` reward requires related card definitions and tier structures to be `ACTIVE`, and digital campaign-backed rewards reject a draft campaign.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42034,7 +42102,7 @@
       },
       "LoyaltiesCardDefinitionsListRequestQueryName": {
         "type": "object",
-        "description": "String field filter. Allowed conditions: `$is`, `$is_not`, `$contains`, `$not_contain`,\n`$starts_with`, `$ends_with`, `$in`, `$not_in`, `$has_value`, `$is_unknown`.\nSingle-value conditions accept a string or a 1-element array; `$in`/`$not_in`\naccept 1-10 values; `$has_value`/`$is_unknown` are presence checks and ignore the value.",
+        "description": "String field filter. Allowed conditions: `$is`, `$is_not`, `$contains`, `$not_contain`,\n`$starts_with`, `$ends_with`, `$in`, `$not_in`, `$has_value`, `$is_unknown`.\nSingle-value conditions accept a string or a 1-element array; `$in`/`$not_in`\naccept 1–10 values; `$has_value`/`$is_unknown` are presence checks and ignore the value.",
         "properties": {
           "conditions": {
             "type": "object",
@@ -42582,14 +42650,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Label of this card definition."
+            "description": "User-defined label of this card definition."
           },
           "type": {
             "type": "string",
             "enum": [
               "INDIVIDUAL"
             ],
-            "description": "Whose balance the card holds. `INDIVIDUAL` — one member."
+            "description": "Whose balance the card holds. `INDIVIDUAL` – one member. Currently, only `INDIVIDUAL` is supported."
           },
           "status": {
             "type": [
@@ -42760,14 +42828,14 @@
           },
           "name": {
             "type": "string",
-            "description": "Label of this card definition."
+            "description": "User-defined label of this card definition."
           },
           "type": {
             "type": "string",
             "enum": [
               "INDIVIDUAL"
             ],
-            "description": "Whose balance the card holds. `INDIVIDUAL` — one member."
+            "description": "Whose balance the card holds. `INDIVIDUAL` – one member. Currently, only `INDIVIDUAL` is supported."
           },
           "status": {
             "type": "string",
@@ -47072,7 +47140,7 @@
       },
       "LoyaltiesRewardsListRequestQueryName": {
         "type": "object",
-        "description": "String filter conditions. `$is`, `$is_not`, `$contains`, `$not_contain`, `$starts_with` and `$ends_with` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1-10 values; `$has_value` and `$is_unknown` take no meaningful value (string or array with at most 1 item).",
+        "description": "String filter conditions. `$is`, `$is_not`, `$contains`, `$not_contain`, `$starts_with` and `$ends_with` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1–10 values; `$has_value` and `$is_unknown` take no meaningful value (string or array with at most 1 item).",
         "properties": {
           "conditions": {
             "type": "object",
@@ -47271,7 +47339,7 @@
       },
       "LoyaltiesRewardsListRequestQueryType": {
         "type": "object",
-        "description": "Enum filter conditions for the reward `type` field. Allowed values are `MATERIAL` and `DIGITAL`. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1-10 values.",
+        "description": "Enum filter conditions for the reward `type` field. Allowed values are `MATERIAL` and `DIGITAL`. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1–10 values.",
         "properties": {
           "conditions": {
             "type": "object",
@@ -48115,7 +48183,7 @@
       },
       "LoyaltiesRewardsActivitiesListRequestQueryType": {
         "type": "object",
-        "description": "Enum filter conditions for the activity `type` field. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1-10 values.",
+        "description": "Enum filter conditions for the activity `type` field. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept a string or an array of 1–10 values.",
         "properties": {
           "conditions": {
             "type": "object",
@@ -49436,7 +49504,7 @@
             "enum": [
               "INDIVIDUAL"
             ],
-            "description": "Card type."
+            "description": "Card type. Currently, only `INDIVIDUAL` is supported."
           },
           "type": {
             "type": "string",
@@ -51352,7 +51420,7 @@
               "string",
               "null"
             ],
-            "description": "Characters used for code generation. Defaults to alphanumeric: `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`."
+            "description": "Characters used for code generation. Duplicate characters are removed and the first occurrence is kept. Defaults to alphanumeric: `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`."
           },
           "prefix": {
             "type": [
@@ -51390,7 +51458,7 @@
               "CALENDAR_EXPIRATION",
               "SLIDING_EXPIRATION"
             ],
-            "description": "Which expiration rule applies. `NO_EXPIRATION` — points do not expire. `ROLLING_EXPIRATION` — each batch expires a fixed period after it was earned. `CALENDAR_EXPIRATION` — points expire on the next configured month and day. `SLIDING_EXPIRATION` — the expiry date moves later when a configured activity happens."
+            "description": "Which expiration rule applies. `NO_EXPIRATION` – points do not expire. `ROLLING_EXPIRATION` – each batch expires a fixed period after it was earned. `CALENDAR_EXPIRATION` – points expire on the next configured month and day. `SLIDING_EXPIRATION` – the expiry date moves later when a configured activity happens."
           },
           "rolling_expiration": {
             "oneOf": [
@@ -51544,7 +51612,7 @@
               "FIXED_DATES",
               "EVENT_BASED"
             ],
-            "description": "When earned points become spendable. `IMMEDIATE` — spendable as soon as they are earned. `PERIOD_BASED` — spendable after a fixed period. `FIXED_DATES` — spendable on the next configured calendar date. `EVENT_BASED` — spendable when one of the configured custom events occurs, or cancelled after `cancel_period`."
+            "description": "When earned points become spendable. `IMMEDIATE` – spendable as soon as they are earned. `PERIOD_BASED` – spendable after a fixed period. `FIXED_DATES` – spendable on the next configured calendar date. `EVENT_BASED` – spendable when one of the configured custom events occurs, or cancelled after `cancel_period`."
           },
           "period_based": {
             "oneOf": [
@@ -51721,7 +51789,7 @@
       },
       "CardDefinitionRefundsInput": {
         "type": "object",
-        "description": "Refund policy for spent and earned points. Some options can be saved on the card definition before they take effect on refunds—see nested schemas.",
+        "description": "Refund policy for spent and earned points. Some options can be saved on the card definition before they take effect on refunds–see nested schemas.",
         "properties": {
           "spent_points": {
             "$ref": "#/components/schemas/CardDefinitionRefundsSpentPointsInput"
@@ -51839,7 +51907,7 @@
               "CALENDAR_EXPIRATION",
               "SLIDING_EXPIRATION"
             ],
-            "description": "Which expiration rule applies. `NO_EXPIRATION` — points do not expire. `ROLLING_EXPIRATION` — each batch expires a fixed period after it was earned. `CALENDAR_EXPIRATION` — points expire on the next configured month and day. `SLIDING_EXPIRATION` — the expiry date moves later when a configured activity happens."
+            "description": "Which expiration rule applies:\n- `NO_EXPIRATION`: points do not expire.\n- `ROLLING_EXPIRATION`: each batch expires a fixed period after it was earned.\n- `CALENDAR_EXPIRATION`: points expire on the next configured month and day.\n- `SLIDING_EXPIRATION`: the expiry date moves later when a configured activity happens."
           },
           "rolling_expiration": {
             "$ref": "#/components/schemas/CardDefinitionPointsExpirationRollingExpiration"
@@ -51867,7 +51935,7 @@
               "FIXED_DATES",
               "EVENT_BASED"
             ],
-            "description": "When earned points become spendable. `IMMEDIATE` — spendable as soon as they are earned. `PERIOD_BASED` — spendable after a fixed period. `FIXED_DATES` — spendable on the next configured calendar date. `EVENT_BASED` — spendable when one of the configured custom events occurs, or cancelled after `cancel_period`."
+            "description": "When earned points become spendable:\n- `IMMEDIATE`: spendable as soon as they are earned.\n- `PERIOD_BASED`: spendable after a fixed period.\n- `FIXED_DATES`: spendable on the next configured calendar date.\n- `EVENT_BASED`: spendable when one of the configured custom events occurs, or cancelled after `cancel_period`."
           },
           "period_based": {
             "$ref": "#/components/schemas/CardDefinitionPendingPointsPeriodBased"
@@ -51946,7 +52014,7 @@
               "NO_PAYMENTS",
               "EXCHANGE_RATIO"
             ],
-            "description": "Whether points can pay for money. `NO_PAYMENTS` — they cannot. `EXCHANGE_RATIO` — a formula converts points to money."
+            "description": "Whether points can pay for money:\n- `NO_PAYMENTS`: they cannot.\n- `EXCHANGE_RATIO`: a formula converts points to money."
           },
           "exchange_ratio": {
             "type": "object",
@@ -56629,7 +56697,7 @@
       },
       "CardDefinitionPointsExpirationSlidingExpirationInput": {
         "type": "object",
-        "description": "Sliding expiration configuration - points expiration slides on member activity. At least one of `earning_activity`, `spending_activity` or `custom_activity` must be `true`. When `custom_activity` is `true`, `custom_activity_types` is required with 1-10 unique custom event schema IDs Period maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR`.",
+        "description": "Expiration rule whose date moves later when a configured activity happens. At least one of `earning_activity`, `spending_activity`, or `custom_activity` must be `true`. When `custom_activity` is `true`, `custom_activity_types` is required and lists 1–10 unique custom event schema IDs. Period `value` maximum is 90 for `DAY`, 12 for `MONTH`, and 1 for `YEAR`.",
         "properties": {
           "earning_activity": {
             "type": "boolean",
@@ -56653,7 +56721,8 @@
               "pattern": "^ms_[a-zA-Z0-9]+"
             },
             "maxItems": 10,
-            "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that reset the expiration window.\nRequired with 1-10 unique items when `custom_activity` is `true`."
+            "uniqueItems": true,
+            "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that reset the expiration window.\nRequired with 1–10 unique items when `custom_activity` is `true`."
           },
           "period": {
             "$ref": "#/components/schemas/CardDefinitionPeriodInput"
@@ -56686,16 +56755,51 @@
                     "pattern": "^ms_[a-zA-Z0-9]+"
                   },
                   "minItems": 1,
-                  "maxItems": 10
+                  "maxItems": 10,
+                  "uniqueItems": true
                 }
               }
             }
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "earning_activity"
+                ],
+                "properties": {
+                  "earning_activity": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "required": [
+                  "spending_activity"
+                ],
+                "properties": {
+                  "spending_activity": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "required": [
+                  "custom_activity"
+                ],
+                "properties": {
+                  "custom_activity": {
+                    "const": true
+                  }
+                }
+              }
+            ]
           }
         ]
       },
       "CardDefinitionPendingPointsPeriodBasedInput": {
         "type": "object",
-        "description": "Period-based pending points activation - points activate after a fixed period. Pending `period` maximum `value` depends on `unit`: 1-90 for `DAY`, 1–12 for `MONTH`, 1-1 for `YEAR`.",
+        "description": "Period-based pending points activation – points activate after a fixed period. Pending `period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1–1 for `YEAR`.",
         "properties": {
           "period": {
             "$ref": "#/components/schemas/CardDefinitionPeriodInput"
@@ -56708,7 +56812,7 @@
       },
       "CardDefinitionPendingPointsFixedDatesInput": {
         "type": "object",
-        "description": "Fixed-dates pending points activation - points activate on fixed calendar dates.",
+        "description": "Fixed-dates pending points activation – points activate on fixed calendar dates.",
         "properties": {
           "dates": {
             "type": "array",
@@ -56727,7 +56831,7 @@
       },
       "CardDefinitionPendingPointsEventBasedInput": {
         "type": "object",
-        "description": "Event-based pending points activation - points activate when one of the configured custom events occurs, or are cancelled after the cancel period. `cancel_period` maximum `value` depends on `unit`: 1-90 for `DAY`, 1–12 for `MONTH`, 1-1 for `YEAR`.",
+        "description": "Event-based pending points activation – points activate when one of the configured custom events occurs, or are cancelled after the cancel period. `cancel_period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1–1 for `YEAR`.",
         "properties": {
           "event_types": {
             "type": "array",
@@ -56737,7 +56841,8 @@
             },
             "minItems": 1,
             "maxItems": 10,
-            "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that activate pending points. 1-10 unique items."
+            "uniqueItems": true,
+            "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that activate pending points. 1–10 unique items."
           },
           "cancel_period": {
             "$ref": "#/components/schemas/CardDefinitionPeriodInput"
@@ -56910,6 +57015,38 @@
                   "minItems": 1,
                   "items": {
                     "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "contains": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "POINTS"
+                            }
+                          }
+                        },
+                        "minContains": 2
+                      },
+                      {
+                        "contains": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "SPENDING"
+                            }
+                          }
+                        },
+                        "minContains": 2
+                      }
+                    ]
                   }
                 }
               }
@@ -57174,7 +57311,7 @@
       },
       "CardDefinitionRefundsEarnedPointsInput": {
         "type": "object",
-        "description": "How points earned on a refunded order are handled. When `type` is `NONE`, `methods` must be empty or `null`. When `type` is `REFUNDABLE`, `methods` must contain exactly 1 method.\n\nThis setting is stored on the card definition. Revoking earned points on refund is not available yet—configuring it has no effect on refunds today.",
+        "description": "How points earned on a refunded order are handled. When `type` is `NONE`, `methods` must be empty or `null`. When `type` is `REFUNDABLE`, `methods` must contain exactly 1 method.\n\nThis setting is stored on the card definition. Revoking earned points on refund is not available yet; configuring it has no effect on refunds today.",
         "properties": {
           "type": {
             "type": "string",
@@ -59909,7 +60046,7 @@
             "enum": [
               "INDIVIDUAL"
             ],
-            "description": "Card type. Currently only `INDIVIDUAL` is supported."
+            "description": "Card type. Currently, only `INDIVIDUAL` is supported."
           },
           "code": {
             "type": [
@@ -60601,7 +60738,7 @@
       },
       "CardDefinitionPointsExpirationRollingExpirationPeriodInput": {
         "type": "object",
-        "description": "Rolling expiration period. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-5 for `YEAR`.",
+        "description": "Rolling expiration period. The maximum `value` depends on `unit`: 1–90 for `DAY`, 1-12 for `MONTH`, 1-5 for `YEAR`.",
         "properties": {
           "unit": {
             "type": "string",
@@ -60610,7 +60747,7 @@
               "MONTH",
               "YEAR"
             ],
-            "description": "Unit added to the earn date. `DAY` — days. `MONTH` — months. `YEAR` — years."
+            "description": "Unit added to the earn date. `DAY` – days. `MONTH` – months. `YEAR` – years."
           },
           "value": {
             "type": "integer",
@@ -60695,7 +60832,7 @@
               "END_OF_YEAR",
               "END_OF_PARTICULAR_MONTH"
             ],
-            "description": "Where the computed expiry date is moved. `END_OF_MONTH` — last day of that month. `END_OF_QUARTER` — last day of that quarter. `END_OF_HALF_YEAR` — 30 June in the first half of the year, 31 December in the second. `END_OF_YEAR` — 31 December. `END_OF_PARTICULAR_MONTH` — last day of month `value` (1–12), in the current year, or the next year if that month has already passed."
+            "description": "Where the computed expiry date is moved. `END_OF_MONTH` – last day of that month. `END_OF_QUARTER` – last day of that quarter. `END_OF_HALF_YEAR` – 30 June in the first half of the year, 31 December in the second. `END_OF_YEAR` – 31 December. `END_OF_PARTICULAR_MONTH` – last day of month `value` (1–12), in the current year, or the next year if that month has already passed."
           },
           "value": {
             "type": [
@@ -60934,7 +61071,7 @@
           }
         ],
         "additionalProperties": false,
-        "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 1-90 for `DAY`, 1-12 for `MONTH`, 1-1 for `YEAR`."
+        "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 90 for `DAY`, 12 for `MONTH`, and 1 for `YEAR`."
       },
       "CardDefinitionEarningLimitsGlobalLimitInput": {
         "description": "A global earning limit, discriminated by `type`: `BALANCE_BASED` (maximum card balance) or `TIME_BASED` (maximum points earned per period).",
@@ -61189,7 +61326,7 @@
                   "REVOKE_TO_ZERO",
                   "REVOKE_BELOW_ZERO"
                 ],
-                "description": "`REVOKE_TO_ZERO` — stop at zero. `REVOKE_BELOW_ZERO` — allow negative balance (needs `allow_negative: true`). Stored only; revoke-on-refund is not available yet."
+                "description": "`REVOKE_TO_ZERO` – stop at zero. `REVOKE_BELOW_ZERO` – allow negative balance (needs `allow_negative: true`). Stored only; revoke-on-refund is not available yet."
               }
             },
             "required": [
@@ -61218,7 +61355,7 @@
               "MONTH",
               "YEAR"
             ],
-            "description": "Unit of this period. `DAY` — days. `MONTH` — months. `YEAR` — years."
+            "description": "Unit of this period. `DAY` – days. `MONTH` – months. `YEAR` – years."
           }
         },
         "required": [
@@ -61239,7 +61376,7 @@
               "END_OF_YEAR",
               "END_OF_PARTICULAR_MONTH"
             ],
-            "description": "Where the computed expiry date is moved. `END_OF_MONTH` — last day of that month. `END_OF_QUARTER` — last day of that quarter. `END_OF_HALF_YEAR` — 30 June in the first half of the year, 31 December in the second. `END_OF_YEAR` — 31 December. `END_OF_PARTICULAR_MONTH` — last day of month `value` (1–12), in the current year, or the next year if that month has already passed."
+            "description": "Where the computed expiry date is moved:\n- `END_OF_MONTH`: last day of that month.\n- `END_OF_QUARTER`: last day of that quarter.\n- `END_OF_HALF_YEAR`: 30 June in the first half of the year, 31 December in the second.\n- `END_OF_YEAR`: 31 December.\n- `END_OF_PARTICULAR_MONTH`: last day of month `value` (1–12), in the current year, or the next year if that month has already passed."
           },
           "value": {
             "type": "integer",
@@ -61279,6 +61416,7 @@
         "oneOf": [
           {
             "type": "object",
+            "title": "BALANCE",
             "description": "Balance-based limit: maximum card balance in points.",
             "properties": {
               "type": {
@@ -61298,6 +61436,7 @@
           },
           {
             "type": "object",
+            "title": "TIME",
             "description": "Time-based limit: maximum points earned in a period. `period` and `points` are always present on this variant.",
             "properties": {
               "type": {
@@ -61326,6 +61465,7 @@
         "oneOf": [
           {
             "type": "object",
+            "title": "POINTS",
             "description": "Points limit: maximum points earned in a single transaction.",
             "properties": {
               "type": {
@@ -61345,6 +61485,7 @@
           },
           {
             "type": "object",
+            "title": "SPENDING",
             "description": "Spending threshold: minimum transaction amount required to earn points.",
             "properties": {
               "type": {
@@ -61372,6 +61513,7 @@
         "oneOf": [
           {
             "type": "object",
+            "title": "SPENDING",
             "description": "Spending-based limit: lifetime maximum total points spent on the card (`SPENDING_BASED`).",
             "properties": {
               "type": {
@@ -61391,6 +61533,7 @@
           },
           {
             "type": "object",
+            "title": "TIME",
             "description": "Time-based limit: maximum points spent in a period. `period` and `points` are always present on this variant.",
             "properties": {
               "type": {
@@ -61462,6 +61605,7 @@
         "oneOf": [
           {
             "type": "object",
+            "title": "FROM PENDING",
             "description": "Revoke from pending points. Only valid when `pending_points.type` is `PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`. Stored only; revoke-on-refund is not available yet.",
             "properties": {
               "type": {
@@ -61476,6 +61620,7 @@
           },
           {
             "type": "object",
+            "title": "FROM BALANCE",
             "description": "Revoke from card balance. `REVOKE_BELOW_ZERO` requires `balance_settings.allow_negative: true`. Stored only; revoke-on-refund is not available yet.",
             "properties": {
               "type": {
@@ -61489,7 +61634,7 @@
                   "REVOKE_TO_ZERO",
                   "REVOKE_BELOW_ZERO"
                 ],
-                "description": "`REVOKE_TO_ZERO` — stop at zero. `REVOKE_BELOW_ZERO` — allow negative balance (needs `allow_negative: true`). Stored only; revoke-on-refund is not available yet."
+                "description": "`REVOKE_TO_ZERO`: stop at zero. `REVOKE_BELOW_ZERO`: allow negative balance (needs `allow_negative: true`). Stored only; revoke-on-refund is not available yet."
               }
             },
             "required": [

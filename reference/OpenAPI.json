@@ -78252,7 +78252,7 @@
               "string",
               "null"
             ],
-            "description": "Characters used for code generation. Defaults to alphanumeric: `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`."
+            "description": "Characters used for code generation. Duplicate characters are removed and the first occurrence is kept. Defaults to alphanumeric: `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`."
           },
           "prefix": {
             "type": [
@@ -78729,7 +78729,7 @@
       },
       "CardDefinitionPointsExpirationSlidingExpirationInput": {
         "type": "object",
-        "description": "Sliding expiration configuration - points expiration slides on member activity. At least one of `earning_activity`, `spending_activity` or `custom_activity` must be `true`. When `custom_activity` is `true`, `custom_activity_types` is required with 1–10 unique custom event schema IDs Period maximum `value` depends on `unit`: 1–90 for `DAY`, 1-12 for `MONTH`, 1–1 for `YEAR`.",
+        "description": "Expiration rule whose date moves later when a configured activity happens. At least one of `earning_activity`, `spending_activity`, or `custom_activity` must be `true`. When `custom_activity` is `true`, `custom_activity_types` is required and lists 1–10 unique custom event schema IDs. Period `value` maximum is 90 for `DAY`, 12 for `MONTH`, and 1 for `YEAR`.",
         "properties": {
           "earning_activity": {
             "type": "boolean",
@@ -78753,6 +78753,7 @@
               "pattern": "^ms_[a-zA-Z0-9]+"
             },
             "maxItems": 10,
+            "uniqueItems": true,
             "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that reset the expiration window.\nRequired with 1–10 unique items when `custom_activity` is `true`."
           },
           "period": {
@@ -78786,10 +78787,45 @@
                     "pattern": "^ms_[a-zA-Z0-9]+"
                   },
                   "minItems": 1,
-                  "maxItems": 10
+                  "maxItems": 10,
+                  "uniqueItems": true
                 }
               }
             }
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "earning_activity"
+                ],
+                "properties": {
+                  "earning_activity": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "required": [
+                  "spending_activity"
+                ],
+                "properties": {
+                  "spending_activity": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "required": [
+                  "custom_activity"
+                ],
+                "properties": {
+                  "custom_activity": {
+                    "const": true
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -78874,7 +78910,7 @@
           }
         ],
         "additionalProperties": false,
-        "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 1–90 for `DAY`, 1-12 for `MONTH`, 1–1 for `YEAR`."
+        "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 90 for `DAY`, 12 for `MONTH`, and 1 for `YEAR`."
       },
       "CardDefinitionPendingPointsInput": {
         "type": "object",
@@ -79073,6 +79109,7 @@
             },
             "minItems": 1,
             "maxItems": 10,
+            "uniqueItems": true,
             "description": "Custom event schema IDs (pattern `^ms_[a-zA-Z0-9]+`) that activate pending points. 1–10 unique items."
           },
           "cancel_period": {
@@ -99985,6 +100022,38 @@
                   "minItems": 1,
                   "items": {
                     "$ref": "#/components/schemas/CardDefinitionEarningLimitsTransactionsLimitInput"
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "contains": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "POINTS"
+                            }
+                          }
+                        },
+                        "minContains": 2
+                      },
+                      {
+                        "contains": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "SPENDING"
+                            }
+                          }
+                        },
+                        "minContains": 2
+                      }
+                    ]
                   }
                 }
               }
@@ -171981,7 +172050,7 @@
           "LV2-Card Definitions"
         ],
         "summary": "Create card definition",
-        "description": "Creates a new card definition. Only `name` and `type` are required; all other sections default to server-side as follows:\n- `code_config`: 10-character alphanumeric code pattern (`##########`)\n- `points_expiration`: `NO_EXPIRATION`\n- `pending_points`: `IMMEDIATE`\n- `earning_limits`: global `NO_LIMIT`, transactions `NO_LIMIT`\n- `spending_limits`: global `NO_LIMIT`, transactions `NO_LIMIT`\n- `refunds`: spent points `NONE`, earned points `NONE`\n- `balance_settings`: `allow_negative: false`\n- `pay_with_points`: `NO_PAYMENTS`\n\nCross-field rules:\n- `balance_settings.allow_negative` can only be `true` when `points_expiration.type`  is `NO_EXPIRATION`. Additionally, the earned points refund mode `REVOKE_BELOW_ZERO`  requires `balance_settings.allow_negative` to be `true`.\n- The earned points refund method `REVOKE_FROM_PENDING` requires `pending_points.type` to be one of `PERIOD_BASED`, `FIXED_DATES`, `EVENT_BASED`.\n\nA successful call records [`vl.card_definition.created`](/api-reference/loyalty-activity/card-definitions/created).",
+        "description": "Creates a card definition. `name` and `type` are required. `status` is `DRAFT` or `ACTIVE` and defaults to `DRAFT`. Other sections use the defaults on each field.\n\n`balance_settings.allow_negative` can be `true` only when `points_expiration.type` is `NO_EXPIRATION`. Earned-points refund mode `REVOKE_BELOW_ZERO` requires `balance_settings.allow_negative` to be `true`. Earned-points refund method `REVOKE_FROM_PENDING` requires `pending_points.type` to be `PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`.\n\nA successful call records [`vl.card_definition.created`](/api-reference/loyalty-activity/card-definitions/created).",
         "requestBody": {
           "required": true,
           "content": {
@@ -172195,11 +172264,79 @@
             }
           },
           "400": {
-            "description": "Validation error - the request body or query parameters are invalid.",
+            "description": "Validation error. The request body is invalid. This operation has no query parameters.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Empty payload": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "The payload cannot be empty",
+                      "request_id": "v-0c8b6b35294af6f101"
+                    }
+                  },
+                  "Sliding expiration with no activity": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .points_expiration.sliding_expiration must have at least one activity type (earning_activity, spending_activity, or custom_activity) enabled",
+                      "request_id": "v-0c8b6b35294af6f102"
+                    }
+                  },
+                  "Duplicate custom activity types": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .points_expiration.sliding_expiration.custom_activity_types must contain only unique values",
+                      "request_id": "v-0c8b6b35294af6f103"
+                    }
+                  },
+                  "Duplicate transaction earning limit types": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .earning_limits.transactions.limits must contain only unique transaction earning limit types",
+                      "request_id": "v-0c8b6b35294af6f104"
+                    }
+                  },
+                  "Invalid exchange ratio formula": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Param 'pay_with_points.exchange_ratio.formula' is invalid. Operator '(' not used correctly in NUMERIC formula.",
+                      "request_id": "v-0c8b6b35294af6f105"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A custom event schema id in `pending_points.event_based.event_types` or `points_expiration.sliding_expiration.custom_activity_types` does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Custom event schemas not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find custom_event_schemas with ids [ ms_not_found_event_1, ms_not_found_event_2 ]",
+                      "request_id": "v-0c8b6b35294af6f106"
+                    }
+                  }
                 }
               }
             }
