@@ -6,8 +6,12 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-11
 
-Verified and updated PUT `/v2/loyalties/card-definitions/{cardDefinitionId}` and related card-definition schemas.
+Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`, PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`, and related card-definition schemas.
 
+- Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`.
+  - Removed the in-progress badge. Clarified `DRAFT` to `ACTIVE` transition, no request body, and activity `vl.card_definition.activated`.
+  - Renamed operation response wrapper to `LoyaltiesCardDefinitionsActivateResponseBody` (`CardDefinition` via `allOf`). Added `200` example for an activated card definition.
+  - Corrected `400` description to invalid state transition (`invalid_state_transition`) when status is not `DRAFT`. Added `404` (`not_found`) examples for a missing card definition and a path id that does not match the `lcdef_` pattern.
 - Verified and updated PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`.
   - Removed the in-progress badge. Clarified partial update, whole-object replacement vs merged `metadata`, `null` handling, and that empty nested objects reset fields to defaults.
   - When `status` is `ACTIVE`, only `name`, `metadata`, and `pay_with_points` can be updated; other properties return `400` (`invalid_payload`). `DRAFT` accepts all updatable properties. Linked status changes to the Activate card definition endpoint.
