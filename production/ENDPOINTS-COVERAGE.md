@@ -465,7 +465,7 @@
 | /v2/loyalties/card-definitions/{cardDefinitionId}            | delete | Delete card definition          |              |               |
 | /v2/loyalties/card-definitions/{cardDefinitionId}/activate   | post   | Activate card definition        |              |               |
 | /v2/loyalties/card-definitions/{cardDefinitionId}/draft      | post   | Draft card definition           |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}/activities | get    | List Card Definition Activities |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}/activities | get    | List card definition activities |              |               |
 ## LV2-Earning Rules
 | endpoint                                               | method | summary                      | is supported                         | is deprecated |
 | ------------------------------------------------------ | ------ | ---------------------------- | ------------------------------------ | ------------- |
