@@ -19577,13 +19577,29 @@
           "Card Definitions"
         ],
         "summary": "Update card definition",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a card definition. This is a partial update: properties you don't send keep their current values, and the body must include at least one property. `type` and `status` cannot be changed through this endpoint (status transitions are performed via the activate/draft endpoints).\n\nRules for the properties you send:\n\n- `code_config`, `points_expiration`, `pending_points`, `earning_limits`, `spending_limits`, `refunds`, `balance_settings`, and `pay_with_points` replace the stored object as a whole. They are not merged. A field you leave out inside the object takes its default value, not the stored one. For example, a side of `refunds` you leave out (`spent_points` or `earned_points`) is reset to `NONE`.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `code_config`, `points_expiration`, `pending_points`, `earning_limits`, `spending_limits`, `refunds`, `balance_settings`, and `pay_with_points`: `null` is treated as not sent and keeps the current value.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen the card definition is in use (e.g. assigned to a program with existing cards),\nupdates to restricted sections may be rejected with a resource-locked error;\nonly `name`, `metadata` and `pay_with_points` are always updatable.\n\nA successful call records [`vl.card_definition.updated`](/api-reference/loyalty-activity/card-definitions/updated).",
+        "description": "Updates a card definition. This is a partial update. The properties you don't send keep their current values. The body must include at least one property. `type` and `status` cannot be changed through this endpoint (use the [Activate card definition](/api-reference/card-definitions/activate-card-definition) to change `status`).\n\nRules for the properties you send:\n\n- `code_config`, `points_expiration`, `pending_points`, `earning_limits`, `spending_limits`, `refunds`, `balance_settings`, and `pay_with_points` replace the stored object as a whole. They are not merged. A field you leave out inside the object takes its default value, not the stored one. Also, sending an empty object resets the values to default ones. For example, a side of `refunds` you leave out (`spent_points` or `earned_points`) is reset to `NONE`.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `code_config`, `points_expiration`, `pending_points`, `earning_limits`, `spending_limits`, `refunds`, `balance_settings`, and `pay_with_points`: `null` is treated as not sent and keeps the current value.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen `status` is `ACTIVE`, you can update only `name`, `metadata`, and `pay_with_points`. Sending any other property returns `400` (`invalid_payload`). A `DRAFT` card definition accepts all properties.\n\nA successful call records [`vl.card_definition.updated`](/api-reference/loyalty-activity/card-definitions/updated).",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2LoyaltiesCardDefinitionsUpdateRequestBody"
+                "$ref": "#/components/schemas/LoyaltiesCardDefinitionsUpdateRequestBody"
+              },
+              "examples": {
+                "Updating active card definition: Request": {
+                  "value": {
+                    "name": "Edited card definition",
+                    "metadata": {
+                      "example_key": "example_value"
+                    },
+                    "pay_with_points": {
+                      "type": "EXCHANGE_RATIO",
+                      "exchange_ratio": {
+                        "formula": "100"
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -19594,17 +19610,114 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesCardDefinitionsUpdateResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesCardDefinitionsUpdateResponseBody"
+                },
+                "examples": {
+                  "Updated active card definition: Response": {
+                    "value": {
+                      "id": "lcdef_1377925bfb1ce5e2cb",
+                      "name": "Edited card definition",
+                      "type": "INDIVIDUAL",
+                      "status": "ACTIVE",
+                      "code_config": {
+                        "pattern": "##########",
+                        "length": 10,
+                        "charset": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                        "prefix": "",
+                        "postfix": ""
+                      },
+                      "points_expiration": {
+                        "type": "NO_EXPIRATION"
+                      },
+                      "pending_points": {
+                        "type": "IMMEDIATE"
+                      },
+                      "earning_limits": {
+                        "global": {
+                          "type": "NO_LIMIT",
+                          "limits": []
+                        },
+                        "transactions": {
+                          "type": "NO_LIMIT",
+                          "limits": []
+                        }
+                      },
+                      "spending_limits": {
+                        "global": {
+                          "type": "NO_LIMIT",
+                          "limits": []
+                        },
+                        "transactions": {
+                          "type": "NO_LIMIT",
+                          "limits": []
+                        }
+                      },
+                      "refunds": {
+                        "spent_points": {
+                          "type": "NONE",
+                          "methods": []
+                        },
+                        "earned_points": {
+                          "type": "NONE",
+                          "methods": []
+                        }
+                      },
+                      "balance_settings": {
+                        "allow_negative": false
+                      },
+                      "pay_with_points": {
+                        "type": "EXCHANGE_RATIO",
+                        "exchange_ratio": {
+                          "formula": "100"
+                        }
+                      },
+                      "metadata": {
+                        "example_key": "example_value"
+                      },
+                      "created_at": "2026-12-08T20:30:36.523Z",
+                      "updated_at": "2026-12-11T10:48:58.399Z",
+                      "object": "card_definition"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - the request body or query parameters are invalid.",
+            "description": "Validation error. The request body is invalid. This operation has no query parameters.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Empty body": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "At least one property is required",
+                      "request_id": "v-0b4ff38ab8c8164573"
+                    }
+                  },
+                  "Restricted property on active card definition": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Only [name, metadata, pay_with_points] properties are allowed to be updated when card definition is in ACTIVE status",
+                      "request_id": "v-0b4ff38ab8c8164573"
+                    }
+                  },
+                  "Metadata not defined in schema": {
+                    "value": {
+                      "code": 400,
+                      "key": "metadata_validation_failed",
+                      "message": "Metadata validation failed",
+                      "details": "Only defined properties are allowed",
+                      "request_id": "v-0b4ff38ab8c8164573"
+                    }
+                  }
                 }
               }
             }
@@ -19615,16 +19728,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - invalid state transition",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Card definition not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find card_definition with id lcdef_1377925bfb1ce5e2cb",
+                      "request_id": "v-0b4ff38ab8c8164573",
+                      "resource_id": "lcdef_1377925bfb1ce5e2cb",
+                      "resource_type": "card_definition"
+                    }
+                  }
                 }
               }
             }
@@ -33365,8 +33481,8 @@
           }
         ]
       },
-      "V2LoyaltiesCardDefinitionsUpdateRequestBody": {
-        "title": "V2 Loyalties Card Definitions Update Request Body",
+      "LoyaltiesCardDefinitionsUpdateRequestBody": {
+        "title": "Loyalties Card Definitions Update Request Body",
         "type": "object",
         "description": "Request body schema for **PUT** `/v2/loyalties/card-definitions/{cardDefinitionId}`.",
         "allOf": [
@@ -33375,8 +33491,8 @@
           }
         ]
       },
-      "V2LoyaltiesCardDefinitionsUpdateResponseBody": {
-        "title": "V2 Loyalties Card Definitions Update Response Body",
+      "LoyaltiesCardDefinitionsUpdateResponseBody": {
+        "title": "Loyalties Card Definitions Update Response Body",
         "type": "object",
         "description": "Response body schema for **PUT** `/v2/loyalties/card-definitions/{cardDefinitionId}`.",
         "allOf": [
@@ -42914,7 +43030,7 @@
       },
       "CardDefinitionUpdateRequest": {
         "type": "object",
-        "description": "Request body for updating a card definition.\nAll properties are optional. `type` and `status` cannot be updated.",
+        "description": "Request body for updating a card definition. All properties are optional. `type` and `status` cannot be updated.",
         "properties": {
           "name": {
             "type": [
@@ -42933,8 +43049,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Card code generation configuration."
+            ]
           },
           "points_expiration": {
             "oneOf": [
@@ -42944,8 +43059,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Points expiration policy."
+            ]
           },
           "pending_points": {
             "oneOf": [
@@ -42955,8 +43069,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Pending points activation policy."
+            ]
           },
           "earning_limits": {
             "oneOf": [
@@ -42966,8 +43079,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Points earning limits."
+            ]
           },
           "spending_limits": {
             "oneOf": [
@@ -42977,8 +43089,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Points spending limits."
+            ]
           },
           "refunds": {
             "oneOf": [
@@ -42988,8 +43099,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Refund handling configuration."
+            ]
           },
           "balance_settings": {
             "oneOf": [
@@ -42999,8 +43109,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Card balance settings."
+            ]
           },
           "pay_with_points": {
             "oneOf": [
@@ -43010,8 +43119,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Pay-with-points configuration."
+            ]
           },
           "metadata": {
             "type": [
@@ -51490,8 +51598,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "Expiration rule whose date moves later when a configured activity happens. Required when `type` is `SLIDING_EXPIRATION`; `null` otherwise."
+            ]
           }
         },
         "additionalProperties": false,
@@ -51755,7 +51862,7 @@
       },
       "CardDefinitionEarningLimitsInput": {
         "type": "object",
-        "description": "Points earning limits.",
+        "description": "Defines how many points a member can earn.",
         "properties": {
           "global": {
             "$ref": "#/components/schemas/CardDefinitionEarningLimitsGlobalInput"
@@ -51772,7 +51879,7 @@
       },
       "CardDefinitionSpendingLimitsInput": {
         "type": "object",
-        "description": "Points spending limits.",
+        "description": "Defines how many points a member can spend.",
         "properties": {
           "global": {
             "$ref": "#/components/schemas/CardDefinitionSpendingLimitsGlobalInput"
@@ -56799,7 +56906,7 @@
       },
       "CardDefinitionPendingPointsPeriodBasedInput": {
         "type": "object",
-        "description": "Period-based pending points activation – points activate after a fixed period. Pending `period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1–1 for `YEAR`.",
+        "description": "Period-based pending points activation – points activate after a fixed period. Pending `period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1 for `YEAR`.",
         "properties": {
           "period": {
             "$ref": "#/components/schemas/CardDefinitionPeriodInput"
@@ -56831,7 +56938,7 @@
       },
       "CardDefinitionPendingPointsEventBasedInput": {
         "type": "object",
-        "description": "Event-based pending points activation – points activate when one of the configured custom events occurs, or are cancelled after the cancel period. `cancel_period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1–1 for `YEAR`.",
+        "description": "Event-based pending points activation – points activate when one of the configured custom events occurs, or are cancelled after the cancel period. `cancel_period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1 for `YEAR`.",
         "properties": {
           "event_types": {
             "type": "array",
@@ -57409,7 +57516,7 @@
                 "type": "number"
               }
             ],
-            "description": "Exchange ratio formula. A string expression (1-2000 characters) or a number. Numbers are converted to strings server-side."
+            "description": "Exchange ratio formula. A string expression (1-2000 characters) or a number. Number is the number of points converted to 1 amount unit (e.g. if set to `10`, 10 points are converted to 0.01 USD/EUR). Numbers are converted to strings server-side."
           }
         },
         "required": [
@@ -60738,7 +60845,7 @@
       },
       "CardDefinitionPointsExpirationRollingExpirationPeriodInput": {
         "type": "object",
-        "description": "Rolling expiration period. The maximum `value` depends on `unit`: 1–90 for `DAY`, 1-12 for `MONTH`, 1-5 for `YEAR`.",
+        "description": "Rolling expiration period. The maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1–5 for `YEAR`.",
         "properties": {
           "unit": {
             "type": "string",
@@ -61074,10 +61181,11 @@
         "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 90 for `DAY`, 12 for `MONTH`, and 1 for `YEAR`."
       },
       "CardDefinitionEarningLimitsGlobalLimitInput": {
-        "description": "A global earning limit, discriminated by `type`: `BALANCE_BASED` (maximum card balance) or `TIME_BASED` (maximum points earned per period).",
+        "description": "A global earning limit, discriminated by `type`: `BALANCE_BASED` (maximum card balance can't be exceeded) or `TIME_BASED` (maximum points earned per period).",
         "oneOf": [
           {
             "type": "object",
+            "title": "BALANCE",
             "description": "Balance-based limit. The card balance cannot exceed `max` points.",
             "properties": {
               "type": {
@@ -61099,6 +61207,7 @@
           },
           {
             "type": "object",
+            "title": "TIME",
             "description": "Time-based limit - at most `points.max` points can be earned per period.",
             "properties": {
               "type": {
