@@ -22,6 +22,16 @@ Verified and updated GET `/v2/loyalties/card-definitions/{cardDefinitionId}`.
 - Added `404` (`not_found`) examples for a missing or soft-deleted card definition and a path id that does not match the `lcdef_` pattern.
 - Removed undocumented `400` and `409` from responses.
 
+Verified and updated GET `/v2/loyalties/card-definitions/{cardDefinitionId}/activities`.
+
+- Removed the in-progress badge. Clarified cursor-paginated listing of card definition activities (creation, updates, state transitions, and program assignments), `filters` fields (`junction`, `id`, `type`, `created_at`), `404` when the card definition does not exist, and that a successful call records no activity.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsActivitiesListResponseBody` (`CardDefinitionActivityListResponse` via `allOf`). Added `200` example for a paginated list including assigned and unassigned activities.
+- Clarified list filter schemas `LoyaltiesCardDefinitionsActivitiesListRequestQuery` and nested id, type, and `CardDefinitionDateFilter` on `created_at`. Documented `CardDefinitionActivity` payload shapes (`card_definition` snapshot; `program` and `program_card_definition` on assign/unassign types).
+- Corrected `400` description to invalid query parameters (not request-body validation). Added `400` examples for invalid cursor format (`^lcrsacd_[a-f0-9]+$`), expired cursor, cursor/query mismatch, out-of-range `limit`, unsupported `order`, and conflicting sort directions.
+- Added a second `404` (`not_found`) example when the path id does not match the `lcdef_` pattern.
+
+Replaced shared `ActivitySource`, `ActivitySourceUser`, and `ActivitySourceApiKey` with `EventSource` on Loyalty v2 recorded activities (`CardDefinitionActivity`, `ProgramActivity`, `BenefitActivity`, `EarningRuleActivityResponse`, `RewardActivity`, `TierStructureActivity`, `RecordedActivityBase`, and member or card activity entries). Removed the `ActivitySource` schemas.
+
 Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`, PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`, and related card-definition schemas.
 
 - Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`.
