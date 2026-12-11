@@ -5,6 +5,16 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-11
+
+Updated `loyalty-v2-card-definitions-overview.mdx` to match verified Loyalty v2 card definition endpoints.
+
+- Documented cross-field rules for negative balance, earned-points refund mode `REVOKE_BELOW_ZERO`, and refund method `REVOKE_FROM_PENDING`.
+- Clarified lifecycle: optional `ACTIVE` on create, activation from `DRAFT`, and `400` (`invalid_state_transition`) from other statuses.
+- Corrected update rules: while `ACTIVE`, only `name`, `metadata`, and `pay_with_points` are accepted (`400` `invalid_payload` for other properties), with partial updates and whole-object replacement for nested sections.
+- Documented delete behavior (`400` `resource_in_use` while referenced), list omission of deleted card definitions, and `404` on get.
+- Clarified program assignment only while the program is `DRAFT`, and delete blocked while a program, reward, earning rule, tier structure, or benefit still references the card definition.
+
 ## 2026-12-10
 
 Updated `create-point-wallets.mdx` to match Loyalty v2 card definition behavior.
