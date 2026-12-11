@@ -6,6 +6,15 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-11
 
+Verified and updated GET `/v2/loyalties/card-definitions`.
+
+- Removed the in-progress badge. Clarified cursor-paginated listing of `ACTIVE` and `DRAFT` card definitions (`DELETED` rows are excluded), `filters` fields (`id`, `name`, `type`, `status`, `created_at`, `updated_at`), and that a successful call records no activity.
+- Documented cursor expiration and `400` (`invalid_or_expired_cursor`, `cursor_and_query_mismatch`) when continuing pagination after filters or order change.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsListResponseBody` (`CardDefinitionListResponse` via `allOf`). Added `200` example for a paginated list.
+- Corrected `400` description to invalid query parameters or cursor errors (not request-body validation). Added `400` examples for invalid cursor format, expired cursor, cursor/query mismatch, out-of-range `limit`, unsupported `order`, and conflicting sort directions.
+- Removed undocumented `404` and `409` from responses.
+- Clarified list filter schemas `LoyaltiesCardDefinitionsListRequestQuery` and nested id, name, type, status, and date filters (`CardDefinitionDateFilter`).
+
 Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`, PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`, and related card-definition schemas.
 
 - Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`.
