@@ -11,7 +11,7 @@ A loyalty program can reference multiple card definitions. When a customer becom
 
 ## What a card definition controls
 
-Besides `name` and `type`, a card definition groups several independent configuration sections. Any section left out on creation falls back to a permissive default:
+Besides `name` and `type`, a card definition groups several configuration sections. Any section left out on creation falls back to a permissive default:
 - `code_config`: The pattern used to generate loyalty card codes (defaults to a 10-character alphanumeric pattern).
 - `points_expiration`: Whether and how points expire (defaults to `NO_EXPIRATION`).
 - `pending_points`: Whether newly earned points are available immediately or held back for a period, until a fixed date, or until an activation event (defaults to `IMMEDIATE`).
@@ -20,15 +20,21 @@ Besides `name` and `type`, a card definition groups several independent configur
 - `balance_settings`: Whether the card balance is allowed to go negative (defaults to disallowed).
 - `pay_with_points`: The exchange ratio formula used when members pay for orders with points.
 
+Some sections depend on each other. Allowing a negative balance (`balance_settings.allow_negative`) requires `points_expiration.type` to be `NO_EXPIRATION`. The `REVOKE_BELOW_ZERO` refund mode for earned points requires `balance_settings.allow_negative` to be `true`, and the `REVOKE_FROM_PENDING` refund method requires `pending_points.type` to be `PERIOD_BASED`, `FIXED_DATES`, or `EVENT_BASED`.
+
 ## Lifecycle
 
-A card definition is created in `DRAFT` status by default. Use the activate endpoint to move it to `ACTIVE`, which makes the card definition eligible to be assigned to a program and used for new loyalty cards.
+A card definition is created in `DRAFT` status by default. You can also create it as `ACTIVE` by setting `status` on creation. To move a `DRAFT` card definition to `ACTIVE`, use [Activate card definition](/api-reference/card-definitions/activate-card-definition). Activating from any other status returns `400` (`invalid_state_transition`). An `ACTIVE` card definition is eligible to be assigned to a program and used for new loyalty cards.
 
-Once a card definition is `ACTIVE` and in use – for example assigned to a program that already issued cards from it – most configuration sections become locked to protect existing point balances. Only `name`, `metadata`, and `pay_with_points` can always be updated regardless of usage; other sections may be rejected with a resource-locked error until the card definition is no longer referenced.
+A `DRAFT` card definition accepts every updatable property. Once it is `ACTIVE`, [Update card definition](/api-reference/card-definitions/update-card-definition) accepts only `name`, `metadata`, and `pay_with_points`. Any other property returns `400` (`invalid_payload`). This applies whether or not the card definition is in use. `type` and `status` cannot be changed through update.
+
+Updates are partial: properties you leave out keep their current values. The nested configuration sections (for example `points_expiration` or `refunds`) replace the stored section as a whole, so a field you leave out inside a section resets to its default. Keys you send in `metadata` are added or overwritten, and other keys are kept.
+
+[Delete card definition](/api-reference/card-definitions/delete-card-definition) deletes the card definition and returns it. The request returns `400` (`resource_in_use`) while a program, reward, earning rule, tier structure, or benefit still references the card definition. [List card definitions](/api-reference/card-definitions/list-card-definitions) does not return a deleted card definition, and [Get card definition](/api-reference/card-definitions/get-card-definition) returns `404` for it.
 
 ## How card definitions fit into a program
 
-Card definitions are standalone resources, created and managed independently of any single program, then connected through the [Programs](/api-reference/loyalty-v2-programs-overview) assignment endpoints. A program needs at least one active card definition before it can itself become `ACTIVE`. An active card definition can be deleted or removed from a program only when the program itself is deleted first.
+Card definitions are standalone resources, created and managed independently of any single program, then connected through the [Programs](/api-reference/loyalty-v2-programs-overview) assignment endpoints. A program needs at least one active card definition before it can itself become `ACTIVE`. Card definitions can be assigned to or unassigned from a program only while the program is in `DRAFT` status. Deleting a program removes its card definition assignments. A card definition cannot be deleted while a program, reward, earning rule, tier structure, or benefit still references it.
 
 Every activity performed on a card definition, like creation, updates, status transitions, and program assignments, is recorded and available through its [activity history endpoint](/api-reference/card-definitions/list-card-definition-activities). The `activities` endpoint is useful for auditing configuration changes over time.
 
