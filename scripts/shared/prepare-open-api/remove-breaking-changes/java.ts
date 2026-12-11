@@ -4,6 +4,7 @@ import {
   removeRequiredFromRequestsAndResponses,
 } from "../remove-required-from-request-and-responses";
 import {
+  restoreActivitySourceForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
@@ -14,6 +15,7 @@ const removeJavaBreakingChanges = {
     let openApi = _openApi as typeof OpenAPI;
 
     stripExportChannelEnumsForSdks(openApi.components.schemas);
+    restoreActivitySourceForSdks(openApi.components.schemas);
 
     //Replace SKUs with skus
     openApi = JSON.parse(JSON.stringify(openApi).replaceAll("-SKUs", "-skus"));

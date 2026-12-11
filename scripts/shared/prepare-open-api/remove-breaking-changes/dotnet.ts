@@ -1,5 +1,6 @@
 import * as OpenAPI from "../../../../reference/OpenAPI.json";
 import {
+  restoreActivitySourceForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
@@ -49,6 +50,7 @@ const removeDotnetBreakingChanges = {
     const schemas = openApi.components.schemas as any;
 
     stripExportChannelEnumsForSdks(schemas);
+    restoreActivitySourceForSdks(schemas);
 
     // Make ParameterFiltersListMemberTransactions faulty again
     schemas.ParameterFiltersListMemberTransactions.properties = {
