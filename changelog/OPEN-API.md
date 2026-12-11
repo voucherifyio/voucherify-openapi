@@ -32,6 +32,8 @@ Verified and updated GET `/v2/loyalties/card-definitions/{cardDefinitionId}/acti
 
 Replaced shared `ActivitySource`, `ActivitySourceUser`, and `ActivitySourceApiKey` with `EventSource` on Loyalty v2 recorded activities (`CardDefinitionActivity`, `ProgramActivity`, `BenefitActivity`, `EarningRuleActivityResponse`, `RewardActivity`, `TierStructureActivity`, `RecordedActivityBase`, and member or card activity entries). Removed the `ActivitySource` schemas.
 
+Updated `EventSource` so `api_key` matches runtime payloads across events and recorded activities: added optional `client_app_id` (for `CLIENT_API`) and dropped the `api_key` `required` list so `name` and `app_id` are optional when only one identifier is present.
+
 Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`, PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`, and related card-definition schemas.
 
 - Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`.
