@@ -4,6 +4,19 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-11
+
+Verified and updated PUT `/v2/loyalties/card-definitions/{cardDefinitionId}` and related card-definition schemas.
+
+- Verified and updated PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`.
+  - Removed the in-progress badge. Clarified partial update, whole-object replacement vs merged `metadata`, `null` handling, and that empty nested objects reset fields to defaults.
+  - When `status` is `ACTIVE`, only `name`, `metadata`, and `pay_with_points` can be updated; other properties return `400` (`invalid_payload`). `DRAFT` accepts all updatable properties. Linked status changes to the Activate card definition endpoint.
+  - Renamed operation wrappers to `LoyaltiesCardDefinitionsUpdateRequestBody` and `LoyaltiesCardDefinitionsUpdateResponseBody` (`CardDefinition` via `allOf`). Added request and response examples for updating an active card definition.
+  - Corrected `400` description to request-body validation only (no query parameters). Added `400` examples for an empty body, a restricted property on an active card definition, and `metadata_validation_failed` when the project metadata schema rejects undefined keys. Added `404` (`not_found`) for a missing or deleted card definition. Removed undocumented `409`.
+- On `CardDefinitionUpdateRequest`, dropped redundant per-property descriptions that duplicate nested input schemas.
+- Clarified `CardDefinitionEarningLimitsInput`, `CardDefinitionSpendingLimitsInput`, and `CardDefinitionEarningLimitsGlobalLimitInput` (added `title` values `BALANCE` and `TIME` on limit variants). Fixed period maximum wording on pending-points and rolling-expiration period schemas.
+- Clarified numeric `exchange_ratio.formula` on card-definition pay-with-points input as points per one currency unit.
+
 ## 2026-12-10
 
 Verified and updated Loyalty v2 card definition (point wallet) operations and schemas.
