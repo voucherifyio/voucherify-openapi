@@ -49,6 +49,14 @@ Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/act
 - Clarified `CardDefinitionEarningLimitsInput`, `CardDefinitionSpendingLimitsInput`, and `CardDefinitionEarningLimitsGlobalLimitInput` (added `title` values `BALANCE` and `TIME` on limit variants). Fixed period maximum wording on pending-points and rolling-expiration period schemas.
 - Clarified numeric `exchange_ratio.formula` on card-definition pay-with-points input as points per one currency unit.
 
+Verified and updated DELETE `/v2/loyalties/card-definitions/{cardDefinitionId}`.
+
+- Removed the in-progress badge. Clarified soft-delete (`status` `DELETED`), `400` (`resource_in_use`) when a program, reward, earning rule, tier structure, or benefit still references the card definition, and activity `vl.card_definition.deleted`.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsDeleteResponseBody` (`CardDefinition` via `allOf`).
+- Corrected `400` description to resource in use (not request-body validation). Added `400` (`resource_in_use`) example with `related_object_ids` and `related_object_type`.
+- Added `404` (`not_found`) examples for a missing or soft-deleted card definition and a path id that does not match the `lcdef_` pattern.
+- Removed undocumented `409` from responses.
+
 ## 2026-12-10
 
 Verified and updated Loyalty v2 card definition (point wallet) operations and schemas.
