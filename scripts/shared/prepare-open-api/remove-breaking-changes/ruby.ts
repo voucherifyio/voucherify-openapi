@@ -2,6 +2,7 @@ import * as OpenAPI from "../../../../reference/OpenAPI.json";
 import { removeRequiredFromRequestsAndResponses } from "../remove-required-from-request-and-responses";
 import {
   fixOrderCalculated,
+  restoreActivitySourceForSdks,
   restoreLoyaltyExpirationRulesPeriodTypeDefault,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
@@ -13,6 +14,7 @@ const removeRubyBreakingChanges = {
     const openApi = _openApi as typeof OpenAPI;
 
     stripExportChannelEnumsForSdks(openApi.components.schemas);
+    restoreActivitySourceForSdks(openApi.components.schemas);
 
     //Remove required on requestBody:
     for (const [path, methods] of Object.entries(openApi.paths)) {

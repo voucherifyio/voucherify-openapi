@@ -104,6 +104,84 @@ export const restoreValidationRuleErrorObjects = (schemas: any) => {
   }
 };
 
+/**
+ * SDKs: keep `ActivitySource`, `ActivitySourceUser`, and `ActivitySourceApiKey`
+ * on Loyalty v2 activity schemas that already shipped with those model names.
+ */
+export const restoreActivitySourceForSdks = (schemas: any) => {
+  if (!schemas) {
+    return;
+  }
+
+  schemas.ActivitySource = {
+    type: "object",
+    description: "Origin of an activity.",
+    properties: {
+      channel: {
+        type: "string",
+        enum: ["USER_PORTAL", "API", "CLIENT_API", "INTERNAL"],
+        description: "Channel through which the activity was triggered.",
+      },
+      user: {
+        $ref: "#/components/schemas/ActivitySourceUser",
+        description:
+          "Dashboard user who triggered the activity. Omitted when not applicable.",
+      },
+      api_key: {
+        $ref: "#/components/schemas/ActivitySourceApiKey",
+        description:
+          "API key used to trigger the activity. Omitted when not applicable.",
+      },
+    },
+    required: ["channel"],
+    additionalProperties: false,
+  };
+
+  schemas.ActivitySourceUser = {
+    type: "object",
+    description: "Dashboard user who triggered an activity.",
+    properties: {
+      id: {
+        type: "string",
+        description: "Identifies the user.",
+      },
+    },
+    required: ["id"],
+    additionalProperties: false,
+  };
+
+  schemas.ActivitySourceApiKey = {
+    type: "object",
+    description: "API key used to trigger an activity.",
+    properties: {
+      name: {
+        type: "string",
+        description: "API key name.",
+      },
+      app_id: {
+        type: "string",
+        description: "Application ID of the API key.",
+      },
+      client_app_id: {
+        type: "string",
+        description: "Client application ID of the API key.",
+      },
+    },
+    additionalProperties: false,
+  };
+
+  for (const schemaName of [
+    "RecordedActivityBase",
+    "CardActivity",
+    "VLMemberActivity",
+  ]) {
+    const source = schemas[schemaName]?.properties?.source;
+    if (source?.$ref === "#/components/schemas/EventSource") {
+      source.$ref = "#/components/schemas/ActivitySource";
+    }
+  }
+};
+
 export const fixOrderCalculated = (object: any) => {
   if (Array.isArray(object)) {
     return object.map((value) => fixOrderCalculated(value));

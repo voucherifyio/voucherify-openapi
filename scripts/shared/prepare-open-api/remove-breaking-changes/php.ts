@@ -2,6 +2,7 @@ import * as OpenAPI from "../../../../reference/OpenAPI.json";
 import { removeRequiredFromRequestsAndResponses } from "../remove-required-from-request-and-responses";
 import {
   fixOrderCalculated,
+  restoreActivitySourceForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
@@ -12,6 +13,7 @@ const removePhpBreakingChanges = {
     let openApi = _openApi as typeof OpenAPI;
 
     stripExportChannelEnumsForSdks(openApi.components.schemas);
+    restoreActivitySourceForSdks(openApi.components.schemas);
 
     //Replace SKUs with skus
     openApi = JSON.parse(JSON.stringify(openApi).replace(/-SKUs/g, "-skus"));
