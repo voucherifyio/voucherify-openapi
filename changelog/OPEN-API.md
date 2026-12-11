@@ -15,6 +15,13 @@ Verified and updated GET `/v2/loyalties/card-definitions`.
 - Removed undocumented `404` and `409` from responses.
 - Clarified list filter schemas `LoyaltiesCardDefinitionsListRequestQuery` and nested id, name, type, status, and date filters (`CardDefinitionDateFilter`).
 
+Verified and updated GET `/v2/loyalties/card-definitions/{cardDefinitionId}`.
+
+- Removed the in-progress badge. Clarified that a successful call records no activity.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsGetResponseBody` (`CardDefinition` via `allOf`). Added `200` example for a single card definition.
+- Added `404` (`not_found`) examples for a missing or soft-deleted card definition and a path id that does not match the `lcdef_` pattern.
+- Removed undocumented `400` and `409` from responses.
+
 Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`, PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`, and related card-definition schemas.
 
 - Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`.
