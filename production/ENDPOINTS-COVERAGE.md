@@ -425,6 +425,20 @@
 | /v2/loyalties/programs/{programId}/members/{memberId}/tiers/transactions                                | get    | List member tier transactions                  | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/reports/daily                      | get    | List card daily points reports                 | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/members/{memberId}/earning-rules/{earningRuleId}/reports/daily       | get    | List member earning-rule daily reports         | <font color='green'>supported</font> |               |
+| /v2/loyalties/programs/{programId}/pending-points                                                       | get    | List program pending point buckets             |                                      |               |
+| /v2/loyalties/programs/{programId}/pending-points/export                                                | post   | Export program pending point buckets           |                                      |               |
+| /v2/loyalties/programs/{programId}/expiring-points                                                      | get    | List program expiring points buckets           |                                      |               |
+| /v2/loyalties/programs/{programId}/expiring-points/export                                               | post   | Export program expiring points buckets         |                                      |               |
+| /v2/loyalties/programs/{programId}/cards/transactions                                                   | get    | List program card transactions                 |                                      |               |
+| /v2/loyalties/programs/{programId}/cards/transactions/export                                            | post   | Export program card transactions               |                                      |               |
+| /v2/loyalties/programs/{programId}/tiers/transactions                                                   | get    | List program tier transactions                 |                                      |               |
+| /v2/loyalties/programs/{programId}/tiers/transactions/export                                            | post   | Export program tier transactions               |                                      |               |
+| /v2/loyalties/programs/{programId}/orders/transactions                                                  | get    | List program order transactions                |                                      |               |
+| /v2/loyalties/programs/{programId}/orders/transactions/export                                           | post   | Export program order transactions              |                                      |               |
+| /v2/loyalties/programs/{programId}/rewards/transactions                                                 | get    | List program reward transactions               |                                      |               |
+| /v2/loyalties/programs/{programId}/rewards/transactions/export                                          | post   | Export program reward transactions             |                                      |               |
+| /v2/loyalties/programs/{programId}/benefits/transactions                                                | get    | List program benefit transactions              |                                      |               |
+| /v2/loyalties/programs/{programId}/benefits/transactions/export                                         | post   | Export program benefit transactions            |                                      |               |
 | /v2/loyalties/programs/{programId}/reports/spending/daily                                               | get    | List program spending daily reports            | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/spending/summary                                             | get    | List program spending summary reports          | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/tiers/daily                                                  | get    | List program tiers daily reports               | <font color='green'>supported</font> |               |
@@ -434,6 +448,7 @@
 | /v2/loyalties/programs/{programId}/reports/rewards/spendings/daily                                      | get    | List program rewards spendings daily reports   | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/rewards/spendings/summary                                    | get    | List program rewards spendings summary reports | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/daily-tasks/daily                                            | get    | List program daily task reports                |                                      |               |
+| /v2/loyalties/programs/{programId}/reports/daily-tasks/summary                                          | get    | List program daily tasks summary reports       |                                      |               |
 | /v2/loyalties/programs/{programId}/reports/members/daily                                                | get    | List program members daily reports             | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/members/summary                                              | get    | List program members summary reports           | <font color='green'>supported</font> |               |
 | /v2/loyalties/programs/{programId}/reports/points-earnings/daily                                        | get    | List program points-earnings daily reports     | <font color='green'>supported</font> |               |
@@ -443,14 +458,14 @@
 ## LV2-Card Definitions
 | endpoint                                                     | method | summary                         | is supported | is deprecated |
 | ------------------------------------------------------------ | ------ | ------------------------------- | ------------ | ------------- |
-| /v2/loyalties/card-definitions                               | get    | List Card Definitions           |              |               |
-| /v2/loyalties/card-definitions                               | post   | Create Card Definition          |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}            | get    | Get Card Definition             |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}            | put    | Update Card Definition          |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}            | delete | Delete Card Definition          |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}/activate   | post   | Activate Card Definition        |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}/draft      | post   | Draft Card Definition           |              |               |
-| /v2/loyalties/card-definitions/{cardDefinitionId}/activities | get    | List Card Definition Activities |              |               |
+| /v2/loyalties/card-definitions                               | get    | List card definitions           |              |               |
+| /v2/loyalties/card-definitions                               | post   | Create card definition          |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}            | get    | Get card definition             |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}            | put    | Update card definition          |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}            | delete | Delete card definition          |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}/activate   | post   | Activate card definition        |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}/draft      | post   | Draft card definition           |              |               |
+| /v2/loyalties/card-definitions/{cardDefinitionId}/activities | get    | List card definition activities |              |               |
 ## LV2-Earning Rules
 | endpoint                                               | method | summary                      | is supported                         | is deprecated |
 | ------------------------------------------------------ | ------ | ---------------------------- | ------------------------------------ | ------------- |
@@ -494,11 +509,11 @@
 ## LV2-Rewards
 | endpoint                                    | method | summary                   | is supported                         | is deprecated |
 | ------------------------------------------- | ------ | ------------------------- | ------------------------------------ | ------------- |
-| /v2/loyalties/rewards                       | get    | List rewards v2           |                                      |               |
-| /v2/loyalties/rewards                       | post   | Create a reward           |                                      |               |
+| /v2/loyalties/rewards                       | get    | List rewards              |                                      |               |
+| /v2/loyalties/rewards                       | post   | Create reward             |                                      |               |
 | /v2/loyalties/rewards/{rewardId}            | get    | Get reward by ID          | <font color='green'>supported</font> |               |
-| /v2/loyalties/rewards/{rewardId}            | put    | Update a reward           |                                      |               |
-| /v2/loyalties/rewards/{rewardId}            | delete | Delete a reward           |                                      |               |
+| /v2/loyalties/rewards/{rewardId}            | put    | Update reward             |                                      |               |
+| /v2/loyalties/rewards/{rewardId}            | delete | Delete reward             |                                      |               |
 | /v2/loyalties/rewards/{rewardId}/activate   | post   | Activate reward           |                                      |               |
 | /v2/loyalties/rewards/{rewardId}/deactivate | post   | Deactivate reward         |                                      |               |
 | /v2/loyalties/rewards/{rewardId}/draft      | post   | Move reward back to draft |                                      |               |

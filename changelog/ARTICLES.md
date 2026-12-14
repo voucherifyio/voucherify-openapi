@@ -5,6 +5,133 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-11
+
+Updated `loyalty-v2-card-definitions-overview.mdx` to match verified Loyalty v2 card definition endpoints.
+
+- Documented cross-field rules for negative balance, earned-points refund mode `REVOKE_BELOW_ZERO`, and refund method `REVOKE_FROM_PENDING`.
+- Clarified lifecycle: optional `ACTIVE` on create, activation from `DRAFT`, and `400` (`invalid_state_transition`) from other statuses.
+- Corrected update rules: while `ACTIVE`, only `name`, `metadata`, and `pay_with_points` are accepted (`400` `invalid_payload` for other properties), with partial updates and whole-object replacement for nested sections.
+- Documented delete behavior (`400` `resource_in_use` while referenced), list omission of deleted card definitions, and `404` on get.
+- Clarified program assignment only while the program is `DRAFT`, and delete blocked while a program, reward, earning rule, tier structure, or benefit still references the card definition.
+
+## 2026-12-10
+
+Updated `create-point-wallets.mdx` to match Loyalty v2 card definition behavior.
+
+- Sliding and event-based pending points: at most 10 custom events (was 20); event-based pending points activate on the custom event or cancel after the cancellation period.
+- Transaction earning limit: exceeding max points caps the earn instead of rejecting it in full.
+- After **Save and activate**, only name, metadata, and pay with points remain editable while the point wallet is active.
+- Point wallet lifecycle: activate drafts from the menu; removed deactivate wording.
+
+## 2026-12-09
+
+Added `webhook-payload-designer.mdx` snippet with shared **Default** / **Custom** payload designer rules, `{{}}` variable values, and **Send raw payload** placement.
+
+- Updated `distribution-webhooks.mdx` to import the snippet and keep distribution-specific **Send raw payload** create/edit and legacy default behavior.
+- Updated `build-workflows.mdx` with **Configure a webhook payload** for **Configure payload**, **Default**, **Custom**, and **Send raw payload**; clarified that canvas shortcuts stay off while a dialog is open.
+- Updated `workflow-options-limits.mdx` for Workflows webhook callout payload configuration, variable paths from the trigger and earlier blocks, and **Send raw payload** on **Default** and **Custom**.
+- Updated `workflows.mdx` to note custom webhook payloads and link to webhook callout options.
+- Added the `v20261119_k` public release note to `changelog.mdx` (custom Workflows webhook payloads and IF multi-value operators).
+
+## 2026-12-08
+
+Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
+
+- Restructured the overview around one program-scoped exports table for pending-point buckets, expiring-point buckets, and program-wide card, tier, order, reward, and benefit transactions.
+- Added order transactions export (`loyalty_order_transactions`) with a link to the matching list endpoint.
+- Added reward transactions export (`loyalty_reward_transactions`) with `PURCHASE`-only CSV scope, `REFUND` omission, and a link to the matching list endpoint.
+- Added benefit transactions export (`loyalty_benefit_transactions`) with a link to the matching list endpoint.
+- Documented the shared optional `parameters` body, export `status` starting at `SCHEDULED`, and tracking through Get Export, List Exports, and **Audit log** > **Exports** (including while the job is still running).
+- Clarified server-applied `program_id` and `parameters.export_context.current_project_date` on every schedule response, and how `current_project_date` bounds bucket exports versus transaction exports.
+- Documented `400` when `parameters.fields` includes an unsupported field and `404` when the program doesn't exist.
+- Clarified that a successful schedule call records an `export.scheduled` activity on the export's **Activity** tab (no event page).
+- Noted `card_definition_id` on point-bucket exports and on card, tier, order, and reward transaction exports when the program has more than one point wallet.
+
+Updated `loyalty-v2-reports-overview.mdx`.
+
+- Linked the program order, reward, and benefit transactions lists to the CSV export endpoints.
+- Expanded the related-resources link to Loyalty exports to cover order, reward, and benefit transactions.
+
+## 2026-12-07
+
+Updated `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
+
+- Describes the shared export lifecycle (Get Export, List Exports, **Audit log** > **Exports**, and browser download) and when to use exports versus Reports.
+- Added cards and a summary table for all four exports (`loyalty_pending_points`, `loyalty_expiring_points`, `loyalty_card_transactions`, `loyalty_tier_transactions`) with links to the matching program-wide list endpoints.
+- Added a **Request and schedule response** section: optional `parameters` in the request; server-applied `program_id` and `export_context` on the schedule response; how `current_project_date` bounds bucket exports versus card- and tier-transaction jobs.
+- Added per-export sections for pending-point buckets, expiring-point buckets, card transactions, and tier transactions.
+
+Updated `loyalty-v2-reports-overview.mdx`.
+
+- Linked expiring-point buckets, card transactions, and tier transactions program-wide lists to their CSV export endpoints.
+- Expanded the related-resources link to Loyalty exports to cover all four export types.
+
+## 2026-12-04
+
+Added `loyalty-v2-exports-overview.mdx` for the Loyalty exports API group.
+
+- Describes asynchronous CSV exports for program-scoped Loyalty v2 data, starting with pending point buckets.
+- Links to export program pending point buckets, the matching list endpoint, and shared exports tracking.
+
+Updated `loyalty-v2-api-overview.mdx`.
+
+- Added Loyalty exports to the API map, resource connection notes, and a card linking to the exports overview.
+
+Updated `loyalty-v2-reports-overview.mdx` for the Reports API group.
+- Described program-wide cursor lists for pending and expiring point 
+buckets and for card, tier, order, reward, and benefit 
+transactions, with links to each list endpoint and notes on 
+pagination, ordering, and member-scoped siblings.
+- Linked pending point buckets to the CSV export endpoint and cross-linked `loyalty-v2-exports-overview.mdx` under related resources.
+- Split aggregated daily and summary reports into a separate section; 
+added rewards, reward spendings, and members metric families and 
+the daily-tasks summary report.
+- Clarified filters for aggregated reports versus program-wide lists 
+and cross-links to Members and Rewards overviews.
+
+## 2026-12-02
+
+Updated `loyalty-v2-rewards-overview.mdx` with a note that distinguishes Loyalty v2 program rewards from v1 `/v1/rewards` (referral and legacy loyalty), including the `LOYALTY_POINTS` overlap with loyalty hub cards.
+
+Updated Loyalty v2 reward docs links to `/api-reference/loyalty-rewards/*` after the Mintlify URL split from v1 Rewards.
+
+- Updated `loyalty-v2-rewards-overview.mdx` and `rewards-activity-overview.mdx`.
+- Updated Loyalty activity reward event pages: created, updated, deleted, activated, deactivated.
+
+Updated `loyalty-v2-rewards-overview.mdx` against the verified Loyalty v2 rewards endpoints.
+
+- Documented material (`PRODUCT` / `SKU`) and digital (`DISCOUNT_COUPONS`, `GIFT_VOUCHERS`, `LOYALTY_CARD_POINTS`) subtypes, including the source vs target card rule for loyalty card points.
+- Added purchase limits, cost rules / tier rules, create defaults, activation dependency checks, soft-delete / `resource_in_use`, list statuses, and partial-update field rules (including `purchase_limits`).
+- Omitted the move-back-to-draft transition, matching benefits and tier structure overviews.
+- Pointed redeemability checks at Examine rewards.
+
+## 2026-12-01
+
+Cross-linked Loyalty activity overview pages with the matching Loyalty v2 list-activities API reference endpoints.
+
+- Updated `programs-activity-overview.mdx`, `members-activity-overview.mdx`, `card-definitions-activity-overview.mdx`, `earning-rules-activity-overview.mdx`, `rewards-activity-overview.mdx`, `benefits-activity-overview.mdx`, and `tier-structures-activity-overview.mdx`. Each page links to the list-activities endpoint for that resource group.
+
+Linked Loyalty v2 API overviews to list-activities endpoints where they were missing.
+
+- Updated `loyalty-v2-rewards-overview.mdx`, `loyalty-v2-benefits-overview.mdx`, `loyalty-v2-earning-rules-overview.mdx`, and `loyalty-v2-tier-structures-overview.mdx` with links to list reward, benefit, earning rule, and tier structure activities.
+
+## 2026-11-26
+
+Updated `loyalty-v2-tier-structures-overview.mdx` against the tier structure endpoints and the public Tier structures API reference navigation.
+
+- Default downgrade is `MULTI_LEVEL` (`NO_RETENTION` for expiration is unchanged).
+- Documented list tiers and batch create, update, and remove tiers as the public tier-management path (not per-tier create or delete endpoints).
+- Clarified `INHERIT` downgrade, `points_expiration` overrides while the structure is `DRAFT`, and batch behavior in `DRAFT` vs `ACTIVE`.
+- Lifecycle: create as `DRAFT`, activate to `ACTIVE`; removed the move-back-to-draft transition; delete sets `DELETED`, `resource_in_use` when referenced, and unassign references before delete.
+
+## 2026-11-25
+
+Updated `create-account.mdx` with post-sign-up registration verification.
+
+- Clarified that Voucherify verifies new registrations, the process can take up to 24 hours, and a confirmation email is sent after verification.
+- Replaced the immediate verification-email wording. The support link for users who do not receive mail is unchanged.
+
 ## 2026-11-23
 
 Documented Areas and Stores for product collections and related cross-project transfer behavior.

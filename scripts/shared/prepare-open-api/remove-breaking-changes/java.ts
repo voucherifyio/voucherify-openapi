@@ -4,13 +4,18 @@ import {
   removeRequiredFromRequestsAndResponses,
 } from "../remove-required-from-request-and-responses";
 import {
+  restoreActivitySourceForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
+  stripExportChannelEnumsForSdks,
 } from "./utils";
 
 const removeJavaBreakingChanges = {
   before: (_openApi: unknown): typeof OpenAPI => {
     let openApi = _openApi as typeof OpenAPI;
+
+    stripExportChannelEnumsForSdks(openApi.components.schemas);
+    restoreActivitySourceForSdks(openApi.components.schemas);
 
     //Replace SKUs with skus
     openApi = JSON.parse(JSON.stringify(openApi).replaceAll("-SKUs", "-skus"));

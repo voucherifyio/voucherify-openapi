@@ -1,3 +1,25 @@
+/**
+ * SDKs: keep `channel` as a free string on export envelopes.
+ * Docs OpenAPI adds `API` | `WEBSITE`; generating that enum would break
+ * existing SDK callers that treated `channel` as an open string.
+ */
+export const stripExportChannelEnumsForSdks = (schemas: any) => {
+  const schemaNames = [
+    "ExportScheduledBase",
+    "ExportBase",
+    "CampaignsTransactionsExport",
+    "VoucherTransactionsExport",
+    "LoyaltiesPointsExpirationExportCreateResponseBody",
+  ];
+
+  for (const name of schemaNames) {
+    const channel = schemas?.[name]?.properties?.channel;
+    if (channel && Object.prototype.hasOwnProperty.call(channel, "enum")) {
+      delete channel.enum;
+    }
+  }
+};
+
 /** Ruby SDK: keep `fixed_month` / `fixed_day` from OpenAPI; only restore `period_type` default `MONTH`. */
 export const restoreLoyaltyExpirationRulesPeriodTypeDefault = (schema: {
   properties?: {
@@ -79,6 +101,84 @@ export const restoreValidationRuleErrorObjects = (schemas: any) => {
       "Contains the error message returned from API when validation / redemption fails to meet requirements of defined rules.",
       "The error message returned from API when validation / redemption fails to meet requirements of defined rules.",
     );
+  }
+};
+
+/**
+ * SDKs: keep `ActivitySource`, `ActivitySourceUser`, and `ActivitySourceApiKey`
+ * on Loyalty v2 activity schemas that already shipped with those model names.
+ */
+export const restoreActivitySourceForSdks = (schemas: any) => {
+  if (!schemas) {
+    return;
+  }
+
+  schemas.ActivitySource = {
+    type: "object",
+    description: "Origin of an activity.",
+    properties: {
+      channel: {
+        type: "string",
+        enum: ["USER_PORTAL", "API", "CLIENT_API", "INTERNAL"],
+        description: "Channel through which the activity was triggered.",
+      },
+      user: {
+        $ref: "#/components/schemas/ActivitySourceUser",
+        description:
+          "Dashboard user who triggered the activity. Omitted when not applicable.",
+      },
+      api_key: {
+        $ref: "#/components/schemas/ActivitySourceApiKey",
+        description:
+          "API key used to trigger the activity. Omitted when not applicable.",
+      },
+    },
+    required: ["channel"],
+    additionalProperties: false,
+  };
+
+  schemas.ActivitySourceUser = {
+    type: "object",
+    description: "Dashboard user who triggered an activity.",
+    properties: {
+      id: {
+        type: "string",
+        description: "Identifies the user.",
+      },
+    },
+    required: ["id"],
+    additionalProperties: false,
+  };
+
+  schemas.ActivitySourceApiKey = {
+    type: "object",
+    description: "API key used to trigger an activity.",
+    properties: {
+      name: {
+        type: "string",
+        description: "API key name.",
+      },
+      app_id: {
+        type: "string",
+        description: "Application ID of the API key.",
+      },
+      client_app_id: {
+        type: "string",
+        description: "Client application ID of the API key.",
+      },
+    },
+    additionalProperties: false,
+  };
+
+  for (const schemaName of [
+    "RecordedActivityBase",
+    "CardActivity",
+    "VLMemberActivity",
+  ]) {
+    const source = schemas[schemaName]?.properties?.source;
+    if (source?.$ref === "#/components/schemas/EventSource") {
+      source.$ref = "#/components/schemas/ActivitySource";
+    }
   }
 };
 

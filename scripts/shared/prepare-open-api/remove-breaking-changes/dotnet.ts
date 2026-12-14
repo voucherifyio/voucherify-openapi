@@ -1,7 +1,9 @@
 import * as OpenAPI from "../../../../reference/OpenAPI.json";
 import {
+  restoreActivitySourceForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
+  stripExportChannelEnumsForSdks,
 } from "./utils";
 
 const INT32_MAX = 2147483647;
@@ -46,6 +48,9 @@ const removeDotnetBreakingChanges = {
 
     // Gemini recommended so
     const schemas = openApi.components.schemas as any;
+
+    stripExportChannelEnumsForSdks(schemas);
+    restoreActivitySourceForSdks(schemas);
 
     // Make ParameterFiltersListMemberTransactions faulty again
     schemas.ParameterFiltersListMemberTransactions.properties = {

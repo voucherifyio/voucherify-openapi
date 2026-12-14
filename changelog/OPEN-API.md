@@ -4,6 +4,466 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-14
+
+Verified and updated GET `/v2/loyalties/programs/{programId}/card-definitions`.
+
+- Removed the in-progress badge. Clarified cursor-paginated listing of card definitions assigned to the program (`card_type`, `card_definition_id`, `created_at`, `object` `program_card_definition`), `404` when the program does not exist, and that a successful call records no activity.
+- Renamed operation response wrapper to `LoyaltiesProgramsCardDefinitionsListResponseBody` (`ProgramCardDefinitionAssignmentListResponse` via `allOf`). Added `200` example for a paginated assignment list with cursor prefix `lcrscdefa_`.
+- Corrected `400` description to query validation and cursor errors only. Query validation runs before the program lookup; cursor checks run after the program is found. The cursor stays valid when only `limit` changes. Added `400` examples for invalid cursor format (`^lcrscdefa_[a-f0-9]+$`), expired cursor, cursor/query mismatch, out-of-range `limit`, unsupported `order`, and conflicting sort directions.
+- Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`. Removed undocumented `409`.
+- Clarified `ProgramCardDefinitionAssignment` `card_type` as `INDIVIDUAL` only. On `ProgramListCursor`, clarified list cursor shape without a per-endpoint prefix on `next` (query parameters still document each list’s cursor pattern).
+
+Verified and updated POST `/v2/loyalties/programs`.
+
+- Clarified create payload (`ProgramCreateRequest`): required `name`, optional `status` (`DRAFT` or `ACTIVE`, default `DRAFT`), optional assignment arrays (`card_definitions`, `earning_rules`, `rewards`, `tier_structures`), and activity links for program creation and resource assignment.
+- When `status` is `ACTIVE`, at least one active card definition and one active earning rule must be assignable in the same request; otherwise the call returns `423` (`missing_active_card_definition`, `missing_active_earning_rule`).
+- Renamed operation wrappers to `LoyaltiesProgramsCreateRequestBody` and `LoyaltiesProgramsCreateResponseBody` (`ProgramCreateRequest` and `ProgramCreateResponse` via `allOf`). Added `200` examples for a minimal program and a program with assignments.
+- On `ProgramCreateResponse`, assignment arrays are always arrays (empty `[]` when omitted), not `null`. Reused shared item schemas `ProgramCardDefinitionAssignmentItem`, `ProgramEarningRuleAssignmentItem`, `ProgramRewardAssignmentItem`, and `ProgramTierStructureAssignmentItem`. Removed `ProgramCreateAssignedCardDefinition`, `ProgramCreateAssignedEarningRule`, `ProgramCreateAssignedReward`, and `ProgramCreateAssignedTierStructure`.
+- Consolidated id-only program assignment items: dropped `ProgramCardDefinitionAssignItem`, `ProgramCardDefinitionUnassignItem`, `ProgramEarningRuleAssignItem`, `ProgramEarningRuleUnassignItem`, `ProgramTierStructureAssignItem`, and `ProgramTierStructureUnassignItem`. Batch assign and unassign arrays, plus create request and response, now reference the shared `*AssignmentItem` schemas with `additionalProperties: false`. Renamed `ProgramRewardAssignItem` to `ProgramRewardAssignmentItem` (create, batch assign, and create response).
+- Corrected `400` description to request-body validation only (no query parameters). Added `400` examples for `invalid_payload` and `invalid_hours` (overlapping `validity_hours.daily` windows).
+- Added `403` (`tier_structure_assignments_limit_exceeded`) when more than one `DRAFT` or `ACTIVE` tier structure is assigned at creation. Removed undocumented `409`.
+- Added `423` examples for `missing_active_card_definition`, `non_active_card_definition`, `missing_active_earning_rule`, `non_active_tier_structure`, `missing_card_definition_assignment`, `missing_tier_structure_assignment`, and `resource_locked` (earning rule referencing an unassigned card definition or tier structure). Kept `404` (`not_found`) for a missing related resource id.
+
+## 2026-12-11
+
+Verified and updated GET `/v2/loyalties/card-definitions`.
+
+- Removed the in-progress badge. Clarified cursor-paginated listing of `ACTIVE` and `DRAFT` card definitions (`DELETED` rows are excluded), `filters` fields (`id`, `name`, `type`, `status`, `created_at`, `updated_at`), and that a successful call records no activity.
+- Documented cursor expiration and `400` (`invalid_or_expired_cursor`, `cursor_and_query_mismatch`) when continuing pagination after filters or order change.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsListResponseBody` (`CardDefinitionListResponse` via `allOf`). Added `200` example for a paginated list.
+- Corrected `400` description to invalid query parameters or cursor errors (not request-body validation). Added `400` examples for invalid cursor format, expired cursor, cursor/query mismatch, out-of-range `limit`, unsupported `order`, and conflicting sort directions.
+- Removed undocumented `404` and `409` from responses.
+- Clarified list filter schemas `LoyaltiesCardDefinitionsListRequestQuery` and nested id, name, type, status, and date filters (`CardDefinitionDateFilter`).
+
+Verified and updated GET `/v2/loyalties/card-definitions/{cardDefinitionId}`.
+
+- Removed the in-progress badge. Clarified that a successful call records no activity.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsGetResponseBody` (`CardDefinition` via `allOf`). Added `200` example for a single card definition.
+- Added `404` (`not_found`) examples for a missing or soft-deleted card definition and a path id that does not match the `lcdef_` pattern.
+- Removed undocumented `400` and `409` from responses.
+
+Verified and updated GET `/v2/loyalties/card-definitions/{cardDefinitionId}/activities`.
+
+- Removed the in-progress badge. Clarified cursor-paginated listing of card definition activities (creation, updates, state transitions, and program assignments), `filters` fields (`junction`, `id`, `type`, `created_at`), `404` when the card definition does not exist, and that a successful call records no activity.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsActivitiesListResponseBody` (`CardDefinitionActivityListResponse` via `allOf`). Added `200` example for a paginated list including assigned and unassigned activities.
+- Clarified list filter schemas `LoyaltiesCardDefinitionsActivitiesListRequestQuery` and nested id, type, and `CardDefinitionDateFilter` on `created_at`. Documented `CardDefinitionActivity` payload shapes (`card_definition` snapshot; `program` and `program_card_definition` on assign/unassign types).
+- Corrected `400` description to invalid query parameters (not request-body validation). Added `400` examples for invalid cursor format (`^lcrsacd_[a-f0-9]+$`), expired cursor, cursor/query mismatch, out-of-range `limit`, unsupported `order`, and conflicting sort directions.
+- Added a second `404` (`not_found`) example when the path id does not match the `lcdef_` pattern.
+
+Replaced shared `ActivitySource`, `ActivitySourceUser`, and `ActivitySourceApiKey` with `EventSource` on Loyalty v2 recorded activities (`CardDefinitionActivity`, `ProgramActivity`, `BenefitActivity`, `EarningRuleActivityResponse`, `RewardActivity`, `TierStructureActivity`, `RecordedActivityBase`, and member or card activity entries). Removed the `ActivitySource` schemas.
+
+Updated `EventSource` so `api_key` matches runtime payloads across events and recorded activities: added optional `client_app_id` (for `CLIENT_API`) and dropped the `api_key` `required` list so `name` and `app_id` are optional when only one identifier is present.
+
+Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`, PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`, and related card-definition schemas.
+
+- Verified and updated POST `/v2/loyalties/card-definitions/{cardDefinitionId}/activate`.
+  - Removed the in-progress badge. Clarified `DRAFT` to `ACTIVE` transition, no request body, and activity `vl.card_definition.activated`.
+  - Renamed operation response wrapper to `LoyaltiesCardDefinitionsActivateResponseBody` (`CardDefinition` via `allOf`). Added `200` example for an activated card definition.
+  - Corrected `400` description to invalid state transition (`invalid_state_transition`) when status is not `DRAFT`. Added `404` (`not_found`) examples for a missing card definition and a path id that does not match the `lcdef_` pattern.
+- Verified and updated PUT `/v2/loyalties/card-definitions/{cardDefinitionId}`.
+  - Removed the in-progress badge. Clarified partial update, whole-object replacement vs merged `metadata`, `null` handling, and that empty nested objects reset fields to defaults.
+  - When `status` is `ACTIVE`, only `name`, `metadata`, and `pay_with_points` can be updated; other properties return `400` (`invalid_payload`). `DRAFT` accepts all updatable properties. Linked status changes to the Activate card definition endpoint.
+  - Renamed operation wrappers to `LoyaltiesCardDefinitionsUpdateRequestBody` and `LoyaltiesCardDefinitionsUpdateResponseBody` (`CardDefinition` via `allOf`). Added request and response examples for updating an active card definition.
+  - Corrected `400` description to request-body validation only (no query parameters). Added `400` examples for an empty body, a restricted property on an active card definition, and `metadata_validation_failed` when the project metadata schema rejects undefined keys. Added `404` (`not_found`) for a missing or deleted card definition. Removed undocumented `409`.
+- On `CardDefinitionUpdateRequest`, dropped redundant per-property descriptions that duplicate nested input schemas.
+- Clarified `CardDefinitionEarningLimitsInput`, `CardDefinitionSpendingLimitsInput`, and `CardDefinitionEarningLimitsGlobalLimitInput` (added `title` values `BALANCE` and `TIME` on limit variants). Fixed period maximum wording on pending-points and rolling-expiration period schemas.
+- Clarified numeric `exchange_ratio.formula` on card-definition pay-with-points input as points per one currency unit.
+
+Verified and updated DELETE `/v2/loyalties/card-definitions/{cardDefinitionId}`.
+
+- Removed the in-progress badge. Clarified soft-delete (`status` `DELETED`), `400` (`resource_in_use`) when a program, reward, earning rule, tier structure, or benefit still references the card definition, and activity `vl.card_definition.deleted`.
+- Renamed operation response wrapper to `LoyaltiesCardDefinitionsDeleteResponseBody` (`CardDefinition` via `allOf`).
+- Corrected `400` description to resource in use (not request-body validation). Added `400` (`resource_in_use`) example with `related_object_ids` and `related_object_type`.
+- Added `404` (`not_found`) examples for a missing or soft-deleted card definition and a path id that does not match the `lcdef_` pattern.
+- Removed undocumented `409` from responses.
+
+## 2026-12-10
+
+Verified and updated Loyalty v2 card definition (point wallet) operations and schemas.
+
+- Verified and updated POST `/v2/loyalties/card-definitions`.
+  - Clarified that `name` and `type` are required, `status` is `DRAFT` or `ACTIVE` and defaults to `DRAFT`, and other sections use each field's default when omitted or `null`.
+  - Documented cross-field rules for `balance_settings.allow_negative`, earned-points refund mode `REVOKE_BELOW_ZERO`, and earned-points refund method `REVOKE_FROM_PENDING`.
+  - Removed undocumented `409` from responses. Added `404` when a custom event schema id in `pending_points.event_based.event_types` or `points_expiration.sliding_expiration.custom_activity_types` does not exist.
+  - Added `400` (`invalid_payload`) examples for an empty body, sliding expiration with no activity enabled, duplicate custom event ids, duplicate transaction earning-limit types, and an invalid `pay_with_points.exchange_ratio.formula`.
+  - Renamed operation wrappers to `LoyaltiesCardDefinitionsCreateRequestBody` and `LoyaltiesCardDefinitionsCreateResponseBody` (`CardDefinition` via `allOf`).
+- Updated shared card-definition request schemas used on create and update.
+  - Reused `CardDefinitionPeriodInput` for pending-point and sliding-expiration periods and event-based `cancel_period`. Added `CardDefinitionTimeBasedPeriodInput` and `CardDefinitionTimeBasedPointsInput` for time-based earning and spending limits.
+  - On `CardDefinitionPointsExpirationSlidingExpirationInput`, required at least one of `earning_activity`, `spending_activity`, or `custom_activity` to be `true`. Set `uniqueItems` on `custom_activity_types` and `CardDefinitionPendingPointsEventBasedInput.event_types`.
+  - On `CardDefinitionEarningLimitsTransactionsInput`, rejected two limits with the same `type` when `type` is `LIMITED`.
+  - Clarified that duplicate characters in `code_config.charset` are removed and the first occurrence is kept.
+- Documented `CardDefinition` and nested policy objects for create responses: always-present sections, branch omission rules, `NO_LIMIT` / `NONE` with empty `limits` or `methods`, and stored-only refund notes.
+- Normalized card-definition operation summaries to sentence case (for example, Create card definition, List card definitions).
+
+Clarified POST `/v2/loyalties/rewards` required fields, default `validity_hours`, activity link, and `423` when an `ACTIVE` reward's related resources are not active.
+
+## 2026-12-08
+
+Documented POST `/v2/loyalties/programs/{programId}/benefits/transactions/export`.
+
+- Added `LoyaltiesProgramsBenefitsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsBenefitsTransactionsExportCreateResponseBody` (`ExportLoyaltyBenefitTransactionsScheduled` with `exported_object` `loyalty_benefit_transactions`).
+- Added `ExportLoyaltyBenefitTransactionsParameters`, `ExportLoyaltyBenefitTransactionsFields`, `ExportLoyaltyBenefitTransactionsOrder`, and response-only `ExportLoyaltyBenefitTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `benefit_id` and `created_at`).
+- Documented asynchronous CSV export of benefit fulfillments (`FULFILLMENT`) for every member in the program. Optional `parameters.fields` and `order`; order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which benefit transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/benefits/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Updated GET `/v2/loyalties/programs/{programId}/benefits/transactions` description to link to the benefit transactions CSV export.
+
+Documented POST `/v2/loyalties/programs/{programId}/rewards/transactions/export`.
+
+- Added `LoyaltiesProgramsRewardsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsRewardsTransactionsExportCreateResponseBody` (`ExportLoyaltyRewardTransactionsScheduled` with `exported_object` `loyalty_reward_transactions`).
+- Added `ExportLoyaltyRewardTransactionsParameters`, `ExportLoyaltyRewardTransactionsFields`, `ExportLoyaltyRewardTransactionsOrder`, and response-only `ExportLoyaltyRewardTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `id`, `reward_id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of stored `PURCHASE` reward transactions for every member in the program. Purchases rejected before persistence don't appear. `REFUND` rows aren't included; a refunded purchase stays `PURCHASE` with `status` `REFUNDED`. Optional `parameters.fields` and `order`; order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which reward transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/rewards/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Documented POST `/v2/loyalties/programs/{programId}/orders/transactions/export`.
+
+- Added `LoyaltiesProgramsOrdersTransactionsExportCreateRequestBody` and `LoyaltiesProgramsOrdersTransactionsExportCreateResponseBody` (`ExportLoyaltyOrderTransactionsScheduled` with `exported_object` `loyalty_order_transactions`).
+- Added `ExportLoyaltyOrderTransactionsParameters`, `ExportLoyaltyOrderTransactionsFields`, `ExportLoyaltyOrderTransactionsOrder`, and response-only `ExportLoyaltyOrderTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of stored `PAY_WITH_POINTS` order transactions for every member in the program. Dry-run (`SIMULATED`) results aren't stored and don't appear in the CSV. Optional `parameters.fields` and `order`; order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which order transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/orders/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Clarified loyalty activity, Workflows loyalty-transaction events, and export audit activity on Loyalty v2 operation descriptions.
+
+- Distinguished operations that record no **loyalty activity** (`vl.*` in the program Activity tab) from operations that dispatch **Loyalty transaction** Workflows events, with links to the matching loyalty-transaction reference pages.
+- Updated POST `/v2/loyalties/programs/{programId}/members` and POST `/v2/loyalties/programs/{programId}/members/batch` to link the tier `JOINED` loyalty-transaction event when a new card qualifies for a tier on enrollment.
+- Updated DELETE `/v2/loyalties/programs/{programId}/members/{memberId}` to link the tier `LEFT` loyalty-transaction event for the transaction recorded when a tiered card assignment is removed.
+- Updated POST `/v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/points`, POST pending-point activate and cancel, POST expiring-point expire, POST `/v2/loyalties/programs/{programId}/members/{memberId}/rewards/purchases`, POST `/v2/loyalties/programs/{programId}/members/{memberId}/orders/payments`, and POST `/v2/loyalties/programs/{programId}/rewards/purchases/{rewardTransactionId}/refund` with links to the card, reward, and order transaction events they dispatch, and to applicable tier transaction types when balance changes move the member between tiers. `DRY_RUN` reward purchases and order payments record no Workflows event.
+- Updated POST `/v2/loyalties/programs/{programId}/pending-points/export`, POST `/v2/loyalties/programs/{programId}/expiring-points/export`, POST `/v2/loyalties/programs/{programId}/cards/transactions/export`, POST `/v2/loyalties/programs/{programId}/tiers/transactions/export`, POST `/v2/loyalties/programs/{programId}/orders/transactions/export`, and POST `/v2/loyalties/programs/{programId}/rewards/transactions/export` to state that a successful schedule call records an `export.scheduled` activity on the export's Activity tab (not a Loyalty activity or Workflows event page).
+
+Renamed `ExportLoyaltyPendingPointsProgramIdFilter` to `ExportLoyaltyProgramIdFilter` for shared use on Loyalty v2 analytics export response filters.
+
+Updated `exported_object` on Loyalty v2 scheduled export schemas (`ExportLoyaltyPendingPointsScheduled`, `ExportLoyaltyExpiringPointsScheduled`, `ExportLoyaltyCardTransactionsScheduled`, `ExportLoyaltyTierTransactionsScheduled`, `ExportLoyaltyOrderTransactionsScheduled`, `ExportLoyaltyRewardTransactionsScheduled`) to use `const` instead of a single-value `enum` and `default`.
+
+Updated GET `/v2/loyalties/programs/{programId}/rewards/transactions` description to link to the reward transactions CSV export.
+
+## 2026-12-07
+
+Documented POST `/v2/loyalties/programs/{programId}/tiers/transactions/export`.
+
+- Added `LoyaltiesProgramsTiersTransactionsExportCreateRequestBody` and `LoyaltiesProgramsTiersTransactionsExportCreateResponseBody` (`ExportLoyaltyTierTransactionsScheduled` with `exported_object` `loyalty_tier_transactions`).
+- Added `ExportLoyaltyTierTransactionsParameters`, `ExportLoyaltyTierTransactionsFields`, `ExportLoyaltyTierTransactionsOrder`, and response-only `ExportLoyaltyTierTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `card_id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of tier transactions for every member in the program (joins, leaves, upgrades, downgrades, expiration changes, and evaluation refreshes). Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted. Order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which tier transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/tiers/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Documented POST `/v2/loyalties/programs/{programId}/cards/transactions/export`.
+
+- Added `LoyaltiesProgramsCardsTransactionsExportCreateRequestBody` and `LoyaltiesProgramsCardsTransactionsExportCreateResponseBody` (`ExportLoyaltyCardTransactionsScheduled` with `exported_object` `loyalty_card_transactions`).
+- Added `ExportLoyaltyCardTransactionsParameters`, `ExportLoyaltyCardTransactionsFields`, `ExportLoyaltyCardTransactionsOrder`, and response-only `ExportLoyaltyCardTransactionsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `id`, `card_definition_id`, and `created_at`).
+- Documented asynchronous CSV export of card transactions for every member in the program. Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted. Order defaults to `-id` when `order` is omitted.
+- Clarified that `parameters.export_context.current_project_date` is stored on the scheduled export but does not filter which transactions are included in the CSV.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/cards/transactions` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Documented POST `/v2/loyalties/programs/{programId}/expiring-points/export`.
+
+- Added `LoyaltiesProgramsExpiringPointsExportCreateRequestBody` and `LoyaltiesProgramsExpiringPointsExportCreateResponseBody` (`ExportLoyaltyExpiringPointsScheduled` with `exported_object` `loyalty_expiring_points`).
+- Added `ExportLoyaltyExpiringPointsParameters`, `ExportLoyaltyExpiringPointsFields`, `ExportLoyaltyExpiringPointsOrder`, and response-only `ExportLoyaltyExpiringPointsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and filters on `card_definition_id` and `expiration_date`).
+- Documented asynchronous CSV export of `ACTIVE` expiration buckets for every member in the program, starting on the current project day. Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/expiring-points` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`), and `500` response examples.
+
+Clarified `current_project_date` on `ExportLoyaltyPendingPointsExportContext`, `ExportLoyaltyExpiringPointsExportContext` (bucket window aligned with the matching list API), and on `ExportLoyaltyCardTransactionsExportContext` and `ExportLoyaltyTierTransactionsExportContext` (schedule-time project date; no effect on CSV row selection).
+
+Updated GET `/v2/loyalties/programs/{programId}/expiring-points` description to link to the expiring-point buckets CSV export.
+
+Updated GET `/v2/loyalties/programs/{programId}/cards/transactions` description to link to the card transactions CSV export.
+
+Updated GET `/v2/loyalties/programs/{programId}/tiers/transactions` description to link to the tier transactions CSV export.
+
+Clarified on POST `/v2/loyalties/programs/{programId}/pending-points/export` that omitted `parameters.fields` aren't returned on the scheduled export response.
+
+Updated POST `/v1/campaigns/{campaignId}/transactions/export` and POST `/v1/loyalties/{campaignId}/transactions/export` descriptions to mention **Audit log** > **Exports**. Restored the legacy-loyalty warning block on POST `/v1/loyalties/{campaignId}/transactions/export`.
+
+## 2026-12-04
+
+Documented POST `/v2/loyalties/programs/{programId}/pending-points/export`.
+
+- Added `LoyaltiesProgramsPendingPointsExportCreateRequestBody` and `LoyaltiesProgramsPendingPointsExportCreateResponseBody` (`ExportLoyaltyPendingPointsScheduled` with `exported_object` `loyalty_pending_points`).
+- Added `ExportLoyaltyPendingPointsParameters`, `ExportLoyaltyPendingPointsFields`, `ExportLoyaltyPendingPointsOrder`, and response-only `ExportLoyaltyPendingPointsResponseParameters` (server-applied `program_id`, `export_context.current_project_date`, and optional request `fields`, `order`, and `card_definition_id` filters).
+- Documented asynchronous CSV export of `PENDING` pending-point buckets for every member in the program, starting from the next project day. Optional `parameters.fields` and `order`; default CSV columns apply at generation time when `fields` is omitted.
+- Distinguished the endpoint from GET `/v2/loyalties/programs/{programId}/pending-points` (cursor-paginated JSON list).
+- Added `200`, `400` (`invalid_payload`, `invalid_export_fields`), `404` (`not_found`, including program id pattern mismatch), and `500` response examples.
+
+Updated export object schemas for scheduled and completed exports.
+
+- Documented `key_id` (application ID that scheduled the export) on `ExportScheduledBase`, `ExportBase`, `CampaignsTransactionsExport`, `VoucherTransactionsExport`, and `LoyaltiesPointsExpirationExportCreateResponseBody`.
+- Clarified `channel` on scheduled export schemas as `API` or `WEBSITE` and expanded descriptions on POST `/v1/exports`, GET `/v1/exports`, GET `/v1/exports/{exportId}`, and POST `/v1/campaigns/{campaignId}/transactions/export`.
+
+Updated GET `/v2/loyalties/programs/{programId}/pending-points` description to link to the pending-point buckets CSV export.
+
+Documented GET `/v2/loyalties/programs/{programId}/orders/transactions`.
+
+- Added `LoyaltiesProgramsOrdersTransactionsListRequestQuery` and `LoyaltiesProgramsOrdersTransactionsListResponseBody` (reuses `MemberOrderPaymentListResponse`; cursor `lcrsotx_[a-f0-9]+`, items are `order_transaction`).
+- Documented program-wide stored `PAY_WITH_POINTS` order transactions for all members. Dry-run (`SIMULATED`) results are not persisted and are not listed. Optional filters on `id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/orders/payments`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
+Documented GET `/v2/loyalties/programs/{programId}/rewards/transactions`.
+
+- Added `LoyaltiesProgramsRewardsTransactionsListRequestQuery` and `LoyaltiesProgramsRewardsTransactionsListResponseBody` (reuses `MemberRewardPurchaseListResponse`; cursor `lcrstrx_[a-f0-9]+`, items are `reward_transaction` with type `PURCHASE`).
+- Documented program-wide stored reward purchase transactions for all members. Purchases rejected before persistence do not appear; optional filters on `id`, `reward_id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Clarified that `REFUND` rows are omitted and a refunded purchase stays listed as `type` `PURCHASE` with `status` `REFUNDED`. Same wording on GET `.../members/{memberId}/rewards/purchases`.
+- Distinguished the endpoint from GET `.../members/{memberId}/rewards/purchases`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
+Documented GET `/v2/loyalties/programs/{programId}/benefits/transactions`.
+
+- Added `LoyaltiesProgramsBenefitsTransactionsListRequestQuery` and `LoyaltiesProgramsBenefitsTransactionsListResponseBody` (reuses `MemberBenefitTransactionListResponse`; cursor `lcrsbtx_[a-f0-9]+`, items are `benefit_transaction` with type `FULFILLMENT`).
+- Documented program-wide benefit fulfillment transactions for all members, with optional filters on `benefit_id` and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/benefits/transactions`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
+Updated Loyalty v2 transaction schemas with ID `pattern` values where the platform uses fixed formats.
+
+- Applied patterns on member and program transaction list responses and related request or result models, including `TierTransaction`, `OrderPaymentTransaction`, `RewardPurchaseTransaction`, `BenefitTransaction`, shared `MemberTransactionBase` / `MemberCardTransactionBase`, nested references in `CardTransactionDetails`, and `TierTransactionOrigin` array items (`lctx_…`, `seg_…`).
+- Documented pay-with-points payment IDs as `ordpay_[a-f0-9]+` on `OrderPaymentPaymentDetails`.
+- Left `event_id`, `source_id`, and published voucher IDs without a single pattern where multiple ID formats apply.
+
+## 2026-12-03
+
+Documented Loyalty Hub `LOYALTY_POINTS` grant fields on customer reward webhook schemas.
+
+- Added `LoyaltyPointsGrant` and `loyalty_points` on `SimpleRedemptionRewardResult` (`program`, `member`, `card`, `points`). Present on `customer.rewarded` and reward-redemption completed events; omitted on created and pending.
+- Updated `EventCustomerRewarded` and `EventCustomerRewardedData` `balance` descriptions for loyalty hub cards. Documented `balance.amount` as an integer in the smallest currency unit.
+- Corrected `EventCustomerRewardRedemptions` and `EventCustomerRewardRedemptionsBase` `balance` to an object with `amount` and `points`, and documented `source` as `{ id, type }`.
+
+Documented GET `/v2/loyalties/programs/{programId}/expiring-points`.
+
+- Added `LoyaltiesProgramsExpiringPointsListRequestQuery` and `LoyaltiesProgramsExpiringPointsListResponseBody`. Cursor pagination uses `lcrspeb_[a-f0-9]+`.
+- Documented program-wide `ACTIVE` expiration buckets from the current project day onward, with optional `card_definition_id` and `expiration_date` filters and ordering by `expiration_date`.
+- Linked bucket `id` values to POST `.../expiring-points/{bucketId}/expire` (requires `memberId` and `cardId` from each row). Distinguished the endpoint from the card-scoped expiring-points list.
+- Added `200`, `400`, `404`, and `500` responses with examples (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`, and program `not_found`).
+- Clarified `CardBucketBase` id field descriptions and `CardPointsBucket.status` (list endpoints return only `ACTIVE` buckets). Expanded `expiration_date` filter wording on `LoyaltiesProgramsExpiringPointsListRequestQuery`.
+
+Documented GET `/v2/loyalties/programs/{programId}/cards/transactions`.
+
+- Added `LoyaltiesProgramsCardsTransactionsListRequestQuery` and `LoyaltiesProgramsCardsTransactionsListResponseBody` (cursor `lcrsctx_[a-f0-9]+`, items are `card_transaction`).
+- Documented program-wide card transactions with optional filters on `id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/cards/{cardId}/transactions`, which scopes the list to one card.
+- Added `200`, `400`, `404`, and `500` response examples.
+
+Documented GET `/v2/loyalties/programs/{programId}/tiers/transactions`.
+
+- Added `LoyaltiesProgramsTiersTransactionsListRequestQuery` and `LoyaltiesProgramsTiersTransactionsListResponseBody` (reuses `MemberTierTransactionListResponse`; cursor `lcrsttx_[a-f0-9]+`).
+- Documented program-wide tier transactions (joins, leaves, upgrades, downgrades, expiration changes, evaluation refreshes) with optional filters on `card_id`, `card_definition_id`, and `created_at`, and ordering by `id` or `-id` (default `-id`).
+- Distinguished the endpoint from GET `.../members/{memberId}/tiers/transactions`, which scopes the list to one member.
+- Added `200`, `400`, `404`, and `500` response examples.
+
+Updated `CardTransactionDetails.metadata` on card transaction responses.
+
+- Documented known keys by transaction family (earning, event-based pending activation, referral) and set `additionalProperties` to `true`.
+- Added optional property definitions and ID patterns where the platform uses fixed formats (`lern_`, `lernei_`, `lprg_`, `lmbr_`, `rew_`, `rewa_`, `camp_`). Left `event_id` without a pattern because source events use multiple ID formats.
+
+Updated `CardTransactionDetails.reason` to cover manual adjustment text, Voucherify-generated messages, and program name plus earning rule wording.
+
+## 2026-12-02
+
+Documented GET `/v2/loyalties/programs/{programId}/reports/daily-tasks/summary`.
+
+- Added the all-time daily-tasks summary report: one `program_daily_tasks_summary_report` row with `points_expirations`, `points_activations`, `points_cancellations`, and `tier_recalculations`, or an empty `data` array.
+- Documented that `start_date`, `end_date`, `resolution`, `limit`, `order`, and `filters` are not query parameters.
+- Added `200`, `404`, and `500` responses with examples. Distinguishes the endpoint from GET `.../reports/daily-tasks/daily`.
+Verified and updated GET `/v2/loyalties/programs/{programId}/pending-points`.
+
+- Clarified `CardPendingPointsBucket.status`: list endpoints always return `PENDING` (enum values unchanged).
+- Expanded `400` examples for cursor format (`^lcrscppb_[a-f0-9]+$`), limit bounds, unsupported `order` values, and conflicting order fields.
+- Added a `404` `not_found` example for a path id that does not match `lprg_[a-f0-9]+`.
+
+Pinned Loyalty v2 reward operation docs URLs under `/api-reference/loyalty-rewards/*` with `x-mint.href`, so they no longer share Mintlify path slugs with v1 `/v1/rewards`.
+
+- List, create, get, update, delete, activate, deactivate, draft, and list activities now use `/api-reference/loyalty-rewards/...`.
+- Renamed the DELETE summary to **Delete reward** (was **Delete a reward**).
+- Added Mintlify redirects from the previous `/api-reference/rewards/*-v2`, `*-a-reward`, and shared activate/deactivate/activities slugs to the new paths. v1 `/api-reference/rewards/*` URLs are unchanged.
+
+Verified and updated DELETE `/v2/loyalties/rewards/{rewardId}`.
+
+- Removed the documentation-in-progress badge.
+- Clarified soft-delete: sets `status` to `DELETED` and returns the reward; GET and list omit deleted rewards; a second DELETE returns `404`.
+- Renamed the `200` response wrapper to `LoyaltiesRewardsDeleteResponseBody` (replacing `V2LoyaltiesRewardsDeleteResponseBody`).
+- Added a `200` **Deleted reward** example.
+- Clarified the `400` description for `resource_in_use` when the reward is still assigned to a program. Added a `400` example.
+- Clarified the `404` description for a missing, already deleted, or malformed reward id. Added `not_found` examples for an unknown reward and a path id that does not match `lrew_[a-f0-9]+`.
+
+## 2026-12-01
+
+Linked Loyalty v2 list-activities endpoints to the matching Loyalty activity event overviews and to Workflows.
+
+- Updated GET `/v2/loyalties/programs/{programId}/activities`, GET `/v2/loyalties/programs/{programId}/members/{memberId}/activities`, GET `/v2/loyalties/programs/{programId}/members/{memberId}/cards/{cardId}/activities`, GET `/v2/loyalties/card-definitions/{cardDefinitionId}/activities`, GET `/v2/loyalties/earning-rules/{earningRuleId}/activities`, GET `/v2/loyalties/benefits/{benefitId}/activities`, and GET `/v2/loyalties/rewards/{rewardId}/activities`. Each operation description adds a note that the listed activities match the corresponding activity overview page and can be delivered as webhooks through Workflows. On GET `/v2/loyalties/rewards/{rewardId}/activities`, removed the documentation-in-progress badge.
+
+Documented the `program` and `program_reward` snapshots in `RewardActivityData` (GET `/v2/loyalties/rewards/{rewardId}/activities`). They were untyped objects and now reuse the `Program` and `ProgramRewardAssignment` schemas. Descriptions name `vl.reward.assigned` and `vl.reward.unassigned` as the activities that include them.
+
+Verified and updated GET `/v2/loyalties/rewards/{rewardId}/activities`.
+
+- Renamed the `200` response wrapper to `LoyaltiesRewardsActivitiesListResponseBody` (replacing `V2LoyaltiesRewardsActivitiesListResponseBody`).
+- Clarified the `400` description. It no longer mentions a request body or the resource state. Added `400` examples for `invalid_query_params`, `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
+- Clarified the `404` description. It now covers a deleted reward, whose activities are not listed. Added `not_found` examples for an unknown reward and a malformed reward id.
+- Added `purchase_limits` to the `200` example reward, which the response always includes.
+
+Clarified which `status` values appear on Loyalty v2 cursor list endpoints. Soft-deleted records are omitted from each list; the operation description now states the statuses that can be returned.
+
+- Updated GET `/v2/loyalties/programs` to document `ACTIVE`, `INACTIVE`, and `DRAFT` programs; `DELETED` programs are not returned.
+- Updated GET `/v2/loyalties/programs/{programId}/members` to document `ACTIVE` and `INACTIVE` members; `DELETED` members are not returned.
+- Updated GET `/v2/loyalties/card-definitions` to document `ACTIVE` and `DRAFT` card definitions; `DELETED` card definitions are not returned.
+- Updated GET `/v2/loyalties/earning-rules` to document `ACTIVE`, `INACTIVE`, and `DRAFT` earning rules; `DELETED` earning rules are not returned.
+- Updated GET `/v2/loyalties/tier-structures` to document `ACTIVE`, `INACTIVE`, and `DRAFT` tier structures; `DELETED` tier structures are not returned.
+- Updated GET `/v2/loyalties/benefits` to document `ACTIVE` and `DRAFT` benefits; `DELETED` benefits are not returned.
+
+Verified and updated GET `/v2/loyalties/rewards`.
+
+- Documented that the list returns `ACTIVE`, `INACTIVE`, and `DRAFT` rewards and excludes `DELETED` rewards.
+- Removed the documentation-in-progress badge.
+- Removed the unreachable `404` response.
+- Clarified the `400` description for query validation and cursor errors (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`). Added `400` examples for cursor format (`^lcrsrew_[a-f0-9]+$`), limit bounds, unsupported `order` values, and conflicting order fields.
+- Added a `200` **Reward list** example.
+- Clarified filter condition wording on `LoyaltiesRewardsListRequestQuery` nested schemas (`id`, `name`, `type`, `created_at`).
+
+Verified and updated POST `/v2/loyalties/rewards/{rewardId}/activate`.
+
+- Documented allowed transitions: activation from `DRAFT` or `INACTIVE` to `ACTIVE`; other statuses return `400` (`invalid_state_transition`).
+- Clarified the operation description: `423` responses use keys `non_active_card_definition`, `non_active_tier_structure`, and `non_active_campaign` (not only the generic `resource_locked` key).
+- Clarified the `400` description for invalid state transitions (no request body on this endpoint).
+- Clarified the `404` description for a missing or deleted reward. Added a `not_found` example for a path id that does not match `lrew_[a-f0-9]+`.
+- Clarified the `423` description for linked card definitions, tier structures in tier rules, and digital reward campaigns. Added `423` examples for `non_active_card_definition` and `non_active_tier_structure`.
+
+Verified and updated POST `/v2/loyalties/rewards/{rewardId}/deactivate`.
+
+- Removed the documentation-in-progress badge.
+- Documented allowed transitions: deactivation from `ACTIVE` to `INACTIVE`; other statuses return `400` (`invalid_state_transition`).
+- Clarified the `400` description for invalid state transitions (no request body on this endpoint). Retained `400` examples for `DRAFT` and `INACTIVE` source states.
+- Clarified the `404` description for a missing or deleted reward. Added `not_found` examples for an unknown reward and for a path id that does not match `lrew_[a-f0-9]+`.
+- Renamed the `200` response schema to `LoyaltiesRewardsDeactivateResponseBody` (replacing `V2LoyaltiesRewardsDeactivateResponseBody`).
+
+Clarified partial-update semantics on Loyalty v2 PUT endpoints.
+
+- Updated operation descriptions on PUT `/v2/loyalties/benefits/{benefitId}`, `/v2/loyalties/card-definitions/{cardDefinitionId}`, `/v2/loyalties/earning-rules/{earningRuleId}`, `/v2/loyalties/programs/{programId}`, `/v2/loyalties/programs/{programId}/members/{memberId}`, `/v2/loyalties/programs/{programId}/rewards/{rewardId}`, `/v2/loyalties/rewards/{rewardId}`, and `/v2/loyalties/tier-structures/{tierStructureId}/tiers/{tierId}` so each documents which properties are omitted vs replaced vs merged, how `null` is treated, and status-based field restrictions where they apply.
+
+Verified and updated PUT `/v2/loyalties/rewards/{rewardId}`.
+
+- Renamed the operation summary to **Update reward** and pinned the docs URL with `x-mint.href` `/api-reference/rewards/update-reward-v2` (v1 **Update Reward** keeps `/api-reference/rewards/update-reward`).
+- Clarified that the body must include at least one property the update applies; an empty body or one with only ignored `null` values for `validity_hours`, `refunds`, `material`, or `digital` fails with `400` (`invalid_payload`, `At least one property is required`).
+- Documented partial-update rules for `type`, `material`, `digital`, `validity_hours`, `purchase_limits`, `costs`, and shallow-merged `metadata`, plus `null` handling for each field. Noted that `metadata: null` clears metadata but fails with `400` when the project metadata schema for rewards requires properties.
+- Documented that this endpoint cannot change `status` (use activate, deactivate, or move to draft); sending `status` fails with `400`.
+- Tightened `RewardUpdateRequest` description wording for `MATERIAL`/`DIGITAL` and non-`DRAFT` updatable fields.
+- Removed the unreachable `409` response.
+- Clarified the `400` description for validation, an empty body, and disallowed updates. Added `400` examples for `At least one property is required`, non-`DRAFT` restricted fields, and `invalid_campaign_type` for a mismatched digital campaign type.
+- Clarified the `404` description for a missing or deleted reward and for referenced card definitions, tier structures, tiers, campaigns, products, or SKUs. Added `not_found` examples for an unknown reward, a path id that does not match `lrew_[a-f0-9]+`, and unknown card definition ids (list format without `resource_id`/`resource_type`).
+- Added a Mintlify redirect from `/api-reference/rewards/update-a-reward` to `/api-reference/rewards/update-reward-v2` in `docs.json`.
+
+## 2026-11-27
+
+Verified and updated PUT `/v2/loyalties/tier-structures/{tierStructureId}`.
+
+- Removed the documentation-in-progress badge.
+- Clarified merge semantics: the body must include at least one effective field; `metadata: null` clears metadata to `{}`; object `metadata` is shallow-merged; `null` on `expiration`, `downgrade`, or a tracking block is treated as omitted and does not clear that section.
+- Renamed the request and response wrappers to `LoyaltiesTierStructuresUpdateRequestBody` and `LoyaltiesTierStructuresUpdateResponseBody` (replacing `V2LoyaltiesTierStructuresUpdateRequestBody` and `V2LoyaltiesTierStructuresUpdateResponseBody`).
+- Updated `TierStructureUpdateRequest` field descriptions to match handler behavior and status-based restrictions on non-`DRAFT` tier structures.
+- Added request examples for a draft full update and an active `name`/`metadata`-only update. Added a `200` example for an updated active tier structure.
+- Removed the unreachable `409` response.
+- Clarified the `400` description for `invalid_payload`, non-`DRAFT` restricted fields, and `metadata_validation_failed`. Added a `400` example for an empty body (`At least one property is required`) and retained `invalid_payload` examples for `ACTIVE` and `INACTIVE` updates.
+- Clarified the `404` description and added `not_found` examples for an unknown tier structure, a path id that does not match `lts_[a-f0-9]+`, an unknown `card_definition_id`, and unknown `custom_activity_types` ids.
+
+Updated `TierStructureExpirationSlidingExpirationUpsert` for tier structure writes.
+
+- Clarified `custom_activity_types`: non-empty strings (conventionally `ms_…`); removed the OpenAPI-only `pattern` on items so the spec matches AJV validation before lookup.
+
+## 2026-11-26
+
+Verified and updated POST `/v2/loyalties/rewards`.
+
+- Renamed the operation summary to **Create reward** and pinned the docs URL with `x-mint.href` `/api-reference/rewards/create-reward-v2` (v1 **Create Reward** keeps `/api-reference/rewards/create-reward`).
+- Added operation wrappers `LoyaltiesRewardsCreateRequestBody` and `LoyaltiesRewardsCreateResponseBody` (replacing `V2LoyaltiesRewardsCreateRequestBody` and `V2LoyaltiesRewardsCreateResponseBody`).
+- Documented create validation on `RewardCreateRequest` with `if`/`then` for `MATERIAL` vs `DIGITAL`, and tightened nested reward cost, material, digital, validity, refund, and purchase-limit schemas.
+- Replaced `patternProperties` on `RewardCostRulesRequest`, `RewardCostRuleConditionsRequest`, and related activity mirrors with named operator properties so Mintlify can render condition fields.
+- Documented that `LOYALTY_CARD_POINTS` `card_definition_id` must differ from every spending `card_definition_id` in `costs`.
+- Made `end_time` optional on `RewardValidityDailyHoursRequest` and on `LoyaltyV2ActivityRewardValidityDailyHoursResponse` (`days_of_week` and `start_time` remain required).
+- Removed the unreachable `409` response. Added `423` for `non_active_card_definition`, `non_active_campaign`, and `non_active_tier_structure` when `status` is `ACTIVE`. Added `400` and `404` examples for reachable validation and not-found keys.
+- Added a Mintlify redirect from `/api-reference/rewards/create-a-reward` to `/api-reference/rewards/create-reward-v2` in `docs.json`.
+
+Updated GET `/v2/loyalties/rewards`.
+
+- Renamed the operation summary to **List rewards** and pinned the docs URL with `x-mint.href` `/api-reference/rewards/list-rewards-v2`.
+
+Verified and updated DELETE `/v2/loyalties/tier-structures/{tierStructureId}`.
+
+- Removed the documentation-in-progress badge.
+- Clarified soft-delete: removes tiers and sets the tier structure `status` to `DELETED`.
+- Renamed the `200` response schema to `LoyaltiesTierStructuresDeleteResponseBody` (replacing `V2LoyaltiesTierStructuresDeleteResponseBody`).
+- Added a `200` example for a deleted `POINT_BALANCE` tier structure.
+- Removed the unreachable `409` response.
+- Clarified the `400` description for `resource_in_use` when a program, earning rule, or reward still references the tier structure (checks run in that order). Added examples for `related_object_type` `program`, `earning_rule`, and `reward`.
+- Clarified in the operation description that program, earning rule, and reward references must be removed before delete succeeds.
+- Clarified the `404` description and added `not_found` examples for an unknown tier structure and a path id that does not match `lts_[a-f0-9]+`.
+
+Clarified on GET `/v2/loyalties/tier-structures/{tierStructureId}` that the `404` description uses `ID` for the path identifier pattern.
+
+## 2026-11-25
+
+Verified and updated GET `/v2/loyalties/tier-structures`.
+
+- Removed the documentation-in-progress badge.
+- Clarified that the list does not include nested tiers; linked [List tiers](/api-reference/tier-structures/list-tiers).
+- Renamed the `200` response schema to `LoyaltiesTierStructuresListResponseBody` (replacing `V2LoyaltiesTierStructuresListResponseBody`).
+- Added a `200` example listing tier structures with `POINT_BALANCE` and `POINT_EARNED` types.
+- Removed the unreachable `404` and `409` responses.
+- Clarified the `400` description for query validation or an invalid, expired, or mismatched cursor. Added examples for `invalid_query_params` (cursor pattern `^lcrsts_[a-f0-9]+$`, `limit` bounds, unsupported or conflicting `order`), `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
+- Clarified on the list `filters.status` field and on `LoyaltiesTierStructuresListRequestQueryStatus` that filtering by `DELETED` returns no results.
+
+Verified and updated GET `/v2/loyalties/tier-structures/{tierStructureId}/tiers`.
+
+- Removed the documentation-in-progress badge.
+- Clarified cursor pagination: format `lcrst_[a-f0-9]+`, and a cursor works only with the same tier structure, order, and filters as the request that returned it.
+- Renamed the `200` response schema to `LoyaltiesTierStructuresTiersListResponseBody` (replacing `V2LoyaltiesTierStructuresTiersListResponseBody`).
+- Added a `200` example listing two tiers with `points_expiration`.
+- Clarified the `400` description for query validation or an invalid, expired, or mismatched cursor. Added examples for `invalid_query_params` (cursor pattern, `limit` bounds, unsupported or conflicting `order`), `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
+- Clarified the `404` description and added examples for an unknown tier structure (`not_found`, `resource_type` `tier_structure`) and a path id that does not match `lts_[a-f0-9]+`.
+
+Verified and updated GET `/v2/loyalties/tier-structures/{tierStructureId}/activities`.
+
+- Removed the documentation-in-progress badge. Linked loyalty activity events and Workflows in the operation description.
+- Clarified cursor pagination: format `lcrsats_[a-f0-9]+`, and a cursor works only with the same tier structure, order, and filters as the request that returned it.
+- Renamed the `200` response schema to `LoyaltiesTierStructuresActivitiesListResponseBody` (replacing `V2LoyaltiesTierStructuresActivitiesListResponseBody`).
+- Added a `200` example listing tier structure activation and deactivation activities with `USER_PORTAL` and `API` sources.
+- Clarified the `400` description for query validation or an invalid, expired, or mismatched cursor. Added examples for `invalid_query_params` (cursor pattern, `limit` bounds, unsupported or conflicting `order`), `invalid_or_expired_cursor`, and `cursor_and_query_mismatch`.
+- Clarified the `404` description and added examples for an unknown tier structure (`not_found`, `resource_type` `tier_structure`) and a path id that does not match `lts_[a-f0-9]+`.
+
+Updated shared tier response and loyalty activity schemas.
+
+- Added required `points_expiration` on `Tier` and on `LoyaltyV2ActivityTier` (tier create, update, delete, and list events), using new response schemas `TierPointsExpiration` and nested `TierPointsExpirationRollingExpiration`, `TierPointsExpirationCalendarExpiration`, and `TierPointsExpirationSlidingExpiration`. Documented `if`/`then` rules matching tier write validation: nested objects follow `type`; rolling and sliding period maxima; calendar `day` limits by `month`; sliding `custom_activity_types` when `custom_activity` is `true`; rounding `value` for `END_OF_PARTICULAR_MONTH`.
+- Merged `LoyaltyV2ActivityTierQualificationRules` into `TierQualificationRules` (same shape for API and events). Documented `POINTS` vs `POINTS_AND_SEGMENT` on the response schema.
+- Replaced per-resource activity source schemas (`ProgramActivitySource`, `CardDefinitionActivitySource`, `EarningRuleActivitySource`, `TierStructureActivitySource`, `BenefitActivitySource`, `RewardActivitySource`, and their nested user or API key types) with shared `ActivitySource`, `ActivitySourceUser`, and `ActivitySourceApiKey` on program, card definition, earning rule, tier structure, benefit, reward, and card activities.
+- On `TierStructureActivityData`, typed `program` as `LoyaltyV2Program` and `program_tier_structure` as `LoyaltyV2ActivityProgramTierStructure` for assignment and unassignment activities.
+
+Removed DELETE `/v2/loyalties/tier-structures/{tierStructureId}/tiers/{tierId}` from `docs.json` as it is handled by POST `/v2/loyalties/tier-structures/{tierStructureId}/tiers/batch`.
+
+Skipped verification of PUT `/v2/loyalties/tier-structures/{tierStructureId}/tiers/{tierId}` as it is handled by POST `/v2/loyalties/tier-structures/{tierStructureId}/tiers/batch`.
+
+## 2026-11-24
+
+Verified and updated POST `/v2/loyalties/tier-structures/{tierStructureId}/activate`.
+
+- Removed the documentation-in-progress badge.
+- Clarified the description: activation accepts only `DRAFT` or `INACTIVE`; `400` `invalid_state_transition` applies when the tier structure is already `ACTIVE`; `403` `tier_structure_assignments_limit_exceeded` when a program assigned to this tier structure already has another `DRAFT` or `ACTIVE` tier structure assigned.
+- Renamed the success response schema to `LoyaltiesTierStructuresActivateResponseBody`.
+- Added a `200` example for a `POINT_BALANCE` tier structure.
+- Corrected the `400` description to invalid state transition. Added an example for activation from `ACTIVE`.
+- Clarified the `403` description and added a `tier_structure_assignments_limit_exceeded` example.
+- Added a `404` `not_found` example for an unknown tier structure id.
+
+Updated `docs.json` navigation for Loyalty v2 draft endpoints and drafted activity events.
+
+- Removed POST `/v2/loyalties/card-definitions/{cardDefinitionId}/draft`, POST `/v2/loyalties/tier-structures/{tierStructureId}/draft`, and POST `/v2/loyalties/rewards/{rewardId}/draft` from the API reference nav.
+- Removed loyalty activity nav entries for drafted events on card definitions, earning rules, rewards, benefits, and tier structures.
+- Updated the five `drafted.mdx` loyalty activity event pages (benefits, card definitions, earning rules, rewards, tier structures) under `documentation/api-reference/loyalty-activity/`. The intros no longer link to the draft REST endpoints; the copy states that resources were moved to draft in the dashboard.
+
 ## 2026-11-23
 
 Documented Areas and Stores for product collections in the Product Collections API.
