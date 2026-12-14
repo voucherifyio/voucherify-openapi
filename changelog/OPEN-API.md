@@ -6,6 +6,17 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-14
 
+Verified and updated PUT `/v2/loyalties/programs/{programId}`.
+
+- Removed the in-progress badge. Clarified partial update rules (`validity_hours` and nested objects replace as a whole; `metadata` merges), `null` handling, and that when `status` is not `DRAFT` only `name`, `end_date`, and `metadata` may change. Added a note that assign/unassign for card definitions, tier structures, rewards, and earning rules is not supported on this endpoint; use the program batch assignment endpoints instead.
+- Renamed operation wrappers to `LoyaltiesProgramsUpdateRequestBody` and `LoyaltiesProgramsUpdateResponseBody` (`ProgramUpdateRequest` and `Program` via `allOf`). Added `200` request and response examples for a draft program update.
+- Corrected `400` description to request-body validation and restricted updates on non-draft programs. Added `400` examples for an empty body (`invalid_payload`), restricted property on a non-draft program, `start_date` not before `end_date`, overlapping `validity_hours.daily` windows (`invalid_hours`), and `metadata_validation_failed` when required `vl_program` metadata would be cleared.
+- Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`. Removed undocumented `409`.
+
+Set stable Mintlify page URLs for program batch assignment endpoints (summary slugs dropped `/` from `assign/unassign`).
+
+- POST `/v2/loyalties/programs/{programId}/card-definitions/batch`, POST `/v2/loyalties/programs/{programId}/earning-rules/batch`, POST `/v2/loyalties/programs/{programId}/tier-structures/batch`, and POST `/v2/loyalties/programs/{programId}/rewards/batch` now use `x-mint.href` under `/api-reference/programs/batch-assign-unassign-*`.
+
 Verified and updated GET `/v2/loyalties/programs/{programId}/card-definitions`.
 
 - Removed the in-progress badge. Clarified cursor-paginated listing of card definitions assigned to the program (`card_type`, `card_definition_id`, `created_at`, `object` `program_card_definition`), `404` when the program does not exist, and that a successful call records no activity.

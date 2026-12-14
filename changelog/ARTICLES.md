@@ -5,6 +5,10 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-14
+
+Updated `loyalty-v2-tier-structures-overview.mdx` so the program batch assignment link targets `/api-reference/programs/batch-assign-unassign-tier-structures` (hyphenated slug).
+
 ## 2026-12-11
 
 Updated `loyalty-v2-card-definitions-overview.mdx` to match verified Loyalty v2 card definition endpoints.
