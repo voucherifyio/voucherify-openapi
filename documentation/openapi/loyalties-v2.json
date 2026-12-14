@@ -1211,7 +1211,7 @@
           "Programs"
         ],
         "summary": "List program card definition assignments",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nReturns a cursor-paginated list of card definitions assigned to the program.\n\nA successful call records no activity.",
+        "description": "Returns a cursor-paginated list of card definitions assigned to the program.\n\nReturns `404` when program does not exist.\n\nA successful call records no activity.",
         "parameters": [
           {
             "name": "limit",
@@ -1279,37 +1279,141 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsCardDefinitionsListResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsCardDefinitionsListResponseBody"
+                },
+                "examples": {
+                  "Program card definition assignments": {
+                    "value": {
+                      "data": [
+                        {
+                          "card_type": "INDIVIDUAL",
+                          "card_definition_id": "lcdef_128f495f720c4bec8c",
+                          "created_at": "2026-06-11T12:38:17.407Z",
+                          "object": "program_card_definition"
+                        },
+                        {
+                          "card_type": "INDIVIDUAL",
+                          "card_definition_id": "lcdef_128f49963c0c4becb7",
+                          "created_at": "2026-06-11T12:38:15.894Z",
+                          "object": "program_card_definition"
+                        }
+                      ],
+                      "cursor": {
+                        "next": "lcrscdefa_137ec60985887ea669",
+                        "expires_at": "2026-12-14T10:55:45.622Z"
+                      },
+                      "object": "list"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "The query failed validation (`invalid_query_params`), the cursor is unknown or expired (`invalid_or_expired_cursor`), or the cursor was recorded for different `filters` or `order` (`cursor_and_query_mismatch`). Query validation runs before the program lookup. Cursor checks run after the program is found. The cursor stays valid when only `limit` changes.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid cursor format": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .cursor must match pattern \"^lcrscdefa_[a-f0-9]+$\"",
+                      "request_id": "v-137ec7a9ba48db3476"
+                    }
+                  },
+                  "Cursor invalid or expired": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_or_expired_cursor",
+                      "message": "Invalid or expired cursor",
+                      "details": "The provided cursor is invalid or has expired",
+                      "request_id": "v-137ec7a9ba48db3477"
+                    }
+                  },
+                  "Cursor does not match query": {
+                    "value": {
+                      "code": 400,
+                      "key": "cursor_and_query_mismatch",
+                      "message": "Cursor and query mismatch",
+                      "details": "The provided cursor does not match the query, either the cursor is invalid or the query has changed",
+                      "request_id": "v-137ec7a9ba48db3478"
+                    }
+                  },
+                  "Limit too high": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be greater than 100",
+                      "request_id": "v-137ec7a9ba48db3479"
+                    }
+                  },
+                  "Limit too low": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be lower than 1",
+                      "request_id": "v-137ec7a9ba48db347a"
+                    }
+                  },
+                  "Unsupported order value": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .order must be equal to one of the allowed values [ -created_at, created_at ]",
+                      "request_id": "v-137ec7a9ba48db347b"
+                    }
+                  },
+                  "Conflicting order values": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Query cannot be ordered by 'created_at' and '-created_at' at the same time",
+                      "request_id": "v-137ec7a9ba48db347c"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Program not found. Returned for any unknown program id, including a value that does not match `lprg_[a-f0-9]+`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_18f58429f4c4bf7b2",
+                      "request_id": "v-137ec7a9ba48db347d",
+                      "resource_id": "lprg_18f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-137ec7a9ba48db347e",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  }
                 }
               }
             }
@@ -1681,7 +1785,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -2050,7 +2154,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -2453,7 +2557,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -16068,7 +16172,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -16266,7 +16370,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -16510,7 +16614,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -16665,7 +16769,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -16931,7 +17035,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -17106,7 +17210,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -17355,7 +17459,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -17723,7 +17827,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -17863,7 +17967,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -18339,7 +18443,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -18531,7 +18635,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -18998,7 +19102,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -19204,7 +19308,7 @@
                       "resource_type": "program"
                     }
                   },
-                  "Program id does not match the pattern": {
+                  "Program ID does not match the pattern": {
                     "value": {
                       "code": 404,
                       "key": "not_found",
@@ -32643,8 +32747,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsCardDefinitionsListResponseBody": {
-        "title": "V2 Loyalties Programs Card Definitions List Response Body",
+      "LoyaltiesProgramsCardDefinitionsListResponseBody": {
+        "title": "Loyalties Programs Card Definitions List Response Body",
         "type": "object",
         "description": "Response body schema for **GET** `/v2/loyalties/programs/{programId}/card-definitions`.",
         "allOf": [
@@ -50368,7 +50472,7 @@
       },
       "ProgramListCursor": {
         "type": "object",
-        "description": "Cursor for fetching the next page of results. Present only when more results are available.",
+        "description": "Cursor for fetching the next page of results. Present only when more results are available. Otherwise `null`.",
         "properties": {
           "next": {
             "type": "string",
@@ -50377,7 +50481,8 @@
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Timestamp after which the cursor expires and can no longer be used."
+            "description": "Timestamp after which the cursor expires and can no longer be used.",
+            "example": "2026-12-12T10:00:00.000Z"
           }
         }
       },
@@ -50461,7 +50566,7 @@
         "properties": {
           "card_type": {
             "type": "string",
-            "description": "Card type of the assigned card definition.",
+            "description": "Card type of the assigned card definition. Currently, only `INDIVIDUAL` is supported.",
             "enum": [
               "INDIVIDUAL"
             ]
