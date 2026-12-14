@@ -6,6 +6,12 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-14
 
+Verified and updated GET `/v2/loyalties/programs/{programId}`.
+
+- Removed the in-progress badge. Clarified that the response is the program only (no assigned card definitions, tier structures, rewards, or earning rules); link to the list assignment endpoints. Documented `404` when the program does not exist, and that a successful call records no activity.
+- Renamed the operation response wrapper to `LoyaltiesProgramsGetResponseBody` (`Program` via `allOf`). Kept the `200` example for a draft program.
+- Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`. Removed undocumented `400` and `409`.
+
 Verified and updated PUT `/v2/loyalties/programs/{programId}`.
 
 - Removed the in-progress badge. Clarified partial update rules (`validity_hours` and nested objects replace as a whole; `metadata` merges), `null` handling, and that when `status` is not `DRAFT` only `name`, `end_date`, and `metadata` may change. Added a note that assign/unassign for card definitions, tier structures, rewards, and earning rules is not supported on this endpoint; use the program batch assignment endpoints instead.
