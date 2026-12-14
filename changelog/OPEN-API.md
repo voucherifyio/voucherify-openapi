@@ -6,6 +6,14 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-14
 
+Verified and updated GET `/v2/loyalties/programs/{programId}/card-definitions`.
+
+- Removed the in-progress badge. Clarified cursor-paginated listing of card definitions assigned to the program (`card_type`, `card_definition_id`, `created_at`, `object` `program_card_definition`), `404` when the program does not exist, and that a successful call records no activity.
+- Renamed operation response wrapper to `LoyaltiesProgramsCardDefinitionsListResponseBody` (`ProgramCardDefinitionAssignmentListResponse` via `allOf`). Added `200` example for a paginated assignment list with cursor prefix `lcrscdefa_`.
+- Corrected `400` description to query validation and cursor errors only. Query validation runs before the program lookup; cursor checks run after the program is found. The cursor stays valid when only `limit` changes. Added `400` examples for invalid cursor format (`^lcrscdefa_[a-f0-9]+$`), expired cursor, cursor/query mismatch, out-of-range `limit`, unsupported `order`, and conflicting sort directions.
+- Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`. Removed undocumented `409`.
+- Clarified `ProgramCardDefinitionAssignment` `card_type` as `INDIVIDUAL` only. On `ProgramListCursor`, clarified list cursor shape without a per-endpoint prefix on `next` (query parameters still document each list’s cursor pattern).
+
 Verified and updated POST `/v2/loyalties/programs`.
 
 - Clarified create payload (`ProgramCreateRequest`): required `name`, optional `status` (`DRAFT` or `ACTIVE`, default `DRAFT`), optional assignment arrays (`card_definitions`, `earning_rules`, `rewards`, `tier_structures`), and activity links for program creation and resource assignment.
