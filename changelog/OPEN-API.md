@@ -4,6 +4,19 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-14
+
+Verified and updated POST `/v2/loyalties/programs`.
+
+- Clarified create payload (`ProgramCreateRequest`): required `name`, optional `status` (`DRAFT` or `ACTIVE`, default `DRAFT`), optional assignment arrays (`card_definitions`, `earning_rules`, `rewards`, `tier_structures`), and activity links for program creation and resource assignment.
+- When `status` is `ACTIVE`, at least one active card definition and one active earning rule must be assignable in the same request; otherwise the call returns `423` (`missing_active_card_definition`, `missing_active_earning_rule`).
+- Renamed operation wrappers to `LoyaltiesProgramsCreateRequestBody` and `LoyaltiesProgramsCreateResponseBody` (`ProgramCreateRequest` and `ProgramCreateResponse` via `allOf`). Added `200` examples for a minimal program and a program with assignments.
+- On `ProgramCreateResponse`, assignment arrays are always arrays (empty `[]` when omitted), not `null`. Reused shared item schemas `ProgramCardDefinitionAssignmentItem`, `ProgramEarningRuleAssignmentItem`, `ProgramRewardAssignmentItem`, and `ProgramTierStructureAssignmentItem`. Removed `ProgramCreateAssignedCardDefinition`, `ProgramCreateAssignedEarningRule`, `ProgramCreateAssignedReward`, and `ProgramCreateAssignedTierStructure`.
+- Consolidated id-only program assignment items: dropped `ProgramCardDefinitionAssignItem`, `ProgramCardDefinitionUnassignItem`, `ProgramEarningRuleAssignItem`, `ProgramEarningRuleUnassignItem`, `ProgramTierStructureAssignItem`, and `ProgramTierStructureUnassignItem`. Batch assign and unassign arrays, plus create request and response, now reference the shared `*AssignmentItem` schemas with `additionalProperties: false`. Renamed `ProgramRewardAssignItem` to `ProgramRewardAssignmentItem` (create, batch assign, and create response).
+- Corrected `400` description to request-body validation only (no query parameters). Added `400` examples for `invalid_payload` and `invalid_hours` (overlapping `validity_hours.daily` windows).
+- Added `403` (`tier_structure_assignments_limit_exceeded`) when more than one `DRAFT` or `ACTIVE` tier structure is assigned at creation. Removed undocumented `409`.
+- Added `423` examples for `missing_active_card_definition`, `non_active_card_definition`, `missing_active_earning_rule`, `non_active_tier_structure`, `missing_card_definition_assignment`, `missing_tier_structure_assignment`, and `resource_locked` (earning rule referencing an unassigned card definition or tier structure). Kept `404` (`not_found`) for a missing related resource id.
+
 ## 2026-12-11
 
 Verified and updated GET `/v2/loyalties/card-definitions`.
