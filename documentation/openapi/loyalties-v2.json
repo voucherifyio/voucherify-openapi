@@ -662,14 +662,38 @@
           "Programs"
         ],
         "summary": "Update program",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates a loyalty program. This is a partial update: properties you don't send keep their current values, and the body must include at least one property.\n\nRules for the properties you send:\n\n- `validity_hours` replaces the stored object as a whole. They are not merged.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `start_date` and `end_date`: `null` removes the date.\n- `validity_hours`: `null` is treated as not sent and keeps the current value. To set validity back to any time, send `validity_hours` with `type` set to `ANY_TIME`.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen the program is not in `DRAFT` status, only `name`, `end_date`, and `metadata` may be changed.\n\nA successful call records [`vl.program.updated`](/api-reference/loyalty-activity/programs/updated).",
+        "description": "Updates a loyalty program. This is a partial update: properties you don't send keep their current values, and the body must include at least one property.\n\n<Note>\nUnlike [Create program](/api-reference/programs/create-program), this endpoint does not accept or update assignments of card definitions, tier structures, rewards, or earning rules. Use the batch assignment endpoints instead:\n\n- [Batch assign/unassign card definitions](/api-reference/programs/batch-assign-unassign-card-definitions)\n- [Batch assign/unassign tier structures](/api-reference/programs/batch-assign-unassign-tier-structures)\n- [Batch assign/unassign rewards](/api-reference/programs/batch-assign-unassign-rewards)\n- [Batch assign/unassign earning rules](/api-reference/programs/batch-assign-unassign-earning-rules)\n</Note>\n\nRules for the properties you send:\n\n- `validity_hours` replaces the stored object as a whole. They are not merged.\n- `metadata` is merged. Keys you send are added or overwritten (a nested object under a key is replaced as a whole), and other keys are kept.\n\nHow `null` works:\n\n- `name` cannot be `null`. The request is rejected.\n- `start_date` and `end_date`: `null` removes the date.\n- `validity_hours`: `null` is treated as not sent and keeps the current value. To set validity back to any time, send `validity_hours` with `type` set to `ANY_TIME`.\n- `metadata`: `null` removes all metadata. The request is rejected if the project's metadata schema for this object has required properties.\n\nWhen the program is not in `DRAFT` status, only `name`, `end_date`, and `metadata` may be changed.\n\nA successful call records [`vl.program.updated`](/api-reference/loyalty-activity/programs/updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2LoyaltiesProgramsUpdateRequestBody"
+                "$ref": "#/components/schemas/LoyaltiesProgramsUpdateRequestBody"
+              },
+              "examples": {
+                "Draft program update: Request": {
+                  "value": {
+                    "name": "Program 2026 update",
+                    "start_date": "2027-01-01",
+                    "end_date": "9999-12-31",
+                    "validity_hours": {
+                      "type": "DAILY",
+                      "daily": [
+                        {
+                          "days_of_week": [
+                            1
+                          ],
+                          "start_time": "05:00",
+                          "end_time": "23:00"
+                        }
+                      ]
+                    },
+                    "metadata": {
+                      "eternal": true
+                    }
+                  }
+                }
               }
             }
           }
@@ -680,7 +704,36 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsUpdateResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsUpdateResponseBody"
+                },
+                "examples": {
+                  "Draft program update: Response": {
+                    "value": {
+                      "id": "lprg_137b603cf5965c8645",
+                      "name": "Program 2026 update",
+                      "status": "DRAFT",
+                      "start_date": "2027-01-01T00:00:00.000Z",
+                      "end_date": "9999-12-31T00:00:00.000Z",
+                      "validity_hours": {
+                        "type": "DAILY",
+                        "daily": [
+                          {
+                            "days_of_week": [
+                              1
+                            ],
+                            "start_time": "05:00",
+                            "end_time": "23:00"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "eternal": true
+                      },
+                      "created_at": "2026-12-11T19:25:33.013Z",
+                      "updated_at": "2026-12-14T18:46:48.459Z",
+                      "object": "program"
+                    }
+                  }
                 }
               }
             }
@@ -691,6 +744,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Empty body": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "At least one property is required",
+                      "request_id": "v-0b4ff38ab8c8164573"
+                    }
+                  },
+                  "Restricted property on non-draft program": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Only [name, end_date, metadata] properties are allowed to be updated when program is in ACTIVE status",
+                      "request_id": "v-0b4ff38ab8c8164574"
+                    }
+                  },
+                  "Start date is not before end date": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'start_date' is not before 'end_date'",
+                      "request_id": "v-0b4ff38ab8c8164575"
+                    }
+                  },
+                  "Overlapping validity hours": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_hours",
+                      "message": "Invalid ValidityHours",
+                      "details": "Overlapping hours for given days: 1,2",
+                      "request_id": "v-0b4ff38ab8c8164576"
+                    }
+                  },
+                  "Metadata validation failed": {
+                    "value": {
+                      "code": 400,
+                      "key": "metadata_validation_failed",
+                      "message": "Metadata validation failed",
+                      "details": "program_type: must be a string, property is required (actual value is 'undefined')",
+                      "request_id": "v-0b4ff38ab8c8164577"
+                    }
+                  }
                 }
               }
             }
@@ -701,16 +801,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_137b603cf5965c8645",
+                      "request_id": "v-0b4ff38ab8c8164578",
+                      "resource_id": "lprg_137b603cf5965c8645",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id missing",
+                      "request_id": "v-0b4ff38ab8c8164579",
+                      "resource_id": "missing",
+                      "resource_type": "program"
+                    }
+                  }
                 }
               }
             }
@@ -1559,7 +1673,10 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "x-mint": {
+          "href": "/api-reference/programs/batch-assign-unassign-card-definitions"
+        }
       }
     },
     "/v2/loyalties/programs/{programId}/earning-rules": {
@@ -1941,7 +2058,10 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "x-mint": {
+          "href": "/api-reference/programs/batch-assign-unassign-earning-rules"
+        }
       }
     },
     "/v2/loyalties/programs/{programId}/tier-structures": {
@@ -2310,7 +2430,10 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "x-mint": {
+          "href": "/api-reference/programs/batch-assign-unassign-tier-structures"
+        }
       }
     },
     "/v2/loyalties/programs/{programId}/rewards": {
@@ -2703,7 +2826,10 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "x-mint": {
+          "href": "/api-reference/programs/batch-assign-unassign-rewards"
+        }
       }
     },
     "/v2/loyalties/programs/{programId}/rewards/{rewardId}": {
@@ -32631,8 +32757,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsUpdateRequestBody": {
-        "title": "V2 Loyalties Programs Update Request Body",
+      "LoyaltiesProgramsUpdateRequestBody": {
+        "title": "Loyalties Programs Update Request Body",
         "type": "object",
         "description": "Request body schema for **PUT** `/v2/loyalties/programs/{programId}`.",
         "allOf": [
@@ -32641,8 +32767,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsUpdateResponseBody": {
-        "title": "V2 Loyalties Programs Update Response Body",
+      "LoyaltiesProgramsUpdateResponseBody": {
+        "title": "Loyalties Programs Update Response Body",
         "type": "object",
         "description": "Response body schema for **PUT** `/v2/loyalties/programs/{programId}`.",
         "allOf": [
@@ -37596,7 +37722,7 @@
       },
       "ProgramUpdateRequest": {
         "type": "object",
-        "description": "Payload for updating a loyalty program. All properties are optional. When the program is\nnot in `DRAFT` status, only `name`, `end_date`, and `metadata` may be changed.",
+        "description": "Payload for updating a loyalty program. All properties are optional. When the program is not in `DRAFT` status, only `name`, `end_date`, and `metadata` may be changed.",
         "properties": {
           "name": {
             "type": "string",
