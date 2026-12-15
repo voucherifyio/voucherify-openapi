@@ -67724,7 +67724,7 @@
       },
       "ProgramCardDefinitionBatchRequest": {
         "type": "object",
-        "description": "Batch of card definition assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate ids within a batch are rejected.",
+        "description": "Batch of card definition assignment operations. `unassign` operations are processed before `assign` operations. At least one of `assign` or `unassign` must contain an item. Duplicate IDs within a list, and the same id in both lists, are rejected.",
         "properties": {
           "assign": {
             "description": "Card definitions to assign.",
@@ -67757,7 +67757,7 @@
             ]
           },
           "options": {
-            "description": "Batch behavior. Defaults to strict mode when omitted.",
+            "description": "Batch behavior. Defaults to `strict: true` mode when omitted.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ProgramCardDefinitionBatchOptions"
@@ -67776,14 +67776,14 @@
         "properties": {
           "strict": {
             "type": "boolean",
-            "description": "Fails the batch when a card definition is missing or inactive, or when an assignment to remove is missing. Defaults to `true`.",
+            "description": "Whether a missing card definition, an already assigned card definition, or a missing assignment fails the whole batch. Defaults to `true`. When `false`, those items are skipped.",
             "default": true
           }
         },
         "additionalProperties": false
       },
-      "V2LoyaltiesProgramsCardDefinitionsBatchRequestBody": {
-        "title": "V2 Loyalties Programs Card Definitions Batch Request Body",
+      "LoyaltiesProgramsCardDefinitionsBatchRequestBody": {
+        "title": "Loyalties Programs Card Definitions Batch Request Body",
         "type": "object",
         "description": "Request body schema for **POST** `/v2/loyalties/programs/{programId}/card-definitions/batch`.",
         "allOf": [
@@ -67794,7 +67794,7 @@
       },
       "ProgramEarningRuleBatchRequest": {
         "type": "object",
-        "description": "Batch of earning rule assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate ids within a batch are rejected.",
+        "description": "Batch of earning rule assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate IDs within a batch are rejected.",
         "properties": {
           "assign": {
             "description": "Earning rules to assign.",
@@ -67864,7 +67864,7 @@
       },
       "ProgramTierStructureBatchRequest": {
         "type": "object",
-        "description": "Batch of tier structure assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate ids within a batch are rejected.",
+        "description": "Batch of tier structure assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate IDs within a batch are rejected.",
         "properties": {
           "assign": {
             "description": "Tier structures to assign.",
@@ -67934,7 +67934,7 @@
       },
       "ProgramRewardBatchRequest": {
         "type": "object",
-        "description": "Batch of reward assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate ids within a batch are rejected.",
+        "description": "Batch of reward assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate IDs within a batch are rejected.",
         "properties": {
           "assign": {
             "description": "Rewards to assign, each with its stock configuration.",
@@ -68347,10 +68347,16 @@
           },
           "object": {
             "type": "string",
-            "description": "Object type marker.",
+            "description": "Object type marker. Always `program_card_definition`.",
             "const": "program_card_definition"
           }
-        }
+        },
+        "required": [
+          "card_type",
+          "card_definition_id",
+          "created_at",
+          "object"
+        ]
       },
       "ProgramCardDefinitionAssignmentListResponse": {
         "type": "object",
@@ -68425,8 +68431,8 @@
           }
         }
       },
-      "V2LoyaltiesProgramsCardDefinitionsBatchResponseBody": {
-        "title": "V2 Loyalties Programs Card Definitions Batch Response Body",
+      "LoyaltiesProgramsCardDefinitionsBatchResponseBody": {
+        "title": "Loyalties Programs Card Definitions Batch Response Body",
         "type": "object",
         "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/card-definitions/batch`.",
         "allOf": [
@@ -154516,14 +154522,33 @@
           "LV2-Programs"
         ],
         "summary": "Batch assign/unassign card definitions",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nAssigns and/or unassigns card definitions to/from a program in a single batch.\nUnassign operations are processed before assign operations.\nThe program must be in `DRAFT` status - otherwise the request is rejected with\n`423 Locked` (key `non_draft_program`). In strict mode (default) missing card\ndefinitions, inactive card definitions or missing assignments cause the whole\nbatch to fail.\n\nA successful call records [`vl.card_definition.assigned`](/api-reference/loyalty-activity/card-definitions/assigned) and [`vl.program.card_definition.assigned`](/api-reference/loyalty-activity/programs/card-definition-assigned) for each card definition it assigns, and [`vl.card_definition.unassigned`](/api-reference/loyalty-activity/card-definitions/unassigned) and [`vl.program.card_definition.unassigned`](/api-reference/loyalty-activity/programs/card-definition-unassigned) for each one it unassigns.",
+        "description": "Assigns and/or unassigns card definitions to/from a program in a single batch. Must include at least one `assign` or `unassign` operation.\n\nUnassign operations are processed before assign operations. A program can have at most 10 card definition assignments. The program must be in `DRAFT` status. Otherwise the request is rejected with a `423 Locked` (key `non_draft_program`) error.\n\nIn strict mode (default) a missing card definition, an already assigned card definition, or a missing assignment fails the whole batch. Non-strict mode skips those items and applies the rest.\n\nA successful call records [`vl.card_definition.assigned`](/api-reference/loyalty-activity/card-definitions/assigned) and [`vl.program.card_definition.assigned`](/api-reference/loyalty-activity/programs/card-definition-assigned) for each card definition it assigns, and [`vl.card_definition.unassigned`](/api-reference/loyalty-activity/card-definitions/unassigned) and [`vl.program.card_definition.unassigned`](/api-reference/loyalty-activity/programs/card-definition-unassigned) for each one it unassigns.",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2LoyaltiesProgramsCardDefinitionsBatchRequestBody"
+                "$ref": "#/components/schemas/LoyaltiesProgramsCardDefinitionsBatchRequestBody"
+              },
+              "examples": {
+                "Assign and unassign card definitions": {
+                  "value": {
+                    "assign": [
+                      {
+                        "id": "lcdef_1379b5f70b90629783"
+                      }
+                    ],
+                    "unassign": [
+                      {
+                        "id": "lcdef_1379b62af4d06297c7"
+                      }
+                    ],
+                    "options": {
+                      "strict": false
+                    }
+                  }
+                }
               }
             }
           }
@@ -154534,47 +154559,255 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsCardDefinitionsBatchResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsCardDefinitionsBatchResponseBody"
+                },
+                "examples": {
+                  "Assigned/unassigned card definitions": {
+                    "value": {
+                      "assigned": [
+                        {
+                          "card_type": "INDIVIDUAL",
+                          "card_definition_id": "lcdef_1379b5f70b90629783",
+                          "created_at": "2026-12-15T11:00:08.987Z",
+                          "object": "program_card_definition"
+                        }
+                      ],
+                      "unassigned": [
+                        {
+                          "card_type": "INDIVIDUAL",
+                          "card_definition_id": "lcdef_1379b62af4d06297c7",
+                          "created_at": "2026-12-15T10:58:29.244Z",
+                          "object": "program_card_definition"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Request body failed validation (empty batch, duplicate IDs, overlapping assign/unassign, or invalid `id` pattern).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Empty batch": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "At least one of 'assign' or 'unassign' properties must be provided",
+                      "request_id": "v-138012a1a5a6a4f5a1"
+                    }
+                  },
+                  "Duplicate IDs in assign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'assign' must contain unique card definitions",
+                      "request_id": "v-138012a1a5a6a4f5a2"
+                    }
+                  },
+                  "Duplicate IDs in unassign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'unassign' must contain unique card definition ids",
+                      "request_id": "v-138012a1a5a6a4f5a3"
+                    }
+                  },
+                  "Same ID in assign and unassign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Cannot assign and unassign the same card definition in the same batch",
+                      "request_id": "v-138012a1a5a6a4f5a4"
+                    }
+                  },
+                  "Invalid card definition ID": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .assign.0.id must match pattern \"^lcdef_[a-f0-9]+$\"",
+                      "request_id": "v-138012a1a5a6a4f5a5"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A program can have at most 10 card definition assignments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Card definition assignments limit exceeded": {
+                    "value": {
+                      "code": 403,
+                      "key": "card_definition_assignments_limit_exceeded",
+                      "message": "Cannot create more card definition assignments for a single program",
+                      "details": "Cannot create more than 10 card definition assignments for program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138012a1a5a6a4f5b1"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Program not found. Returned for any unknown program id, including a value that does not match `lprg_[a-f0-9]+`. In strict mode, also returned for a missing card definition or a missing assignment.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_18f58429f4c4bf7b2",
+                      "request_id": "v-138012a1a5a6a4f5c1",
+                      "resource_id": "lprg_18f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-138012a1a5a6a4f5c2",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Card definition not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find card_definitions with ids [ lcdef_00000000000 ]",
+                      "request_id": "v-138012a1a5a6a4f5c3"
+                    }
+                  },
+                  "Assignment not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find card_definitions with ids [ lcdef_1379b62af4d06297c7 ]",
+                      "request_id": "v-138012a1a5a6a4f5c4"
+                    }
+                  }
                 }
               }
             }
           },
           "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
+            "description": "Card definition is already assigned to the program. Returned in strict mode.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Card definition already assigned": {
+                    "value": {
+                      "code": 409,
+                      "key": "duplicate_found",
+                      "message": "Duplicated resource found",
+                      "details": "Duplicated card_definition exists with id lcdef_1379b5f70b90629783",
+                      "request_id": "v-138012a1a5a6a4f5f1",
+                      "resource_id": "lcdef_1379b5f70b90629783",
+                      "resource_type": "card_definition"
+                    }
+                  }
                 }
               }
             }
           },
           "423": {
-            "description": "Resource locked - a related resource is in a state that prevents this operation.",
+            "description": "Program is not `DRAFT`, or the card definition is still used by an earning rule, reward, tier structure, or benefit on this program.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program is not draft": {
+                    "value": {
+                      "code": 423,
+                      "key": "non_draft_program",
+                      "message": "Cannot modify card definition assignment when program status is not DRAFT",
+                      "details": "Invalid program status",
+                      "request_id": "v-138011a6f0e6a4f3a1"
+                    }
+                  },
+                  "Earning rule assigned to card definition": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_card_definition_earning_rule",
+                      "message": "Cannot unassign card definition connected to an earning rule in program",
+                      "details": "Card definitions with ids [lcdef_1379b5f70b90629783] are in use by earning_rule with ids [lern_133a90faa78065d225] in program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138011a6f0e6a4f3a3",
+                      "related_object_ids": [
+                        "lern_133a90faa78065d225"
+                      ],
+                      "related_object_type": "earning_rule"
+                    }
+                  },
+                  "Reward assigned to card definition": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_card_definition_reward",
+                      "message": "Cannot unassign card definition connected to a reward in program",
+                      "details": "Card definitions with ids [lcdef_1379b5f70b90629783] are in use by reward with ids [lrew_1367ec2e89cdf68e58] in program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138011a6f0e6a4f3a4",
+                      "related_object_ids": [
+                        "lrew_1367ec2e89cdf68e58"
+                      ],
+                      "related_object_type": "reward"
+                    }
+                  },
+                  "Tier structure assigned to card definition": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_card_definition_tier_structure",
+                      "message": "Cannot unassign card definition connected to tier structure in program",
+                      "details": "Card definitions with ids [lcdef_1379b5f70b90629783] are in use by tier_structure with ids [lts_135d5eb0bd0630d6b7] in program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138011a6f0e6a4f3a5",
+                      "related_object_ids": [
+                        "lts_135d5eb0bd0630d6b7"
+                      ],
+                      "related_object_type": "tier_structure"
+                    }
+                  },
+                  "Benefit assigned to card definition": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_card_definition_benefit",
+                      "message": "Cannot unassign card definition connected to benefit in program",
+                      "details": "Card definitions with ids [lcdef_1379b5f70b90629783] are in use by benefit with ids [lben_137b67223ed65c8f41] in program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138011a6f0e6a4f3a6",
+                      "related_object_ids": [
+                        "lben_137b67223ed65c8f41"
+                      ],
+                      "related_object_type": "benefit"
+                    }
+                  }
                 }
               }
             }
