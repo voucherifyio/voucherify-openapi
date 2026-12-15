@@ -2961,14 +2961,33 @@
           "Programs"
         ],
         "summary": "Batch assign/unassign tier structures",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nAssigns and/or unassigns tier structures to/from a program in a single batch.\nUnassign operations are processed before assign operations. Unassigning is only\nallowed while the program is in `DRAFT` status - otherwise the request is rejected\nwith `423 Locked` (key `non_draft_program`). A program can have at most one tier\nstructure assigned. In strict mode (default) missing tier structures, inactive tier\nstructures or missing assignments cause the whole batch to fail.\n\nA successful call records [`vl.tier_structure.assigned`](/api-reference/loyalty-activity/tier-structures/assigned) and [`vl.program.tier_structure.assigned`](/api-reference/loyalty-activity/programs/tier-structure-assigned) for each tier structure it assigns, and [`vl.tier_structure.unassigned`](/api-reference/loyalty-activity/tier-structures/unassigned) and [`vl.program.tier_structure.unassigned`](/api-reference/loyalty-activity/programs/tier-structure-unassigned) for each one it unassigns.",
+        "description": "Assigns and/or unassigns tier structures to/from a program in a single batch.\n\n<Info>A program can have at most one tier structure assigned.</Info>\n\nUnassign operations are processed before assign operations. Unassigning is only allowed while the program is in `DRAFT` status — otherwise the request is rejected with `423 Locked` (key `non_draft_program`). In strict mode (default) a missing tier structure or a missing assignment fails the whole batch. On an `ACTIVE` program, strict mode also rejects a non-`ACTIVE` tier structure.\n\nA successful call records [`vl.tier_structure.assigned`](/api-reference/loyalty-activity/tier-structures/assigned) and [`vl.program.tier_structure.assigned`](/api-reference/loyalty-activity/programs/tier-structure-assigned) for each tier structure it assigns, and [`vl.tier_structure.unassigned`](/api-reference/loyalty-activity/tier-structures/unassigned) and [`vl.program.tier_structure.unassigned`](/api-reference/loyalty-activity/programs/tier-structure-unassigned) for each one it unassigns.",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2LoyaltiesProgramsTierStructuresBatchRequestBody"
+                "$ref": "#/components/schemas/LoyaltiesProgramsTierStructuresBatchRequestBody"
+              },
+              "examples": {
+                "Assign and unassign tier structures": {
+                  "value": {
+                    "assign": [
+                      {
+                        "id": "lts_135d5f748e0630d7b0"
+                      }
+                    ],
+                    "unassign": [
+                      {
+                        "id": "lts_135d5eb0bd0630d6b7"
+                      }
+                    ],
+                    "options": {
+                      "strict": false
+                    }
+                  }
+                }
               }
             }
           }
@@ -2979,47 +2998,236 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsTierStructuresBatchResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsTierStructuresBatchResponseBody"
+                },
+                "examples": {
+                  "Assigned/unassigned tier structures": {
+                    "value": {
+                      "assigned": [
+                        {
+                          "tier_structure_id": "lts_135d5f748e0630d7b0",
+                          "created_at": "2026-12-15T13:25:59.700Z",
+                          "object": "program_tier_structure"
+                        }
+                      ],
+                      "unassigned": [
+                        {
+                          "tier_structure_id": "lts_135d5eb0bd0630d6b7",
+                          "created_at": "2026-12-15T13:25:33.761Z",
+                          "object": "program_tier_structure"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Request body failed validation (duplicate IDs, overlapping assign/unassign, or invalid `id` pattern).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Duplicate IDs in assign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'assign' must contain unique tier structures",
+                      "request_id": "v-138033f306102ea501"
+                    }
+                  },
+                  "Duplicate IDs in unassign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'unassign' must contain unique tier structure ids",
+                      "request_id": "v-138033f306102ea502"
+                    }
+                  },
+                  "Same ID in assign and unassign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Cannot assign and unassign the same tier structure in the same batch",
+                      "request_id": "v-138033f306102ea503"
+                    }
+                  },
+                  "Invalid tier structure ID": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .assign.0.id must match pattern \"^lts_[a-f0-9]+$\"",
+                      "request_id": "v-138033f306102ea504"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A program can have at most 1 tier structure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Tier structure limit exceeded": {
+                    "value": {
+                      "code": 403,
+                      "key": "tier_structure_assignments_limit_exceeded",
+                      "message": "Cannot create more tier structure assignments for a single program",
+                      "details": "Cannot create more than 1 tier structure assignment for program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138033f306102ea58a"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Program not found. Returned for any unknown program id, including a value that does not match `lprg_[a-f0-9]+`. In strict mode, also returned for a missing tier structure or a missing assignment.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_18f58429f4c4bf7b2",
+                      "request_id": "v-138033f306102ea511",
+                      "resource_id": "lprg_18f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-138033f306102ea512",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Tier structure not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find tier_structures with ids [ lts_1234567890 ]",
+                      "request_id": "v-138033f306102ea513"
+                    }
+                  },
+                  "Assignment not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find tier_structures with ids [ lts_135d5eb0bd0630d6b7 ]",
+                      "request_id": "v-138033f306102ea514"
+                    }
+                  }
                 }
               }
             }
           },
           "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
+            "description": "Tier structure is already assigned to the program.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Tier structure already assigned": {
+                    "value": {
+                      "code": 409,
+                      "key": "duplicate_found",
+                      "message": "Duplicated resource found",
+                      "details": "Duplicated tier_structure exists with id null",
+                      "request_id": "v-1380332c43a4f3f65d",
+                      "resource_id": null,
+                      "resource_type": "tier_structure"
+                    }
+                  }
                 }
               }
             }
           },
           "423": {
-            "description": "Resource locked - a related resource is in a state that prevents this operation.",
+            "description": "Program is not `DRAFT` (unassign), the tier structure is not `ACTIVE` (strict assign on an `ACTIVE` program), its card definition is not assigned to the program, or the tier structure is still used by an earning rule or reward on this program.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program is not draft": {
+                    "value": {
+                      "code": 423,
+                      "key": "non_draft_program",
+                      "message": "Cannot unassign tier structure when program status is not DRAFT",
+                      "details": "Invalid program status",
+                      "request_id": "v-138033f306102ea521"
+                    }
+                  },
+                  "Tier structure is not active": {
+                    "value": {
+                      "code": 423,
+                      "key": "non_active_tier_structure",
+                      "message": "Cannot create assignment when tier structure is not ACTIVE",
+                      "details": "Invalid tier_structure status with id lts_137ff6c08712eefccb",
+                      "request_id": "v-138033f306102ea522"
+                    }
+                  },
+                  "Tier structure's card definition not in program": {
+                    "value": {
+                      "code": 423,
+                      "key": "missing_card_definition_assignment",
+                      "message": "Cannot create tier structure assignment when its card definition is not assigned to the program",
+                      "details": "Card definition 'lcdef_137a1770181a7b1d03' must be assigned to program before assigning tier structure 'lts_137ff6c08712eefccb'",
+                      "request_id": "v-138035829a902ea920"
+                    }
+                  },
+                  "Earning rule assigned to tier structure": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_tier_structure_earning_rule",
+                      "message": "Cannot unassign tier structure connected to an earning rule in program",
+                      "details": "Tier structures with ids [lts_135d5eb0bd0630d6b7] are in use by earning_rule with ids [lern_133a90faa78065d225] in program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138033f306102ea523",
+                      "related_object_ids": [
+                        "lern_133a90faa78065d225"
+                      ],
+                      "related_object_type": "earning_rule"
+                    }
+                  },
+                  "Reward assigned to tier structure": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_tier_structure_reward",
+                      "message": "Cannot unassign tier structure connected to a reward in program",
+                      "details": "Tier structures with ids [lts_135d5eb0bd0630d6b7] are in use by reward with ids [lrew_1367ec2e89cdf68e58] in program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-138033f306102ea524",
+                      "related_object_ids": [
+                        "lrew_1367ec2e89cdf68e58"
+                      ],
+                      "related_object_type": "reward"
+                    }
+                  }
                 }
               }
             }
@@ -33580,8 +33788,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsTierStructuresBatchRequestBody": {
-        "title": "V2 Loyalties Programs Tier Structures Batch Request Body",
+      "LoyaltiesProgramsTierStructuresBatchRequestBody": {
+        "title": "Loyalties Programs Tier Structures Batch Request Body",
         "type": "object",
         "description": "Request body schema for **POST** `/v2/loyalties/programs/{programId}/tier-structures/batch`.",
         "allOf": [
@@ -33590,8 +33798,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsTierStructuresBatchResponseBody": {
-        "title": "V2 Loyalties Programs Tier Structures Batch Response Body",
+      "LoyaltiesProgramsTierStructuresBatchResponseBody": {
+        "title": "Loyalties Programs Tier Structures Batch Response Body",
         "type": "object",
         "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/tier-structures/batch`.",
         "allOf": [
@@ -39022,7 +39230,7 @@
       },
       "ProgramTierStructureBatchRequest": {
         "type": "object",
-        "description": "Batch of tier structure assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate IDs within a batch are rejected.",
+        "description": "Batch of tier structure assignment operations. `unassign` operations are processed before `assign` operations. Duplicate IDs within a batch are rejected.",
         "properties": {
           "assign": {
             "description": "Tier structures to assign.",
@@ -39070,7 +39278,7 @@
       },
       "ProgramTierStructureBatchResponse": {
         "type": "object",
-        "description": "Result of a tier structure assignment batch. Keys are null when the corresponding operation list was not provided.",
+        "description": "Result of a tier structure assignment batch. Keys are `null` when the corresponding operation list was not provided.",
         "properties": {
           "assigned": {
             "description": "Assignments created by the batch, or `null` when no assign operations were requested.",
@@ -51423,7 +51631,7 @@
           },
           "object": {
             "type": "string",
-            "description": "Object type marker.",
+            "description": "Object type marker. Always `program_tier_structure`.",
             "const": "program_tier_structure"
           }
         },
@@ -51439,7 +51647,7 @@
         "properties": {
           "strict": {
             "type": "boolean",
-            "description": "Fails the batch when a tier structure is missing or inactive, or when an assignment to remove is missing. Defaults to `true`.",
+            "description": "Fails the batch when a tier structure is missing, when an assignment to remove is missing, or when the program is `ACTIVE` and a tier structure is not `ACTIVE`. Defaults to `true`.",
             "default": true
           }
         },
