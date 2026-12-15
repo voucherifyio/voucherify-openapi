@@ -47,6 +47,17 @@ Verified and updated POST `/v2/loyalties/programs/{programId}/earning-rules/batc
 - Clarified `409` (`duplicate_found`) for an already assigned earning rule in strict mode.
 - Expanded `423` description and examples for unassigned card definitions, unassigned tier structures, and `missing_active_earning_rule` on an `ACTIVE` program.
 
+Verified and updated POST `/v2/loyalties/programs/{programId}/tier-structures/batch`.
+
+- Clarified assign and unassign in one batch (`unassign` before `assign`), duplicate ids within a list and cross-list overlap rejected, and a maximum of one tier structure assignment per program (phase 1). Unassign is only allowed while the program is `DRAFT` (`423` `non_draft_program` otherwise). Documented `options.strict` (default `true`): fails the whole batch on a missing tier structure or missing unassign target; on an `ACTIVE` program it also rejects a non-`ACTIVE` tier structure; non-strict mode skips missing tier structures and, on an `ACTIVE` program, non-`ACTIVE` tier structures. Assign still requires the tier structure’s card definition to be assigned to the program (`423` `missing_card_definition_assignment`). Linked activities for tier structure and program assignment and unassignment.
+- Renamed operation wrappers to `LoyaltiesProgramsTierStructuresBatchRequestBody` and `LoyaltiesProgramsTierStructuresBatchResponseBody` (`ProgramTierStructureBatchRequest` and `ProgramTierStructureBatchResponse` via `allOf`). Added `200` request and response examples for assign and unassign rows.
+- Clarified `ProgramTierStructureAssignment` `object` is always `program_tier_structure`. On `ProgramTierStructureBatchResponse`, clarified that omitted operation lists return `null` keys.
+- Corrected `400` description to request-body validation only. Added `400` examples for duplicate ids, overlapping assign/unassign, and invalid `lts_` pattern.
+- Documented `403` (`tier_structure_assignments_limit_exceeded`) when the batch would exceed one assignment on the program.
+- Expanded `404` description and examples for a missing program, a path id that does not match `lprg_[a-f0-9]+`, and strict-mode missing tier structures or assignments.
+- Clarified `409` (`duplicate_found`) for an already assigned tier structure when the duplicate path applies.
+- Expanded `423` description and examples for `non_draft_program`, `non_active_tier_structure` (strict assign on an `ACTIVE` program), `missing_card_definition_assignment`, and unassign blocked by an earning rule or reward on the program (`connected_tier_structure_*`, with `related_object_ids` and `related_object_type` where applicable).
+
 ## 2026-12-14
 
 Verified and updated GET `/v2/loyalties/programs/{programId}`.
