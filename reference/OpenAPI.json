@@ -67224,6 +67224,21 @@
           "resource_type": {
             "type": "string",
             "description": "Type of the resource that produced the error."
+          },
+          "related_object_ids": {
+            "type": "array",
+            "description": "IDs of related resources that caused the error, for example when the resource is in use or locked by a relation.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "related_object_type": {
+            "type": "string",
+            "description": "Type of the related resources listed in `related_object_ids`."
+          },
+          "related_object_total": {
+            "type": "integer",
+            "description": "Total number of related resources. May exceed the length of `related_object_ids` when only a subset of IDs is returned."
           }
         }
       },
@@ -68142,8 +68157,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsActivateResponseBody": {
-        "title": "V2 Loyalties Programs Activate Response Body",
+      "LoyaltiesProgramsActivateResponseBody": {
+        "title": "Loyalties Programs Activate Response Body",
         "type": "object",
         "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/activate`.",
         "allOf": [
@@ -153697,7 +153712,7 @@
           "LV2-Programs"
         ],
         "summary": "Activate program",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nTransitions the program to `ACTIVE` status. Allowed transitions to `ACTIVE` are from\n`DRAFT` and `INACTIVE`. Before activation the program's card definition, earning rule\nand tier structure assignments are validated (at least one active card definition and\nearning rule is required). An invalid state transition is rejected with `400`\n(key `invalid_state_transition`). No request body.\n\nA successful call records [`vl.program.activated`](/api-reference/loyalty-activity/programs/activated).",
+        "description": "Transitions the program to `ACTIVE` status. Allowed transitions to `ACTIVE` are from `DRAFT` and `INACTIVE`.\n\nNo request body.\n\nBefore activation the program's card definition, earning rule, and tier structure assignments are validated. At least one active card definition and earning rule are required.\n\nFor a `DRAFT` program, any assigned tier structure must be `ACTIVE`. For an `INACTIVE` program, assigned tier structures must not be `DRAFT` (`INACTIVE` tier structures are allowed).\n\nNon-active related resources are rejected with `423`. An invalid state transition is rejected with `400` (`invalid_state_transition`).\n\nA successful call records [`vl.program.activated`](/api-reference/loyalty-activity/programs/activated).",
         "parameters": [],
         "responses": {
           "200": {
@@ -153705,47 +153720,160 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsActivateResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsActivateResponseBody"
+                },
+                "examples": {
+                  "Activated loyalty program": {
+                    "value": {
+                      "id": "lprg_137b603cf5965c8645",
+                      "name": "Program 2026 update",
+                      "status": "ACTIVE",
+                      "start_date": "2027-01-01T00:00:00.000Z",
+                      "end_date": "9999-12-31T00:00:00.000Z",
+                      "validity_hours": {
+                        "type": "DAILY",
+                        "daily": [
+                          {
+                            "days_of_week": [
+                              1
+                            ],
+                            "start_time": "05:00",
+                            "end_time": "23:00"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "eternal": true
+                      },
+                      "created_at": "2026-12-11T19:25:33.013Z",
+                      "updated_at": "2026-12-15T09:04:17.786Z",
+                      "object": "program"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Invalid state transition — program is not `DRAFT` or `INACTIVE`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid state transition": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_state_transition",
+                      "message": "Invalid state transition",
+                      "details": "Cannot activate program from current state: 'ACTIVE'",
+                      "request_id": "v-137ff8809601481690"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Program not found.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_137b603cf5965c8645",
+                      "request_id": "v-137ff8809601481691",
+                      "resource_id": "lprg_137b603cf5965c8645",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id missing",
+                      "request_id": "v-137ff8809601481692",
+                      "resource_id": "missing",
+                      "resource_type": "program"
+                    }
+                  }
                 }
               }
             }
           },
           "423": {
-            "description": "Resource locked - a related resource is in a state that prevents this operation.",
+            "description": "Resource locked – a related resource is in a state that prevents this operation.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Missing active card definition": {
+                    "value": {
+                      "code": 423,
+                      "key": "missing_active_card_definition",
+                      "message": "Cannot activate program not connected to at least one active card definition",
+                      "details": "Program with id lprg_137b603cf5965c8645 must be connected to at least one active card definition",
+                      "request_id": "v-137ff62682c148111d"
+                    }
+                  },
+                  "Non-active card definition": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_non_active_card_definition",
+                      "message": "Cannot activate program connected to non-active card definition",
+                      "details": "Program with id lprg_137b603cf5965c8645 is connected to non-active card_definition with ids [lcdef_137ff6c08712eefcca]",
+                      "request_id": "v-137ff62682c148111e",
+                      "related_object_ids": [
+                        "lcdef_137ff6c08712eefcca"
+                      ],
+                      "related_object_type": "card_definition"
+                    }
+                  },
+                  "Missing active earning rule": {
+                    "value": {
+                      "code": 423,
+                      "key": "missing_active_earning_rule",
+                      "message": "Program must be connected to at least one active earning rule",
+                      "details": "Program with id lprg_137b603cf5965c8645 must be connected to at least one active earning rule",
+                      "request_id": "v-137ff657668148118e"
+                    }
+                  },
+                  "Non-active tier structure": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_non_active_tier_structure",
+                      "message": "Cannot activate program connected to non-active tier structure",
+                      "details": "Program with id lprg_137b603cf5965c8645 is connected to non-active tier_structure with ids [lts_137ff6c08712eefccb]",
+                      "request_id": "v-137ff6c574814812b7",
+                      "related_object_ids": [
+                        "lts_137ff6c08712eefccb"
+                      ],
+                      "related_object_type": "tier_structure"
+                    }
+                  },
+                  "Draft tier structure": {
+                    "value": {
+                      "code": 423,
+                      "key": "connected_draft_tier_structure",
+                      "message": "Cannot activate program connected to draft tier structure",
+                      "details": "Program with id lprg_137b603cf5965c8645 is connected to draft tier_structure with ids [lts_137ff6c08712eefccc]",
+                      "request_id": "v-137ff6c574814812b8",
+                      "related_object_ids": [
+                        "lts_137ff6c08712eefccc"
+                      ],
+                      "related_object_type": "tier_structure"
+                    }
+                  }
                 }
               }
             }

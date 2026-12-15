@@ -4,6 +4,19 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-15
+
+Extended `ErrorResponse` with optional `related_object_ids`, `related_object_type`, and `related_object_total` for relation and resource-in-use errors across Loyalty v2.
+
+Verified and updated POST `/v2/loyalties/programs/{programId}/activate`.
+
+- Removed the in-progress badge. Clarified `DRAFT` and `INACTIVE` to `ACTIVE` transitions, no request body, assignment validation (at least one active card definition and earning rule), and tier-structure rules: on `DRAFT` activation assigned tier structures must be `ACTIVE`; on `INACTIVE` reactivation they must not be `DRAFT` (`INACTIVE` tier structures are allowed). Linked activity `vl.program.activated`.
+- Renamed operation response wrapper to `LoyaltiesProgramsActivateResponseBody` (`Program` via `allOf`). Added `200` example for an activated program.
+- Corrected `400` description to invalid state transition (`invalid_state_transition`) only. Added `400` example when the program is already `ACTIVE`.
+- Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
+- Removed undocumented `409`.
+- Added `423` examples for `missing_active_card_definition`, `connected_non_active_card_definition`, `missing_active_earning_rule`, `connected_non_active_tier_structure`, and `connected_draft_tier_structure` (including `related_object_ids` and `related_object_type` where applicable).
+
 ## 2026-12-14
 
 Verified and updated GET `/v2/loyalties/programs/{programId}`.
