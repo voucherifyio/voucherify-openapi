@@ -17,6 +17,14 @@ Verified and updated POST `/v2/loyalties/programs/{programId}/activate`.
 - Removed undocumented `409`.
 - Added `423` examples for `missing_active_card_definition`, `connected_non_active_card_definition`, `missing_active_earning_rule`, `connected_non_active_tier_structure`, and `connected_draft_tier_structure` (including `related_object_ids` and `related_object_type` where applicable).
 
+Verified and updated POST `/v2/loyalties/programs/{programId}/deactivate`.
+
+- Removed the in-progress badge. Clarified that only an `ACTIVE` program can move to `INACTIVE`, no request body, invalid transitions from `DRAFT` or `INACTIVE` (`invalid_state_transition`), and `resource_in_use` when a core `LOYALTY_POINTS` reward still references the program. Linked activity `vl.program.deactivated`.
+- Renamed operation response wrapper to `LoyaltiesProgramsDeactivateResponseBody` (`Program` via `allOf`). Added `200` example for a deactivated program.
+- Corrected `400` description to invalid state transition or program referenced by a loyalty-points reward. Added `400` example for `resource_in_use` (including `related_object_ids` and `related_object_type`).
+- Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
+- Removed undocumented `409`.
+
 ## 2026-12-14
 
 Verified and updated GET `/v2/loyalties/programs/{programId}`.
