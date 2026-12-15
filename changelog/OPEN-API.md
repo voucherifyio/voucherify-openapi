@@ -58,6 +58,18 @@ Verified and updated POST `/v2/loyalties/programs/{programId}/tier-structures/ba
 - Clarified `409` (`duplicate_found`) for an already assigned tier structure when the duplicate path applies.
 - Expanded `423` description and examples for `non_draft_program`, `non_active_tier_structure` (strict assign on an `ACTIVE` program), `missing_card_definition_assignment`, and unassign blocked by an earning rule or reward on the program (`connected_tier_structure_*`, with `related_object_ids` and `related_object_type` where applicable).
 
+Verified and updated POST `/v2/loyalties/programs/{programId}/rewards/batch`.
+
+- Removed the in-progress badge. Clarified assign and unassign in one batch (`unassign` before `assign`), `DRAFT`/`ACTIVE`/`INACTIVE` rewards allowed, duplicate ids within a list and cross-list overlap rejected, and limits: at most 10 items per `assign` or `unassign` list and at most 100 reward assignments on the program. Documented `options.strict` (default `true`): fails the whole batch on a missing reward, missing unassign target, or already assigned reward; non-strict mode skips those items. Card definitions used in the reward's spending costs must already be assigned to the program (`400` `invalid_payload`). Tier structures referenced in `tier_rules` must already be assigned to the program (`423` `missing_tier_structure_assignment`). Linked activities for reward and program assignment and unassignment.
+- Renamed operation wrappers to `LoyaltiesProgramsRewardsBatchRequestBody` and `LoyaltiesProgramsRewardsBatchResponseBody` (`ProgramRewardBatchRequest` and `ProgramRewardBatchResponse` via `allOf`). Clarified `ProgramRewardBatchOptions.strict` and that omitted operation lists return `null` keys on `ProgramRewardBatchResponse`. Added `200` request and response examples for assign and unassign rows with stock.
+- Corrected `400` description to request-body validation only. Added `400` examples for invalid `lrew_` pattern, duplicate ids, overlapping assign/unassign, and unassigned spending card definitions.
+- Added `403` (`reward_assignments_limit_exceeded`) when the batch would exceed 100 assignments on the program.
+- Expanded `404` description and examples for a missing program, a path id that does not match `lprg_[a-f0-9]+`, and strict-mode missing rewards or assignments.
+- Clarified `409` (`duplicate_found`) for an already assigned reward in strict mode.
+- Added `423` (`missing_tier_structure_assignment`) when the reward's tier structure is not assigned to the program.
+
+Clarified `RewardDigitalLoyaltyCardPointsRequest` `card_definition_id`: the target card definition must belong to a card definition assigned to the program where the reward is used.
+
 ## 2026-12-14
 
 Verified and updated GET `/v2/loyalties/programs/{programId}`.
