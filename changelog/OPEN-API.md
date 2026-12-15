@@ -68,6 +68,15 @@ Verified and updated POST `/v2/loyalties/programs/{programId}/rewards/batch`.
 - Clarified `409` (`duplicate_found`) for an already assigned reward in strict mode.
 - Added `423` (`missing_tier_structure_assignment`) when the reward's tier structure is not assigned to the program.
 
+Verified and updated PUT `/v2/loyalties/programs/{programId}/rewards/{rewardId}`.
+
+- Removed the in-progress badge. Clarified that `stock` is the only property, replaces the stored stock as a whole (not merged), and does not change `redeemed`. Linked activity `vl.program.reward.updated`.
+- Renamed operation wrappers to `LoyaltiesProgramsRewardsUpdateRequestBody` and `LoyaltiesProgramsRewardsUpdateResponseBody` (`ProgramRewardAssignmentUpdateRequest` and `ProgramRewardAssignment` via `allOf`). Added request and `200` response examples for `LIMITED` and `UNLIMITED` stock.
+- Clarified `ProgramRewardAssignmentStock` `type`: `UNLIMITED` omits `limited`; `LIMITED` uses `limited.quantity` for remaining available units.
+- Corrected `400` description to request-body validation only (`invalid_payload`). Added `400` example when `LIMITED` stock omits `limited`.
+- Expanded `404` description and examples for a missing program, a missing or unassigned reward, and path ids that do not match `lprg_[a-f0-9]+` or `lrew_[a-f0-9]+`.
+- Removed undocumented `409`.
+
 Clarified `RewardDigitalLoyaltyCardPointsRequest` `card_definition_id`: the target card definition must belong to a card definition assigned to the program where the reward is used.
 
 ## 2026-12-14

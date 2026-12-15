@@ -3909,14 +3909,33 @@
           "Programs"
         ],
         "summary": "Update program reward assignment",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nUpdates the stock configuration of a reward assigned to a program.\nReturns the updated reward assignment.\n\n`stock` is the only property and it is required. It replaces the stored stock as a whole. It is not merged, and `null` is not allowed. Always send `stock.type`. For `LIMITED`, also send `stock.limited.quantity`, which replaces the current stock quantity. For `UNLIMITED`, don't send `limited`.\n\nA successful call records [`vl.program.reward.updated`](/api-reference/loyalty-activity/programs/reward-updated).",
+        "description": "Updates the stock configuration of a reward assigned to a program. Returns the updated reward assignment.\n\n`stock` is the only property and it is required. It does not merge data. It replaces the stored stock as a whole. `null` is not allowed. Does not change `redeemed`.\n\nA successful call records [`vl.program.reward.updated`](/api-reference/loyalty-activity/programs/reward-updated).",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2LoyaltiesProgramsRewardsUpdateRequestBody"
+                "$ref": "#/components/schemas/LoyaltiesProgramsRewardsUpdateRequestBody"
+              },
+              "examples": {
+                "Update stock to limited": {
+                  "value": {
+                    "stock": {
+                      "type": "LIMITED",
+                      "limited": {
+                        "quantity": 200
+                      }
+                    }
+                  }
+                },
+                "Update stock to unlimited": {
+                  "value": {
+                    "stock": {
+                      "type": "UNLIMITED"
+                    }
+                  }
+                }
               }
             }
           }
@@ -3927,37 +3946,102 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsRewardsUpdateResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsRewardsUpdateResponseBody"
+                },
+                "examples": {
+                  "Limited stock response": {
+                    "value": {
+                      "reward_id": "lrew_13807364f809f9866c",
+                      "stock": {
+                        "type": "LIMITED",
+                        "limited": {
+                          "quantity": 200
+                        }
+                      },
+                      "redeemed": 0,
+                      "created_at": "2026-12-15T18:12:10.731Z",
+                      "updated_at": "2026-12-15T19:20:45.536Z",
+                      "object": "program_reward"
+                    }
+                  },
+                  "Unlimited stock response": {
+                    "value": {
+                      "reward_id": "lrew_13807364f809f9866c",
+                      "stock": {
+                        "type": "UNLIMITED"
+                      },
+                      "redeemed": 0,
+                      "created_at": "2026-12-15T18:12:10.731Z",
+                      "updated_at": "2026-12-15T19:23:10.135Z",
+                      "object": "program_reward"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Request body failed validation. `key` is `invalid_payload`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "LIMITED stock without limited": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .stock must have required property 'limited'",
+                      "request_id": "v-13807a1b2c3d4e5f01"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "The program does not exist or is deleted (`resource_type` `program`). The reward does not exist, is deleted, is not assigned to the program, or the assignment is deleted (`resource_type` `reward`). A path value that does not match `lprg_[a-f0-9]+` or `lrew_[a-f0-9]+` returns the same body.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_18f58429f4c4bf7b2",
+                      "request_id": "v-13807a1b2c3d4e5f11",
+                      "resource_id": "lprg_18f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Reward not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id lrew_18f58429f4c4bf7b2",
+                      "request_id": "v-13807a1b2c3d4e5f12",
+                      "resource_id": "lrew_18f58429f4c4bf7b2",
+                      "resource_type": "reward"
+                    }
+                  },
+                  "Reward ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find reward with id non-existent-id",
+                      "request_id": "v-13807a1b2c3d4e5f13",
+                      "resource_id": "non-existent-id",
+                      "resource_type": "reward"
+                    }
+                  }
                 }
               }
             }
@@ -34056,8 +34140,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsRewardsUpdateRequestBody": {
-        "title": "V2 Loyalties Programs Rewards Update Request Body",
+      "LoyaltiesProgramsRewardsUpdateRequestBody": {
+        "title": "Loyalties Programs Rewards Update Request Body",
         "type": "object",
         "description": "Request body schema for **PUT** `/v2/loyalties/programs/{programId}/rewards/{rewardId}`.",
         "allOf": [
@@ -34066,8 +34150,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsRewardsUpdateResponseBody": {
-        "title": "V2 Loyalties Programs Rewards Update Response Body",
+      "LoyaltiesProgramsRewardsUpdateResponseBody": {
+        "title": "Loyalties Programs Rewards Update Response Body",
         "type": "object",
         "description": "Response body schema for **PUT** `/v2/loyalties/programs/{programId}/rewards/{rewardId}`.",
         "allOf": [
@@ -51904,7 +51988,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "Stock type.",
+            "description": "Stock mode. `UNLIMITED` — no quantity cap; omit `limited`. `LIMITED` — remaining available units in `limited.quantity`.",
             "enum": [
               "UNLIMITED",
               "LIMITED"
