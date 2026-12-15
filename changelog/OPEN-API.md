@@ -25,6 +25,17 @@ Verified and updated POST `/v2/loyalties/programs/{programId}/deactivate`.
 - Added `404` (`not_found`) examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
 - Removed undocumented `409`.
 
+Verified and updated POST `/v2/loyalties/programs/{programId}/card-definitions/batch`.
+
+- Clarified assign and unassign in one batch (`unassign` before `assign`), at least one operation required, duplicate ids and cross-list overlap rejected, and a maximum of 10 card definition assignments per program. The program must be `DRAFT` (`423` `non_draft_program` otherwise). Documented `options.strict` (default `true`): fails the whole batch on a missing card definition, an already assigned card definition, or a missing unassign target; non-strict mode skips those items. Removed incorrect strict-mode wording about inactive card definitions on this endpoint.
+- Renamed operation wrappers to `LoyaltiesProgramsCardDefinitionsBatchRequestBody` and `LoyaltiesProgramsCardDefinitionsBatchResponseBody` (`ProgramCardDefinitionBatchRequest` and `ProgramCardDefinitionBatchResponse` via `allOf`). Added `200` example for assigned and unassigned rows.
+- Set `required` on `ProgramCardDefinitionAssignment` (`card_type`, `card_definition_id`, `created_at`, `object`). Clarified `object` is always `program_card_definition`.
+- Corrected `400` description to request-body validation only. Added `400` examples for an empty batch, duplicate ids, overlapping assign/unassign, and invalid `lcdef_` pattern.
+- Added `403` (`card_definition_assignments_limit_exceeded`) when the batch would exceed 10 assignments on the program.
+- Expanded `404` description and examples for a missing program, a path id that does not match `lprg_[a-f0-9]+`, and strict-mode missing card definitions or assignments.
+- Clarified `409` (`duplicate_found`) for an already assigned card definition in strict mode.
+- Expanded `423` description and examples for `non_draft_program` and unassign blocked by an earning rule, reward, tier structure, or benefit on the program (`connected_card_definition_*`, with `related_object_ids` and `related_object_type` where applicable).
+
 ## 2026-12-14
 
 Verified and updated GET `/v2/loyalties/programs/{programId}`.
