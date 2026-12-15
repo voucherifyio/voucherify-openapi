@@ -2407,14 +2407,33 @@
           "Programs"
         ],
         "summary": "Batch assign/unassign earning rules",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nAssigns and/or unassigns earning rules to/from a program in a single batch.\nUnassign operations are processed before assign operations. When the program is\n`ACTIVE`, the batch is validated to leave at least one active earning rule assigned.\nIn strict mode (default) missing earning rules or missing assignments cause the whole\nbatch to fail.\n\nA successful call records [`vl.earning_rule.assigned`](/api-reference/loyalty-activity/earning-rules/assigned) and [`vl.program.earning_rule.assigned`](/api-reference/loyalty-activity/programs/earning-rule-assigned) for each earning rule it assigns, and [`vl.earning_rule.unassigned`](/api-reference/loyalty-activity/earning-rules/unassigned) and [`vl.program.earning_rule.unassigned`](/api-reference/loyalty-activity/programs/earning-rule-unassigned) for each one it unassigns.",
+        "description": "Assigns and/or unassigns earning rules to/from a program in a single batch.\n\nUnassign operations are processed before assign operations. When the program is `ACTIVE`, the batch is validated to leave at least one active earning rule assigned. Each `assign`/`unassign` list accepts at most 10 items. A program can have at most 100 earning rule assignments.\n\nIn strict mode (default) missing earning rules or missing assignments cause the whole batch to fail. Non-strict mode skips those missing items and applies the rest. An already assigned earning rule still fails the batch with `409` (`duplicate_found`), including in non-strict mode.\n\nCard definitions used by the earning rule's effects (or by benefits those effects grant) and any tier structures referenced in `tier_rules` must already be assigned to the program. Otherwise the request is rejected with a `423` error (`resource_locked`).\n\nA successful call records [`vl.earning_rule.assigned`](/api-reference/loyalty-activity/earning-rules/assigned) and [`vl.program.earning_rule.assigned`](/api-reference/loyalty-activity/programs/earning-rule-assigned) for each earning rule it assigns, and [`vl.earning_rule.unassigned`](/api-reference/loyalty-activity/earning-rules/unassigned) and [`vl.program.earning_rule.unassigned`](/api-reference/loyalty-activity/programs/earning-rule-unassigned) for each one it unassigns.",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2LoyaltiesProgramsEarningRulesBatchRequestBody"
+                "$ref": "#/components/schemas/LoyaltiesProgramsEarningRulesBatchRequestBody"
+              },
+              "examples": {
+                "Assign and unassign earning rules": {
+                  "value": {
+                    "assign": [
+                      {
+                        "id": "lern_133a90faa78065d225"
+                      }
+                    ],
+                    "unassign": [
+                      {
+                        "id": "lern_133a93007e0a5d2c4d"
+                      }
+                    ],
+                    "options": {
+                      "strict": false
+                    }
+                  }
+                }
               }
             }
           }
@@ -2425,17 +2444,96 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsEarningRulesBatchResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsEarningRulesBatchResponseBody"
+                },
+                "examples": {
+                  "Assigned/unassigned earning rules": {
+                    "value": {
+                      "assigned": [
+                        {
+                          "earning_rule_id": "lern_133a90faa78065d225",
+                          "created_at": "2026-12-15T12:07:52.214Z",
+                          "object": "program_earning_rule"
+                        }
+                      ],
+                      "unassigned": [
+                        {
+                          "earning_rule_id": "lern_133a93007e0a5d2c4d",
+                          "created_at": "2026-12-15T11:54:43.552Z",
+                          "object": "program_earning_rule"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Validation error - request body failed validation.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid earning rule ID": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property .assign.0.id must match pattern \"^lern_[a-f0-9]+$\"",
+                      "request_id": "v-13802191be64f3c01"
+                    }
+                  },
+                  "Duplicate IDs in assign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'assign' must contain unique earning rules",
+                      "request_id": "v-13802191be64f3c02"
+                    }
+                  },
+                  "Duplicate IDs in unassign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Property 'unassign' must contain unique earning rule ids",
+                      "request_id": "v-13802191be64f3c03"
+                    }
+                  },
+                  "Same ID in assign and unassign": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_payload",
+                      "message": "Invalid payload",
+                      "details": "Cannot assign and unassign the same earning rule in the same batch",
+                      "request_id": "v-13802191be64f3c04"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the program would exceed the earning rule assignments limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Earning rule assignments limit exceeded": {
+                    "value": {
+                      "code": 403,
+                      "key": "earning_rule_assignments_limit_exceeded",
+                      "message": "Cannot create more earning rule assignments for a single program",
+                      "details": "Cannot create more than 100 earning rule assignments for program with id lprg_137b67223ed65c8f40",
+                      "request_id": "v-13802191be64f3c11"
+                    }
+                  }
                 }
               }
             }
@@ -2446,16 +2544,71 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_18f58429f4c4bf7b2",
+                      "request_id": "v-13802191be64f3c21",
+                      "resource_id": "lprg_18f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-13802191be64f3c22",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Earning rules not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find earning_rules with ids [ lern_00000000000 ]",
+                      "request_id": "v-13802191be64f3c23"
+                    }
+                  },
+                  "Assignments not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find earning_rules with ids [ lern_133a93007e0a5d2c4d ]",
+                      "request_id": "v-13802191be64f3c24"
+                    }
+                  }
                 }
               }
             }
           },
           "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
+            "description": "Earning rule is already assigned to the program.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Earning rule already assigned": {
+                    "value": {
+                      "code": 409,
+                      "key": "duplicate_found",
+                      "message": "Duplicated resource found",
+                      "details": "Duplicated earning_rule exists with id lern_133a90faa78065d225",
+                      "request_id": "v-13802ee900c4a1925b",
+                      "resource_id": "lern_133a90faa78065d225",
+                      "resource_type": "earning_rule"
+                    }
+                  }
                 }
               }
             }
@@ -2466,6 +2619,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Card definition not assigned": {
+                    "value": {
+                      "code": 423,
+                      "key": "resource_locked",
+                      "message": "Resource locked",
+                      "details": "Cannot find assigned card_definitions with ids [ lcdef_1379b5f70b90629783 ]",
+                      "request_id": "v-13802191be64f3c31"
+                    }
+                  },
+                  "Tier structure not assigned": {
+                    "value": {
+                      "code": 423,
+                      "key": "resource_locked",
+                      "message": "Resource locked",
+                      "details": "Cannot find assigned tier_structures with ids [ lts_1379b5f70b90629784 ]",
+                      "request_id": "v-13802191be64f3c32"
+                    }
+                  },
+                  "Missing active earning rule": {
+                    "value": {
+                      "code": 423,
+                      "key": "missing_active_earning_rule",
+                      "message": "Program must be connected to at least one active earning rule",
+                      "details": "Program with id lprg_137b67223ed65c8f40 must be connected to at least one active earning rule",
+                      "request_id": "v-13802191be64f3c33"
+                    }
+                  }
                 }
               }
             }
@@ -33368,8 +33550,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsEarningRulesBatchRequestBody": {
-        "title": "V2 Loyalties Programs Earning Rules Batch Request Body",
+      "LoyaltiesProgramsEarningRulesBatchRequestBody": {
+        "title": "Loyalties Programs Earning Rules Batch Request Body",
         "type": "object",
         "description": "Request body schema for **POST** `/v2/loyalties/programs/{programId}/earning-rules/batch`.",
         "allOf": [
@@ -33378,8 +33560,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsEarningRulesBatchResponseBody": {
-        "title": "V2 Loyalties Programs Earning Rules Batch Response Body",
+      "LoyaltiesProgramsEarningRulesBatchResponseBody": {
+        "title": "Loyalties Programs Earning Rules Batch Response Body",
         "type": "object",
         "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/earning-rules/batch`.",
         "allOf": [
@@ -38656,7 +38838,7 @@
       },
       "ProgramCardDefinitionBatchResponse": {
         "type": "object",
-        "description": "Result of a card definition assignment batch. Keys are null when the corresponding operation list was not provided.",
+        "description": "Result of a card definition assignment batch. Keys are `null` when the corresponding operation list was not provided.",
         "properties": {
           "assigned": {
             "description": "Assignments created by the batch, or `null` when no assign operations were requested.",
@@ -38724,7 +38906,7 @@
       },
       "ProgramEarningRuleBatchRequest": {
         "type": "object",
-        "description": "Batch of earning rule assignment operations. `unassign` operations are processed\nbefore `assign` operations. Duplicate IDs within a batch are rejected.",
+        "description": "Batch of earning rule assignment operations. `unassign` operations are processed before `assign` operations. IDs must be unique within each list. The same earning rule cannot appear in both `assign` and `unassign`.",
         "properties": {
           "assign": {
             "description": "Earning rules to assign.",
@@ -38772,7 +38954,7 @@
       },
       "ProgramEarningRuleBatchResponse": {
         "type": "object",
-        "description": "Result of an earning rule assignment batch. Keys are null when the corresponding operation list was not provided.",
+        "description": "Result of an earning rule assignment batch. Keys are `null` when the corresponding operation list was not provided.",
         "properties": {
           "assigned": {
             "description": "Assignments created by the batch, or `null` when no assign operations were requested.",
@@ -51199,7 +51381,7 @@
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Assignment creation timestamp (ISO 8601)."
+            "description": "Timestamp when the assignment was created (ISO 8601)."
           },
           "object": {
             "type": "string",

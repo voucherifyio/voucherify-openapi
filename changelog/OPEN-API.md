@@ -36,6 +36,17 @@ Verified and updated POST `/v2/loyalties/programs/{programId}/card-definitions/b
 - Clarified `409` (`duplicate_found`) for an already assigned card definition in strict mode.
 - Expanded `423` description and examples for `non_draft_program` and unassign blocked by an earning rule, reward, tier structure, or benefit on the program (`connected_card_definition_*`, with `related_object_ids` and `related_object_type` where applicable).
 
+Verified and updated POST `/v2/loyalties/programs/{programId}/earning-rules/batch`.
+
+- Removed the in-progress badge. Clarified assign and unassign in one batch (`unassign` before `assign`), duplicate ids within a list and cross-list overlap rejected, and limits: at most 10 items per `assign` or `unassign` list and at most 100 earning rule assignments on the program. When the program is `ACTIVE`, the batch must leave at least one active earning rule assigned. Documented `options.strict` (default `true`): fails the whole batch on a missing earning rule or missing unassign target; non-strict mode skips those items. An already assigned earning rule still returns `409` (`duplicate_found`) in strict and non-strict mode. Card definitions used by effects (or benefits those effects grant) and tier structures referenced in `tier_rules` must already be assigned to the program (`423` `resource_locked` or `missing_active_earning_rule` when the active-program rule would be violated).
+- Renamed operation wrappers to `LoyaltiesProgramsEarningRulesBatchRequestBody` and `LoyaltiesProgramsEarningRulesBatchResponseBody` (`ProgramEarningRuleBatchRequest` and `ProgramEarningRuleBatchResponse` via `allOf`). Added `200` request and response examples for assign and unassign rows.
+- Clarified `ProgramEarningRuleBatchRequest` uniqueness rules and `ProgramEarningRuleAssignment` `created_at` as the assignment creation time. On `ProgramEarningRuleBatchResponse`, clarified that omitted operation lists return `null` keys.
+- Corrected `400` description to request-body validation only. Added `400` examples for invalid `lern_` pattern, duplicate ids, and overlapping assign/unassign.
+- Added `403` (`earning_rule_assignments_limit_exceeded`) when the batch would exceed 100 assignments on the program.
+- Expanded `404` description and examples for a missing program, a path id that does not match `lprg_[a-f0-9]+`, and strict-mode missing earning rules or assignments.
+- Clarified `409` (`duplicate_found`) for an already assigned earning rule in strict mode.
+- Expanded `423` description and examples for unassigned card definitions, unassigned tier structures, and `missing_active_earning_rule` on an `ACTIVE` program.
+
 ## 2026-12-14
 
 Verified and updated GET `/v2/loyalties/programs/{programId}`.
