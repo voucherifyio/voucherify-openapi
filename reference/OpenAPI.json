@@ -68167,8 +68167,8 @@
           }
         ]
       },
-      "V2LoyaltiesProgramsDeactivateResponseBody": {
-        "title": "V2 Loyalties Programs Deactivate Response Body",
+      "LoyaltiesProgramsDeactivateResponseBody": {
+        "title": "Loyalties Programs Deactivate Response Body",
         "type": "object",
         "description": "Response body schema for **POST** `/v2/loyalties/programs/{programId}/deactivate`.",
         "allOf": [
@@ -153928,7 +153928,7 @@
           "LV2-Programs"
         ],
         "summary": "Deactivate program",
-        "description": "\n<Info>\n\n<Badge color=\"gray\">Documentation in progress</Badge>\n\nThis documentation is in progress. The parameters, fields, request and response bodies, and other data may be subject to change. If you need more information or you want to share feedback, contact [Voucherify support](https://www.voucherify.io/contact-support) or your Technical Account Manager.\n\n</Info>\n\nTransitions the program to `INACTIVE` status. Only an `ACTIVE` program can be deactivated.\nAn invalid state transition is rejected with `400` (key `invalid_state_transition`).\nNo request body.\n\nA successful call records [`vl.program.deactivated`](/api-reference/loyalty-activity/programs/deactivated).",
+        "description": "Transitions the program to `INACTIVE` status. Only an `ACTIVE` program can be deactivated.\n\nNo request body.\n\nAn invalid state transition (from `DRAFT` or `INACTIVE`) is rejected with `400` (`invalid_state_transition`). Returns `400` (`resource_in_use`) when a core `LOYALTY_POINTS` reward still references the program.\n\nA successful call records [`vl.program.deactivated`](/api-reference/loyalty-activity/programs/deactivated).",
         "parameters": [],
         "responses": {
           "200": {
@@ -153936,37 +153936,104 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V2LoyaltiesProgramsDeactivateResponseBody"
+                  "$ref": "#/components/schemas/LoyaltiesProgramsDeactivateResponseBody"
+                },
+                "examples": {
+                  "Deactivated loyalty program": {
+                    "value": {
+                      "id": "lprg_137b603cf5965c8645",
+                      "name": "Program 2026 update",
+                      "status": "INACTIVE",
+                      "start_date": "2027-01-01T00:00:00.000Z",
+                      "end_date": "9999-12-31T00:00:00.000Z",
+                      "validity_hours": {
+                        "type": "DAILY",
+                        "daily": [
+                          {
+                            "days_of_week": [
+                              1
+                            ],
+                            "start_time": "05:00",
+                            "end_time": "23:00"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "eternal": true
+                      },
+                      "created_at": "2026-12-11T19:25:33.013Z",
+                      "updated_at": "2026-12-15T10:19:06.996Z",
+                      "object": "program"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Invalid state transition — program is not `ACTIVE` — or the program is referenced by a core `LOYALTY_POINTS` reward (`resource_in_use`).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid state transition": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_state_transition",
+                      "message": "Invalid state transition",
+                      "details": "Cannot deactivate program from current state: 'INACTIVE'",
+                      "request_id": "v-1380091047d767b63d"
+                    }
+                  },
+                  "Program in use by loyalty points reward": {
+                    "value": {
+                      "code": 400,
+                      "key": "resource_in_use",
+                      "message": "Resource in use",
+                      "details": "Resource program with id lprg_137b603cf5965c8645 is in use by rewards with ids [rew_137b603cf5965c8646]",
+                      "request_id": "v-1380091047d767b63e",
+                      "related_object_ids": [
+                        "rew_137b603cf5965c8646"
+                      ],
+                      "related_object_type": "reward"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Program not found.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict - e.g. duplicate resource or invalid state transition.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_137b603cf5965c8645",
+                      "request_id": "v-1380091047d767b63f",
+                      "resource_id": "lprg_137b603cf5965c8645",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Program ID does not match the pattern": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id missing",
+                      "request_id": "v-1380091047d767b640",
+                      "resource_id": "missing",
+                      "resource_type": "program"
+                    }
+                  }
                 }
               }
             }
