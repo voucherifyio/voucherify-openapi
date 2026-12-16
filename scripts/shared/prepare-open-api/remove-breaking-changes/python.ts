@@ -5,6 +5,7 @@ import {
 } from "../remove-required-from-request-and-responses";
 import {
   restoreActivitySourceForSdks,
+  restoreBulkApiCallsForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
@@ -16,6 +17,7 @@ const removePythonBreakingChanges = {
 
     stripExportChannelEnumsForSdks(openApi.components.schemas);
     restoreActivitySourceForSdks(openApi.components.schemas);
+    restoreBulkApiCallsForSdks(openApi);
 
     //Remove required on requestBody:
     for (const [path, methods] of Object.entries(openApi.paths)) {
