@@ -4,6 +4,18 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-16
+
+Verified and updated GET `/v2/loyalties/programs`.
+
+- Renamed the `200` response wrapper to `LoyaltiesProgramsListResponseBody` (replacing `V2LoyaltiesProgramsListResponseBody`).
+- Clarified the `400` description for query validation and cursor errors (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`). Added `400` examples for cursor format (`^lcrsprg_[a-f0-9]+$`), limit bounds, unsupported `order` values (including `name` and `-name`), and conflicting order fields.
+- Removed undocumented `404` and `409` responses.
+- Added a `200` **List of programs** example.
+- Clarified filter condition wording on `LoyaltiesProgramsListRequestQuery` nested schemas (`id`, `name`, `status`, `created_at`).
+
+Clarified `cursor` parameter descriptions on Loyalty v2 cursor list endpoints. Removed redundant `Format \`…\`` prose where the parameter schema already defines the pattern.
+
 ## 2026-12-15
 
 Extended `ErrorResponse` with optional `related_object_ids`, `related_object_type`, and `related_object_total` for relation and resource-in-use errors across Loyalty v2.
