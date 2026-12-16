@@ -7,11 +7,26 @@ diataxis: "explanation"
 
 The Reports group covers two kinds of program-scoped reads. Program-wide lists return cursor-paginated pending-point buckets, expiring-point buckets, and transaction rows across every member. Aggregated report endpoints return daily or all-time statistics for dashboards and operational monitoring.
 
-Every endpoint in this group is scoped under a program (`programId`). Member-scoped daily reports additionally require `memberId` and either a card or an earning rule identifier. For create, activate, cancel, expire, purchase, and payment flows on a single member or card, use the [Members](/api-reference/loyalty-v2-members-overview) endpoints.
+Every endpoint in this group is scoped under a program (`programId`). Member-scoped daily reports additionally require `memberId` and either a card or an earning rule identifier. For create, activate, cancel, expire, purchase, and payment flows on a single member or card, use the [Members: Overview](/api-reference/loyalty-v2-members-overview) endpoints. For downloadable CSVs of the same program-wide datasets, use the [Exports: Overview](/api-reference/loyalty-v2-exports-overview).
+
+## How reports work
+
+Program-wide lists share cursor pagination (`limit`, `order`, `cursor`, and optional `filters`). Transaction lists default to `-id` (newest first). Pending-point buckets order by `date`; expiring-point buckets order by `expiration_date`. Use `card_definition_id` when the program has more than one point wallet. They return `404` when the program does not exist. A successful call records no activity.
+
+Daily aggregated reports require `start_date`, `end_date`, and `resolution`. Summary endpoints return totals for the lifetime of the program (subject to any filters you pass), except daily-tasks summary, which has no filters and no query parameters.
+
+| `resolution` | Maximum date range |
+| --- | --- |
+| `day` | 90 days |
+| `week` | 12 weeks |
+| `month` | 12 months |
+| `quarter` | 4 quarters |
+
+`start_date` and `end_date` use `YYYY-MM-DD`. `end_date` must be after `start_date`. Requests that exceed the resolution's range limit are rejected.
+
+Program aggregated reports accept optional `filters` query parameters that narrow results by resource ID. For example, `filters[card_definition_id][conditions][$is]=lcdef_…` can be used with spending reports, or `filters[tier_id][conditions][$is]=lt_…` with tier reports. Program-wide lists use the same deep-object filter shape for the fields in the endpoint tables below. Filters use the same condition-operator shape as other Loyalty v2 and general Voucherify API list endpoints.
 
 ## Program-wide lists
-
-These endpoints share cursor pagination (`limit`, `order`, `cursor`, and optional `filters`). Transaction lists default to `-id` (newest first). Pending-point buckets order by `date`; expiring-point buckets order by `expiration_date`. Use `card_definition_id` when the program has more than one point wallet. They return `404` when the program doesn't exist. A successful call records no activity.
 
 | List | What it returns | Typical filters |
 | --- | --- | --- |
@@ -23,7 +38,7 @@ These endpoints share cursor pagination (`limit`, `order`, `cursor`, and optiona
 | [Reward transactions](/api-reference/programs/list-program-reward-transactions) | Stored `PURCHASE` rows. Purchases rejected before persistence don't appear. A refunded purchase stays `PURCHASE` with status `REFUNDED`. CSV export: [Export program reward transactions](/api-reference/programs/export-program-reward-transactions) | `id`, `reward_id`, `card_definition_id`, `created_at` |
 | [Benefit transactions](/api-reference/programs/list-program-benefit-transactions) | Benefit fulfillments (`FULFILLMENT`) for every member. CSV export: [Export program benefit transactions](/api-reference/programs/export-program-benefit-transactions) | `benefit_id`, `created_at` |
 
-Member-scoped siblings of these lists live under [Members](/api-reference/loyalty-v2-members-overview).
+Member-scoped siblings of these lists live under [Members: Overview](/api-reference/loyalty-v2-members-overview).
 
 ## Program aggregated reports
 
@@ -40,40 +55,21 @@ Aggregated reports cover the metric families below. Most families expose a daily
 | Members | Member and card change counts | None |
 | Daily tasks | Counts of nightly tasks the job has already finished: point expirations, pending-point activations, pending-point cancellations, and cards whose recalculation produced at least one tier transaction. Periods with no finished tasks are omitted on the daily breakdown. Scheduled dates and points that are still waiting aren't included. See [List program daily task reports](/api-reference/programs/list-program-daily-task-reports) and [List program daily tasks summary reports](/api-reference/programs/list-program-daily-tasks-summary-reports). | None |
 
-Daily endpoints require `start_date`, `end_date`, and `resolution`. Summary endpoints return totals for the lifetime of the program (subject to any filters you pass), except daily-tasks summary, which has no filters.
-
 ## Member reports
 
 There are two member-scoped daily reports:
 - [Card daily points](/api-reference/programs/get-card-daily-points-report): Aggregated points statistics for one of the member's loyalty cards over a date range and resolution.
 - [Earning-rule daily](/api-reference/programs/list-member-earning-rule-daily-reports): Aggregated usage statistics for one earning rule and one member over a date range and resolution.
 
-These endpoints don't have summary counterparts in the Reports group. For per-transaction detail on one card, use the card transactions list under [Members](/api-reference/loyalty-v2-members-overview), or the program-wide [card transactions](/api-reference/programs/list-program-card-transactions) list when you need every member in the program.
-
-## Date range and resolution
-
-Daily aggregated reports share the same resolution options and range caps.
-
-| `resolution` | Maximum date range |
-| --- | --- |
-| `day` | 90 days |
-| `week` | 12 weeks |
-| `month` | 12 months |
-| `quarter` | 4 quarters |
-
-`start_date` and `end_date` use `YYYY-MM-DD`. `end_date` must be after `start_date`. Requests that exceed the resolution's range limit are rejected.
-
-## Filters
-
-Program aggregated reports accept optional `filters` query parameters that narrow results by resource ID. For example, `filters[card_definition_id][conditions][$is]=lcdef_…` can be used with spending reports, or `filters[tier_id][conditions][$is]=lt_…` with tier reports. Program-wide lists use the same deep-object filter shape for the fields in the table above. Filters use the same condition-operator shape as other Loyalty v2 and general Voucherify API list endpoints.
+These endpoints don't have summary counterparts in the Reports group. For per-transaction detail on one card, use the card transactions list under [Members: Overview](/api-reference/loyalty-v2-members-overview), or the program-wide [card transactions](/api-reference/programs/list-program-card-transactions) list when you need every member in the program.
 
 ## Related resources
 
 - [Loyalty v2 API: Overview](/api-reference/loyalty-v2-api-overview) for the full Loyalty v2 API map.
-- [Loyalty exports: Overview](/api-reference/loyalty-v2-exports-overview) for asynchronous CSV exports of pending-point buckets, expiring-point buckets, and program-wide card, tier, order, reward, and benefit transactions.
-- [Programs overview](/api-reference/loyalty-v2-programs-overview) for the program container these reports aggregate.
-- [Members overview](/api-reference/loyalty-v2-members-overview) for member-scoped cards, purchases, payments, and transaction lists.
-- [Earning rules overview](/api-reference/loyalty-v2-earning-rules-overview) for the rules measured by earning-rule reports.
-- [Tier Structures overview](/api-reference/loyalty-v2-tier-structures-overview) for the tiers measured by tier reports.
-- [Rewards overview](/api-reference/loyalty-v2-rewards-overview) for rewards measured by reward and reward-spending reports.
+- [Exports: Overview](/api-reference/loyalty-v2-exports-overview) for asynchronous CSV exports of pending-point buckets, expiring-point buckets, and program-wide card, tier, order, reward, and benefit transactions.
+- [Programs: Overview](/api-reference/loyalty-v2-programs-overview) for the program container these reports aggregate.
+- [Members: Overview](/api-reference/loyalty-v2-members-overview) for member-scoped cards, purchases, payments, and transaction lists.
+- [Earning rules: Overview](/api-reference/loyalty-v2-earning-rules-overview) for the rules measured by earning-rule reports.
+- [Tier structures: Overview](/api-reference/loyalty-v2-tier-structures-overview) for the tiers measured by tier reports.
+- [Rewards: Overview](/api-reference/loyalty-v2-rewards-overview) for rewards measured by reward and reward-spending reports.
 - [Loyalty v2 developer overview](/guides/loyalty-v2-overview) for integration orientation.

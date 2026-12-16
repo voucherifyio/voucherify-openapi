@@ -38,6 +38,8 @@ Before generating the final MDX file, you must briefly outline the page structur
 - Include prerequisites and context before instructions
 - Provide expected outcomes for each major step
 - Use descriptive, keyword-rich headings for navigation and SEO
+- Write headings so they stay unambiguous when chunked for search or RAG. Name the resource or topic in the heading; do not rely on the page title. Prefer `Card definition activity` over `Activity`, `How exports work` over `How it works`, `Reward lifecycle` over `Lifecycle`
+- Do not stack headings. Never follow a heading with another heading and only blank lines between them. Add at least one sentence under the parent, or promote the children and remove the empty parent
 - Group related information logically with clear section breaks
 - Make content evergreen when possible
 - Search for existing content before adding anything new. Avoid duplication unless it is done for a strategic reason
