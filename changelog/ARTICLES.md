@@ -20,6 +20,13 @@ Removed retired bulk API call limits from limit and project settings articles.
 - Updated `project-settings.mdx`: removed the **Bulk API calls per hour** chart from the API usage tab.
 - Updated `integration-overview.mdx`: usage alerts no longer refer to bulk operations.
 
+Restructured Loyalty v2 API reference overview articles for a shared layout and chunk-friendly headings.
+
+- Updated `loyalty-v2-benefits-overview.mdx`, `loyalty-v2-card-definitions-overview.mdx`, `loyalty-v2-earning-rules-overview.mdx`, `loyalty-v2-members-overview.mdx`, `loyalty-v2-programs-overview.mdx`, `loyalty-v2-rewards-overview.mdx`, and `loyalty-v2-tier-structures-overview.mdx`: entity pattern with resource-qualified section titles (for example `Card definition lifecycle`, `Card definition activity`, `Assigning card definitions to a program`) and normalized **Related resources** link labels (`Programs: Overview`, `Exports: Overview`).
+- Updated `loyalty-v2-examine-overview.mdx`, `loyalty-v2-reports-overview.mdx`, and `loyalty-v2-exports-overview.mdx`: capability pattern (`How … works`, endpoint catalogs as peer `##` sections without stacked headings under an empty parent).
+- Renamed page titles to `Benefits: Overview`, `Rewards: Overview`, and `Exports: Overview`. Left `loyalty-v2-api-overview.mdx` as the API map hub.
+- Updated `loyalty-v2-overview.mdx` to link **Reports: Overview**.
+
 ## 2026-12-14
 
 Updated `loyalty-v2-tier-structures-overview.mdx` so the program batch assignment link targets `/api-reference/programs/batch-assign-unassign-tier-structures` (hyphenated slug).
