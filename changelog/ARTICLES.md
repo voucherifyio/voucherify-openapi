@@ -14,6 +14,12 @@ Updated `loyalty-v2-programs-overview.mdx` to match verified Loyalty v2 program 
 - Corrected delete: sets `status` to `DELETED` and removes assignments; deactivate and delete return `400` (`resource_in_use`) when a core `LOYALTY_POINTS` reward still references the program.
 - Expanded assignment rules: batch only (no one-at-a-time card definition endpoints), assignment caps, strict vs non-strict (`409` `duplicate_found` always for earning rules), unassign blockers including benefits on card definitions, and stock replace-not-merge on reward assignment update.
 
+Removed retired bulk API call limits from limit and project settings articles.
+
+- Updated `limits.mdx`: API usage notifications no longer mention bulk API calls; `X-Rate-Limit-Type` lists `api_calls`, `api_calls_cycle`, and `webhook_calls` only.
+- Updated `project-settings.mdx`: removed the **Bulk API calls per hour** chart from the API usage tab.
+- Updated `integration-overview.mdx`: usage alerts no longer refer to bulk operations.
+
 ## 2026-12-14
 
 Updated `loyalty-v2-tier-structures-overview.mdx` so the program batch assignment link targets `/api-reference/programs/batch-assign-unassign-tier-structures` (hyphenated slug).
