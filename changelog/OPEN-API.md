@@ -6,6 +6,10 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-16
 
+Removed `bulk_api_calls` from the public Management API contract.
+
+- Removed `bulk_api_calls` from `api_usage_notifications` on `ManagementProjectBaseWithConfig`, `ManagementProjectsCreateRequestBody`, and `ManagementProjectsUpdateRequestBody`, and from `limits` on `ManagementProject`. Dropped matching fields from examples on POST `/management/v1/projects`, GET `/management/v1/projects`, GET `/management/v1/projects/{projectId}`, and PUT `/management/v1/projects/{projectId}`.
+
 Verified and updated GET `/v2/loyalties/programs`.
 
 - Renamed the `200` response wrapper to `LoyaltiesProgramsListResponseBody` (replacing `V2LoyaltiesProgramsListResponseBody`).
