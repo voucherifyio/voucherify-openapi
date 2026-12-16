@@ -14,6 +14,16 @@ Verified and updated GET `/v2/loyalties/programs`.
 - Added a `200` **List of programs** example.
 - Clarified filter condition wording on `LoyaltiesProgramsListRequestQuery` nested schemas (`id`, `name`, `status`, `created_at`).
 
+Verified and updated GET `/v2/loyalties/programs/{programId}/activities`.
+
+- Clarified cursor-paginated listing of program activities (lifecycle, assignment, and program-reward updates), `filters` fields (`junction`, `id`, `type`, `created_at`), `order` (default `-created_at`), and `404` when the program does not exist or is deleted. A successful call records no activity.
+- Renamed the `200` response wrapper to `LoyaltiesProgramsActivitiesListResponseBody` (replacing `V2LoyaltiesProgramsActivitiesListResponseBody`). Added `ProgramActivityData` for `ProgramActivity.data`, including per-type snapshot rules and `if`/`then` requirements for assignment activity types.
+- Clarified the `400` description for query validation and cursor errors (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`). Added `400` examples for cursor format (`^lcrsapr_[a-f0-9]+$`), limit bounds, unsupported or conflicting `order` values, an expired cursor, and a cursor that does not match the query.
+- Expanded the `404` description and added `not_found` examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
+- Removed undocumented `409`.
+- Clarified filter condition wording on `LoyaltiesProgramsActivitiesListRequestQueryId` and `LoyaltiesProgramsActivitiesListRequestQueryType` (id patterns stay on condition schemas; conditions and cardinality on the nested filter objects).
+- Removed redundant `filters` property descriptions on `LoyaltiesProgramsActivitiesListRequestQuery` and `LoyaltiesBenefitsActivitiesListRequestQuery` so nested filter schemas are the source for Mintlify.
+
 Clarified `cursor` parameter descriptions on Loyalty v2 cursor list endpoints. Removed redundant `Format \`…\`` prose where the parameter schema already defines the pattern.
 
 ## 2026-12-15
