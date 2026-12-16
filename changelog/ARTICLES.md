@@ -5,6 +5,15 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-16
+
+Updated `loyalty-v2-programs-overview.mdx` to match verified Loyalty v2 program endpoints.
+
+- Documented lifecycle: optional `ACTIVE` on create with required assignments, get without assignments, list omitting deleted programs, and partial update (`validity_hours` replaced as a whole, `metadata` merged; only `name`, `end_date`, and `metadata` when not `DRAFT`).
+- Clarified activate (`DRAFT` or `INACTIVE` to `ACTIVE`, assigned card definitions must be `ACTIVE`, tier-structure rules differ on first activation vs reactivation) and deactivate (only from `ACTIVE`).
+- Corrected delete: sets `status` to `DELETED` and removes assignments; deactivate and delete return `400` (`resource_in_use`) when a core `LOYALTY_POINTS` reward still references the program.
+- Expanded assignment rules: batch only (no one-at-a-time card definition endpoints), assignment caps, strict vs non-strict (`409` `duplicate_found` always for earning rules), unassign blockers including benefits on card definitions, and stock replace-not-merge on reward assignment update.
+
 ## 2026-12-14
 
 Updated `loyalty-v2-tier-structures-overview.mdx` so the program batch assignment link targets `/api-reference/programs/batch-assign-unassign-tier-structures` (hyphenated slug).
