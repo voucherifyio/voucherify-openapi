@@ -6,6 +6,15 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-16
 
+Verified and updated DELETE `/v2/loyalties/programs/{programId}`.
+
+- Clarified soft-delete (`status` `DELETED`), removal of card definition, earning rule, reward, and tier structure assignments, and linked unassign activities. Returns `400` (`resource_in_use`) when a `LOYALTY_POINTS` reward (`v1/rewards`) still references the program.
+- Renamed the `200` response wrapper to `LoyaltiesProgramsDeleteResponseBody` (replacing `V2LoyaltiesProgramsDeleteResponseBody`). Added `200` example for a deleted program.
+- Added `400` (`resource_in_use`) with `related_object_ids` and `related_object_type` when a loyalty-points reward blocks delete.
+- Expanded `404` description and added `not_found` examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
+- Removed undocumented `409`.
+
+
 Removed `bulk_api_calls` from the public Management API contract.
 
 - Removed `bulk_api_calls` from `api_usage_notifications` on `ManagementProjectBaseWithConfig`, `ManagementProjectsCreateRequestBody`, and `ManagementProjectsUpdateRequestBody`, and from `limits` on `ManagementProject`. Dropped matching fields from examples on POST `/management/v1/projects`, GET `/management/v1/projects`, GET `/management/v1/projects/{projectId}`, and PUT `/management/v1/projects/{projectId}`.
