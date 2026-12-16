@@ -14,6 +14,11 @@ Verified and updated DELETE `/v2/loyalties/programs/{programId}`.
 - Expanded `404` description and added `not_found` examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
 - Removed undocumented `409`.
 
+
+Removed `bulk_api_calls` from the public Management API contract.
+
+- Removed `bulk_api_calls` from `api_usage_notifications` on `ManagementProjectBaseWithConfig`, `ManagementProjectsCreateRequestBody`, and `ManagementProjectsUpdateRequestBody`, and from `limits` on `ManagementProject`. Dropped matching fields from examples on POST `/management/v1/projects`, GET `/management/v1/projects`, GET `/management/v1/projects/{projectId}`, and PUT `/management/v1/projects/{projectId}`.
+
 Verified and updated GET `/v2/loyalties/programs`.
 
 - Renamed the `200` response wrapper to `LoyaltiesProgramsListResponseBody` (replacing `V2LoyaltiesProgramsListResponseBody`).

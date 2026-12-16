@@ -5,6 +5,14 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-16
+
+Removed retired bulk API call limits from limit and project settings articles.
+
+- Updated `limits.mdx`: API usage notifications no longer mention bulk API calls; `X-Rate-Limit-Type` lists `api_calls`, `api_calls_cycle`, and `webhook_calls` only.
+- Updated `project-settings.mdx`: removed the **Bulk API calls per hour** chart from the API usage tab.
+- Updated `integration-overview.mdx`: usage alerts no longer refer to bulk operations.
+
 ## 2026-12-14
 
 Updated `loyalty-v2-tier-structures-overview.mdx` so the program batch assignment link targets `/api-reference/programs/batch-assign-unassign-tier-structures` (hyphenated slug).
