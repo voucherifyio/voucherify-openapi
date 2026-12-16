@@ -1,6 +1,7 @@
 import * as OpenAPI from "../../../../reference/OpenAPI.json";
 import {
   restoreActivitySourceForSdks,
+  restoreBulkApiCallsForSdks,
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
@@ -12,6 +13,7 @@ const removeJsBreakingChanges = {
 
     stripExportChannelEnumsForSdks(openApi.components.schemas);
     restoreActivitySourceForSdks(openApi.components.schemas);
+    restoreBulkApiCallsForSdks(openApi);
 
     openApi.components.schemas.ReferralProgram.properties.referee_reward.properties.amount.type =
       "number";
