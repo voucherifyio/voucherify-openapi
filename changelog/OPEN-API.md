@@ -39,6 +39,18 @@ Verified and updated GET `/v2/loyalties/programs/{programId}/activities`.
 
 Clarified `cursor` parameter descriptions on Loyalty v2 cursor list endpoints. Removed redundant `Format \`…\`` prose where the parameter schema already defines the pattern.
 
+Updated list (`GET`) operation descriptions across Loyalty v2 under `/v2/loyalties`.
+
+- Applied a shared template on cursor-paginated lists and report lists: opener, inclusion and status rules, `filters` / `order` / `junction` wording, error paragraphs, links to related export or member-scoped list endpoints, and `A successful call records no activity.`
+- Catalog lists (`GET /v2/loyalties/programs`, `rewards`, `benefits`, `earning-rules`, `card-definitions`, `tier-structures`) document filter fields and default order in prose.
+- Program-scoped transaction and point-bucket lists document inclusion rules (for example dry-run `PAY_WITH_POINTS` rows not stored, `REFUND` transactions omitted on reward transaction lists) and link to the matching asynchronous export endpoint without repeating export polling steps.
+- Member-scoped list endpoints use `Returns` consistently (replacing `Lists` openers) and shorter query-error text where cursor validation is defined on parameters.
+- Activity list endpoints align filter and order wording; trimmed long cursor-validation paragraphs on nested member and card activity lists.
+
+Updated membership read endpoints for cross-navigation.
+
+- `GET /v2/loyalties/programs/{programId}/members/{memberId}`, `GET /v2/loyalties/programs/{programId}/memberships/{customerId}`, and `GET /v2/loyalties/memberships/{customerId}` link to each other for when to use `tier_progress`, `programId` + `memberId`, or all programs for a customer.
+
 ## 2026-12-15
 
 Extended `ErrorResponse` with optional `related_object_ids`, `related_object_type`, and `related_object_total` for relation and resource-in-use errors across Loyalty v2.
