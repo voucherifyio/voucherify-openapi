@@ -70007,7 +70007,6 @@
             ]
           },
           "id": {
-            "description": "Filters by activity ID.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LoyaltiesProgramsActivitiesListRequestQueryId"
@@ -83284,7 +83283,7 @@
             ]
           },
           "id": {
-            "description": "ID filter. Allowed conditions: `$is`, `$is_not` (single value), `$in`, `$not_in` (up to 100 values). Values must match `^lern_[a-f0-9]+$`. Can be `null`.",
+            "description": "ID filter. Allowed conditions: `$is`, `$is_not` (single value), `$in`, `$not_in` (up to 100 values). Can be `null`.",
             "oneOf": [
               {
                 "type": "object",
@@ -83843,7 +83842,7 @@
             ]
           },
           "id": {
-            "description": "Activity ID filter. Allowed conditions: `$is`, `$is_not` (single value), `$in`, `$not_in` (up to 100 values). Values must match `^laer_[a-f0-9]+$`. Can be `null`.",
+            "description": "Activity ID filter. Allowed conditions: `$is`, `$is_not` (single value), `$in`, `$not_in` (up to 100 values). Can be `null`.",
             "oneOf": [
               {
                 "type": "object",
@@ -89394,7 +89393,7 @@
             ]
           },
           "id": {
-            "description": "Filter by benefit ID. Allowed conditions: `$is`, `$is_not`, `$in`, `$not_in`. Values must match `^lben_[a-f0-9]+$`. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept up to 100 values.",
+            "description": "Filter by benefit ID. Allowed conditions: `$is`, `$is_not`, `$in`, `$not_in`. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept up to 100 values.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LoyaltiesBenefitsListRequestQueryId"
@@ -89472,7 +89471,6 @@
             ]
           },
           "id": {
-            "description": "Filter by activity ID. Allowed conditions: `$is`, `$is_not`, `$in`, `$not_in`. Values must match `^laben_[a-f0-9]+$`. `$is`/`$is_not` accept a single value (string or 1-element array); `$in`/`$not_in` accept up to 100 values.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LoyaltiesBenefitsActivitiesListRequestQueryId"
@@ -89483,7 +89481,6 @@
             ]
           },
           "type": {
-            "description": "Filter by activity type. Allowed conditions: `$is`, `$is_not`, `$in`, `$not_in`. Allowed values: `vl.benefit.created`, `vl.benefit.updated`, `vl.benefit.deleted`, `vl.benefit.activated`, `vl.benefit.drafted`.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LoyaltiesBenefitsActivitiesListRequestQueryType"
@@ -89494,7 +89491,6 @@
             ]
           },
           "created_at": {
-            "description": "Filter by activity creation date. Allowed conditions: `$before`, `$after` (ISO 8601 date-time strings), `$is`, `$more_than`, `$less_than` (non-negative integers, number of days), `$has_value`, `$is_unknown` (presence checks).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BenefitDateFilterConditions"
@@ -154323,7 +154319,7 @@
           "LV2-Programs"
         ],
         "summary": "List program activities",
-        "description": "Returns a cursor-paginated list of activities recorded for a program (created, updated, activated, deactivated, and assignment changes). The activity records the program's snapshot.\n\n Supports filtering by activity, `id`, `type`, and `created_at`.\n\nA successful call records no activity.\n\n<Note>The activities listed by this endpoint are the same activities listed in the [Loyalty activity events](/api-reference/programs-activity-overview). These activities can be sent as webhooks configured with [Workflows](/integrations/workflows)</Note>",
+        "description": "Returns a cursor-paginated list of activities recorded for the program (lifecycle, assignment, and program-reward updates). Returns `404` when the program does not exist. Supports filtering by activity `id`, `type`, and `created_at`, ordering by `created_at` (default `-created_at`), and cursor-based pagination.\n\nA successful call records no activity.\n\n<Note>The activities listed by this endpoint are the same activities listed in the [Loyalty activity events](/api-reference/programs-activity-overview). These activities can be sent as webhooks configured with [Workflows](/integrations/workflows)</Note>",
         "parameters": [
           {
             "name": "filters",
@@ -154886,21 +154882,110 @@
             }
           },
           "400": {
-            "description": "Validation error - request body or query parameters failed validation, or the operation is not allowed in the current resource state.",
+            "description": "Query parameters failed validation, or the cursor is invalid, expired, or does not match the query.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Limit too high": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be greater than 100",
+                      "request_id": "v-136f5ebb67097ded51"
+                    }
+                  },
+                  "Limit too low": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .limit cannot be lower than 1",
+                      "request_id": "v-136f5ebb67097ded52"
+                    }
+                  },
+                  "Unsupported order value": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .order must be equal to one of the allowed values [ created_at, -created_at ]",
+                      "request_id": "v-136f5ebb67097ded53"
+                    }
+                  },
+                  "Conflicting order values": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Query cannot be ordered by 'created_at' and '-created_at' at the same time",
+                      "request_id": "v-136f5ebb67097ded54"
+                    }
+                  },
+                  "Invalid cursor format": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_query_params",
+                      "message": "Invalid query params",
+                      "details": "Property .cursor must match pattern \"^lcrsapr_[a-f0-9]+$\"",
+                      "request_id": "v-136f5ebb67097ded55"
+                    }
+                  },
+                  "Cursor invalid or expired": {
+                    "value": {
+                      "code": 400,
+                      "key": "invalid_or_expired_cursor",
+                      "message": "Invalid or expired cursor",
+                      "details": "The provided cursor is invalid or has expired",
+                      "request_id": "v-136f5ebb67097ded56"
+                    }
+                  },
+                  "Cursor does not match query": {
+                    "value": {
+                      "code": 400,
+                      "key": "cursor_and_query_mismatch",
+                      "message": "Cursor and query mismatch",
+                      "details": "The provided cursor does not match the query, either the cursor is invalid or the query has changed",
+                      "request_id": "v-136f5ebb67097ded57"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found.",
+            "description": "Resource not found. The program does not exist or is deleted. An id that does not match `lprg_[a-f0-9]+` also returns `404`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Program not found": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id lprg_128f58429f4c4bf7b2",
+                      "request_id": "v-136f5ebb67097ded58",
+                      "resource_id": "lprg_128f58429f4c4bf7b2",
+                      "resource_type": "program"
+                    }
+                  },
+                  "Malformed program ID": {
+                    "value": {
+                      "code": 404,
+                      "key": "not_found",
+                      "message": "Resource not found",
+                      "details": "Cannot find program with id non-existent-program-id",
+                      "request_id": "v-136f5ebb67097ded59",
+                      "resource_id": "non-existent-program-id",
+                      "resource_type": "program"
+                    }
+                  }
                 }
               }
             }
