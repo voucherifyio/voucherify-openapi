@@ -1,7 +1,7 @@
 ---
 title: Create earning rules
 description: Create and manage rules that control how loyalty points are awarded
-keywords: ['earning rules', 'earning rule builder', 'loyalty earning rules', 'points earning', 'loyalty rules', 'earning conditions']
+keywords: ['earning rules', 'earning rule builder', 'loyalty earning rules', 'points earning', 'loyalty rules', 'earning conditions', 'pending period', 'earning limits']
 diataxis: "how-to"
 ---
 
@@ -191,7 +191,7 @@ Each earning configuration consists of the following steps.
          Choose one of the following effect types:
          - **Fixed points**
          - **Proportional points**
-         - **Incentive**
+         - **Benefit**
 
          <Tabs>
 
@@ -248,14 +248,14 @@ Each earning configuration consists of the following steps.
 
          </Tab>
 
-         <Tab title="Incentive">
+         <Tab title="Benefit">
 
-         Award incentives instead of loyalty points.
+         Award a benefit instead of loyalty points.
 
          Configure the following field:
-         - **Incentive**: selects the incentive awarded when the earning rule is triggered.
+         - **Benefit**: selects the benefit awarded when the earning rule is triggered.
 
-         You can create a new incentive directly from the builder using the **+** icon.
+         You can create a new benefit directly from the builder using the **+** icon.
 
          </Tab>
 
@@ -263,14 +263,84 @@ Each earning configuration consists of the following steps.
 
       </Step>
 
-      <Step title="Effect: Expiration">
+      <Step title="Effect">
 
-      Use the **Expiration** section in the **Effect** to define the point expiration settings for the earning configuration:
-      - **Inherit from wallet**: The point expiration is inherited from the point wallet configuration.
-      - **Override expiration**: Set custom point expiration for this effect. If the point wallet expiration is set to **No expiration**, the effect point expiration can be set to any setting (**Immediate expiration**, **Rolling expiration**, **Calendar expiration**, **Sliding expiration**). The points that members earn from this effect will expire as set. However, if the point wallet expiration setting is not set to **No expiration**, the effect point expiration has to match the point wallet expiration setting or it has to be set to **No expiration**. It can have different details, like different duration or dates, though. **Override expiration** stays visible but is unavailable when the selected point wallet has pending points. **Inherit from wallet** stays available. Override is available when pending points are **Immediate**.
+      Use **Expiration** or **Pending period** on a **Fixed points** or **Proportional points** effect. A **Benefit** effect does not show these sections. You can override expiration or the pending period, not both.
+
+      <Tabs>
+
+      <Tab title="Expiration">
+
+      Use the **Expiration** section to define the point expiration settings for the earning configuration:
+      - **Inherit from point wallet**: The point expiration is inherited from the point wallet configuration.
+      - **Override expiration**: Set custom point expiration for this effect.
+
+      When **Override expiration** is selected:
+      - If the point wallet expiration is **No expiration**, the effect can use any setting: **Immediate expiration**, **Rolling expiration**, **Calendar expiration**, or **Sliding expiration**.
+      - If the point wallet expiration is not **No expiration**, the effect expiration must match the point wallet expiration setting or be **No expiration**. It can have different details, like different duration or dates.
+      - The points that members earn from this effect will expire as set.
+
+      **Override expiration** stays visible but is unavailable when:
+      - The selected point wallet has pending points.
+      - This effect or another points effect on the same wallet in this earning rule uses **Override pending period**.
+
+      **Inherit from point wallet** stays available. Override is available when pending points are **Immediate** and the pending period is inherited.
+
+      </Tab>
+
+      <Tab title="Pending period">
+
+      Use the **Pending period** section to define when points from this effect become spendable.
+      - **Inherit from point wallet**: Use the point wallet's default pending period settings.
+      - **Override pending period**: Set custom pending period for points earned with this effect.
+
+      When **Override pending period** is selected, configure **Pending points type**:
+      - Period-based wallet: **Period-based: Points activate after a period of time** or **Immediate: Points activate immediately**. Period-based uses **Waiting period**.
+      - Fixed-dates wallet: **Fixed dates: Points activate on specific dates** or **Immediate: Points activate immediately**. Fixed dates uses **Activation dates**.
+      - Immediate wallet: **Period-based: Points activate after a period of time** or **Fixed dates: Points activate on specific dates**.
+      - Event-based wallet: **Override pending period** is unavailable.
+
+      **Waiting period** and **Activation dates** use the same limits as the [point wallet](/build/create-point-wallets).
+
+      You cannot use **Override pending period** and **Override expiration** on the same effect, or on different points effects that target the same wallet in this earning rule.
+
+      When one effect overrides the pending period for a wallet, this earning cannot add another **Fixed points** or **Proportional points** effect on that wallet. A **Benefit** effect on the same wallet is allowed.
+
+      </Tab>
+
+      </Tabs>
 
       </Step>
    </Steps>
+
+</Step>
+
+<Step>
+
+### Earning limits
+
+Control how many points this earning rule can award to a member in a period.
+
+**Global earning limit**:
+- **No limit**: The earning rule can award an unlimited number of points.
+- **Limited**: Limits how many points this earning rule can award in a selected time period.
+
+When **Limited** is selected, configure the following fields:
+- **Period unit**: Time period used for the earning limit.
+- **Max points per period**: Maximum number of points this earning rule can award during the selected period.
+
+<Visibility for="agents">
+Supported period units:
+- **Day**
+- **Week**
+- **Month**
+- **Quarter**
+- **Year**
+</Visibility>
+
+Periods are calendar periods in the project timezone. For **Week**, the period is Monday through Sunday.
+
+If an award would exceed the remaining points in the period, the award is reduced to what is left. If no points remain, the earning is rejected.
 
 </Step>
 
@@ -416,6 +486,7 @@ Review the earning rule configuration before saving.
 The summary page displays all configured sections:
 - Trigger
 - Earnings
+- Earning limits
 - Trigger limits
 - Timeframe
 - Metadata
