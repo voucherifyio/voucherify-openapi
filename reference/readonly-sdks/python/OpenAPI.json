@@ -59919,7 +59919,7 @@
       "EarningRuleEffectPoints": {
         "title": "EarningRuleEffectPoints",
         "type": "object",
-        "description": "Fixed points effect - awards a fixed number of points to a card definition.",
+        "description": "Fixed points effect - awards a fixed number of points to a card definition. The API validates field combinations that this schema does not express.",
         "properties": {
           "value": {
             "type": "integer",
@@ -59936,6 +59936,9 @@
           },
           "points_expiration": {
             "$ref": "#/components/schemas/EarningRuleEffectPointsExpiration"
+          },
+          "pending_points": {
+            "$ref": "#/components/schemas/EarningRuleEffectPendingPoints"
           }
         },
         "required": [],
@@ -59944,7 +59947,7 @@
       "EarningRuleEffectPointsProportional": {
         "title": "EarningRuleEffectPointsProportional",
         "type": "object",
-        "description": "Proportional points effect - awards points using an \"every X gives Y points\" formula.\nDepending on `calculation_type`, one specific configuration object is required and the others must be `null`/absent:\n- `PRE_DISCOUNT_ORDER_AMOUNT`: requires `order.amount`\n- `POST_DISCOUNT_ORDER_AMOUNT`: requires `order.total_amount`\n- `ORDER_METADATA_VALUE`: requires `order.metadata`\n- `CUSTOMER_METADATA_VALUE`: requires `customer.metadata`\n- `CUSTOM_EVENT_METADATA_VALUE`: requires `custom_event.metadata`\n- `PRE_DISCOUNT_ORDER_ITEMS_AMOUNT`: requires `order_items.amount`\n- `POST_DISCOUNT_ORDER_ITEMS_AMOUNT`: requires `order_items.subtotal_amount`\n- `ORDER_ITEMS_QUANTITY`: requires `order_items.quantity`\nThe trigger further restricts allowed calculation types:\n`customer.order.paid` allows all order/order-items types plus `CUSTOMER_METADATA_VALUE`;\n`customer.custom_event` allows `CUSTOMER_METADATA_VALUE` and `CUSTOM_EVENT_METADATA_VALUE`;\n`customer.segment.entered` allows only `CUSTOMER_METADATA_VALUE`. The API validates field combinations that this schema does not express.",
+        "description": "Proportional points effect - awards points using an \"every X gives Y points\" formula. Depending on `calculation_type`, one specific configuration object is required and the others must be `null`/absent:\n- `PRE_DISCOUNT_ORDER_AMOUNT`: requires `order.amount`\n- `POST_DISCOUNT_ORDER_AMOUNT`: requires `order.total_amount`\n- `ORDER_METADATA_VALUE`: requires `order.metadata`\n- `CUSTOMER_METADATA_VALUE`: requires `customer.metadata`\n- `CUSTOM_EVENT_METADATA_VALUE`: requires `custom_event.metadata`\n- `PRE_DISCOUNT_ORDER_ITEMS_AMOUNT`: requires `order_items.amount`\n- `POST_DISCOUNT_ORDER_ITEMS_AMOUNT`: requires `order_items.subtotal_amount`\n- `ORDER_ITEMS_QUANTITY`: requires `order_items.quantity`\nThe trigger further restricts allowed calculation types:\n`customer.order.paid` allows all order/order-items types plus `CUSTOMER_METADATA_VALUE`;\n`customer.custom_event` allows `CUSTOMER_METADATA_VALUE` and `CUSTOM_EVENT_METADATA_VALUE`;\n`customer.segment.entered` allows only `CUSTOMER_METADATA_VALUE`. The API validates field combinations that this schema does not express.",
         "properties": {
           "calculation_type": {
             "type": "string",
@@ -59969,6 +59972,9 @@
           },
           "points_expiration": {
             "$ref": "#/components/schemas/EarningRuleEffectPointsExpiration"
+          },
+          "pending_points": {
+            "$ref": "#/components/schemas/EarningRuleEffectPendingPoints"
           },
           "order": {
             "$ref": "#/components/schemas/EarningRulePointsProportionalOrder"
@@ -61905,6 +61911,31 @@
         },
         "required": []
       },
+      "EarningRuleEffectPendingPoints": {
+        "title": "EarningRuleEffectPendingPoints",
+        "type": "object",
+        "description": "Pending period override for points awarded by an earning-rule effect. When `type` is `IMMEDIATE`, `period_based` and `fixed_dates` must be `null`/absent. When `type` is `PERIOD_BASED` or `FIXED_DATES`, the matching branch is required and the other must be `null`/absent. Relative to the card definition `pending_points.type`: when the wallet is `PERIOD_BASED` or `FIXED_DATES`, the override `type` must match that wallet type, or be `IMMEDIATE` (which disables pending for this effect). When the wallet is `IMMEDIATE`, the override may be `PERIOD_BASED` or `FIXED_DATES`; when the wallet is `EVENT_BASED`, any override is rejected (`invalid_pending_points_override`). The API validates field combinations that this schema does not express.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "IMMEDIATE",
+              "PERIOD_BASED",
+              "FIXED_DATES"
+            ],
+            "description": "When points awarded by this effect become spendable:\n- `IMMEDIATE`: spendable as soon as they are earned (disables pending for this effect).\n- `PERIOD_BASED`: spendable after a fixed period.\n- `FIXED_DATES`: spendable on the next configured calendar date.\n\nUnlike `pending_points` in card definitions, `EVENT_BASED` is not supported.",
+            "nullable": true
+          },
+          "period_based": {
+            "$ref": "#/components/schemas/PendingPointsPeriodBasedInput"
+          },
+          "fixed_dates": {
+            "$ref": "#/components/schemas/PendingPointsFixedDatesInput"
+          }
+        },
+        "additionalProperties": false,
+        "required": []
+      },
       "EarningRuleEffectPointsExpiration": {
         "title": "EarningRuleEffectPointsExpiration",
         "type": "object",
@@ -62744,6 +62775,40 @@
         "required": [],
         "additionalProperties": false
       },
+      "PendingPointsFixedDatesInput": {
+        "title": "PendingPointsFixedDatesInput",
+        "type": "object",
+        "description": "Fixed-dates pending points activation. Points become spendable on the next configured calendar date.",
+        "properties": {
+          "dates": {
+            "title": "PendingPointsFixedDatesInputDates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarDateInput"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "List of calendar dates on which pending points activate (1-20 dates).",
+            "nullable": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "PendingPointsPeriodBasedInput": {
+        "title": "PendingPointsPeriodBasedInput",
+        "type": "object",
+        "description": "Period-based pending points activation. Points become spendable after a fixed period. Pending `period` maximum `value` depends on `unit`: 1–90 for `DAY`, 1–12 for `MONTH`, 1 for `YEAR`.",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodInput"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "additionalProperties": false
+      },
       "ProgramValidityDailyHours": {
         "title": "ProgramValidityDailyHours",
         "type": "object",
@@ -62866,6 +62931,29 @@
             "nullable": true
           }
         }
+      },
+      "CalendarDateInput": {
+        "title": "CalendarDateInput",
+        "type": "object",
+        "description": "A calendar date (day + month). The maximum `day` depends on `month`: 29 for February, 30 for April/June/September/November, 31 for the remaining months. The API validates field combinations that this schema does not express.",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "description": "Day of the month. Maximum depends on the month: 29 for February, 30 for April, June, September, November, 31 otherwise.",
+            "nullable": true
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Month number (1–12).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": []
       },
       "EarningRulePointsProportionalApplicableTo": {
         "title": "EarningRulePointsProportionalApplicableTo",
@@ -62994,6 +63082,31 @@
           }
         },
         "additionalProperties": false,
+        "required": []
+      },
+      "PeriodInput": {
+        "title": "PeriodInput",
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Period length. Maximum: 90 for `DAY`, 12 for `MONTH`, 1 for `YEAR`.",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "DAY",
+              "MONTH",
+              "YEAR"
+            ],
+            "description": "Period unit.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A period expressed as `value` and `unit`. The maximum `value` depends on `unit`: 90 for `DAY`, 12 for `MONTH`, and 1 for `YEAR`. The API validates field combinations that this schema does not express.",
         "required": []
       },
       "LoyaltyV2ActivityEarningRulePointsProportionalApplicableToProduct": {
