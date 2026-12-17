@@ -4,6 +4,16 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-17
+
+Documented optional `pending_points` overrides on Loyalty v2 earning-rule `POINTS` and `POINTS_PROPORTIONAL` effects.
+
+- Added optional `pending_points` on `EarningRuleEffectPoints` and `EarningRuleEffectPointsProportional`, and on the matching activity schemas `LoyaltyV2ActivityEarningRuleEffectPoints` and `LoyaltyV2ActivityEarningRuleEffectPointsProportional`. Omit the field or set it to `null` to inherit the card definition; on update, `null` clears a stored override. The field is absent on responses when the effect inherits.
+- Added `EarningRuleEffectPendingPoints` (`IMMEDIATE`, `PERIOD_BASED`, `FIXED_DATES`; `EVENT_BASED` is not supported on effect overrides). Documented wallet-relative rules and `invalid_pending_points_override`.
+- Documented that an effect cannot set both `pending_points` and `points_expiration`, that only one points effect per card definition may use a pending override within an earning, and stricter rules for `IMMEDIATE` wallets and active rules sharing one wallet.
+- Renamed shared pending-period input schemas to `PeriodInput`, `PendingPointsPeriodBasedInput`, `PendingPointsFixedDatesInput`, and `CalendarDateInput` (replacing `CardDefinitionPeriodInput`, `CardDefinitionPendingPointsPeriodBasedInput`, `CardDefinitionPendingPointsFixedDatesInput`, and `CardDefinitionCalendarDateInput`). Updated `CardDefinitionPendingPointsInput` and related card-definition schemas to use them.
+- Updated POST `/v2/loyalties/earning-rules`, PUT `/v2/loyalties/earning-rules/{earningRuleId}`, and POST `/v2/loyalties/earning-rules/{earningRuleId}/activate` descriptions for pending override behavior and activation validation (`invalid_pending_points_override`).
+
 ## 2026-12-16
 
 Verified and updated DELETE `/v2/loyalties/programs/{programId}`.
