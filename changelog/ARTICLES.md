@@ -5,6 +5,19 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-18
+
+Removed deprecated OAuth 2.0 documentation from authentication, integration, and security articles.
+
+- Updated `authentication.mdx`: removed the **OAuth 2.0** section and `OAuth 2.0` keyword.
+- Updated `integration-overview.mdx`: removed OAuth 2.0 from the authentication methods list.
+- Updated `security.mdx`: removed OAuth 2.0 authorization from the security standards list.
+
+Updated Workflows articles to describe Voucherify events and actions broadly rather than centering on Loyalty v2 and webhook callouts only.
+
+- Updated `workflows.mdx`: broadened triggers and actions wording (renamed the **Webhook callout** building block to **Action**), removed the Loyalty v2-only note and **What's next for Workflows** section.
+- Updated `build-workflows.mdx`: broadened the description, intro, prerequisite note for Loyalty v2 triggers, and activation check.
+
 ## 2026-12-17
 
 Documented Loyalty hub earning-rule pending period overrides, earning limits, and aligned effect labels with the editor.
