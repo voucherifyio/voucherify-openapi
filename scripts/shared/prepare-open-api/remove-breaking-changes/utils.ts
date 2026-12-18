@@ -376,6 +376,22 @@ export const restoreBulkApiCallsForSdks = (openApi: any) => {
   }
 };
 
+export const undeprecateOauthEndpointsForSdks = (openApi: any) => {
+  const paths = openApi?.paths;
+  if (!paths) {
+    return;
+  }
+  for (const path of [
+    "/v1/oauth/token",
+    "/v1/oauth/introspect",
+    "/v1/oauth/token/revoke",
+  ]) {
+    if (paths[path]?.post && "deprecated" in paths[path].post) {
+      delete paths[path].post.deprecated;
+    }
+  }
+};
+
 export const fixOrderCalculated = (object: any) => {
   if (Array.isArray(object)) {
     return object.map((value) => fixOrderCalculated(value));
