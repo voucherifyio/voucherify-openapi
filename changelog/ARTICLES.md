@@ -5,6 +5,14 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-17
+
+Documented Loyalty hub earning-rule pending period overrides, earning limits, and aligned effect labels with the editor.
+
+- Updated `create-earning-rules.mdx`: renamed the third effect type from **Incentive** to **Benefit**; merged effect **Expiration** and **Pending period** into one **Effect** step with tabs; documented override rules, wallet-type options, and conflicts with expiration overrides and multiple points effects; added **Earning limits** (global **No limit** / **Limited**, **Period unit**, **Max points per period**, cap vs reject behavior); added **Earning limits** to the summary checklist.
+- Updated `loyalty-v2-earning-rules-overview.mdx`: documented effect-level `pending_points` override precedence and wallet-type rules; clarified earning limits (calendar period, no per-transaction limit, partial award vs rejection).
+- Updated `create-point-wallets.mdx`: linked earning-rule pending period overrides from **Pending points**.
+
 ## 2026-12-16
 
 Updated `loyalty-v2-programs-overview.mdx` to match verified Loyalty v2 program endpoints.
