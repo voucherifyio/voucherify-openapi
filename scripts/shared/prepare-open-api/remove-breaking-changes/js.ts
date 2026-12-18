@@ -5,6 +5,7 @@ import {
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
+  undeprecateOauthEndpointsForSdks,
 } from "./utils";
 
 const removeJsBreakingChanges = {
@@ -14,6 +15,7 @@ const removeJsBreakingChanges = {
     stripExportChannelEnumsForSdks(openApi.components.schemas);
     restoreActivitySourceForSdks(openApi.components.schemas);
     restoreBulkApiCallsForSdks(openApi);
+    undeprecateOauthEndpointsForSdks(openApi);
 
     openApi.components.schemas.ReferralProgram.properties.referee_reward.properties.amount.type =
       "number";

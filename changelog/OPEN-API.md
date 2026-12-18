@@ -4,6 +4,10 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-18
+
+Deprecated OAuth 2.0 endpoints: POST `/v1/oauth/token`, POST `/v1/oauth/introspect`, and POST `/v1/oauth/token/revoke`.
+
 ## 2026-12-17
 
 Documented optional `pending_points` overrides on Loyalty v2 earning-rule `POINTS` and `POINTS_PROPORTIONAL` effects.

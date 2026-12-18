@@ -5,6 +5,7 @@ import {
   restoreParameterOrderListValidationRulesUpdatedAt,
   restoreValidationRuleErrorObjects,
   stripExportChannelEnumsForSdks,
+  undeprecateOauthEndpointsForSdks,
 } from "./utils";
 
 const INT32_MAX = 2147483647;
@@ -53,6 +54,7 @@ const removeDotnetBreakingChanges = {
     stripExportChannelEnumsForSdks(schemas);
     restoreActivitySourceForSdks(schemas);
     restoreBulkApiCallsForSdks(openApi);
+    undeprecateOauthEndpointsForSdks(openApi);
 
     // Make ParameterFiltersListMemberTransactions faulty again
     schemas.ParameterFiltersListMemberTransactions.properties = {
