@@ -7,11 +7,11 @@ Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
 ## 2026-12-18
 
-Removed deprecated OAuth 2.0 documentation from authentication, integration, and security articles.
+Updated OAuth 2.0 documentation in authentication, integration, and security articles to remove deprecated endpoint references and point to OAuth Service Keys.
 
-- Updated `authentication.mdx`: removed the **OAuth 2.0** section and `OAuth 2.0` keyword.
-- Updated `integration-overview.mdx`: removed OAuth 2.0 from the authentication methods list.
-- Updated `security.mdx`: removed OAuth 2.0 authorization from the security standards list.
+- Updated `authentication.mdx`: replaced the deprecated OAuth 2.0 endpoint details and use cases with a generic OAuth 2.0 overview referencing OAuth Service Keys in **Project settings** or **Team settings** and Voucherify Support.
+- Updated `integration-overview.mdx`: updated the OAuth 2.0 bullet to mention OAuth Service Keys in **Project settings** or **Team settings** and Voucherify Support.
+- Updated `security.mdx`: updated the OAuth 2.0 bullet to remove token-generation specifics and reference OAuth Service Keys in **Project settings** or **Team settings** and Voucherify Support.
 
 Updated Workflows articles to describe Voucherify events and actions broadly rather than centering on Loyalty v2 and webhook callouts only.
 
