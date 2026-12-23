@@ -4,6 +4,67 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-18
+
+Deprecated OAuth 2.0 endpoints: POST `/v1/oauth/token`, POST `/v1/oauth/introspect`, and POST `/v1/oauth/token/revoke`.
+
+## 2026-12-17
+
+Documented optional `pending_points` overrides on Loyalty v2 earning-rule `POINTS` and `POINTS_PROPORTIONAL` effects.
+
+- Added optional `pending_points` on `EarningRuleEffectPoints` and `EarningRuleEffectPointsProportional`, and on the matching activity schemas `LoyaltyV2ActivityEarningRuleEffectPoints` and `LoyaltyV2ActivityEarningRuleEffectPointsProportional`. Omit the field or set it to `null` to inherit the card definition; on update, `null` clears a stored override. The field is absent on responses when the effect inherits.
+- Added `EarningRuleEffectPendingPoints` (`IMMEDIATE`, `PERIOD_BASED`, `FIXED_DATES`; `EVENT_BASED` is not supported on effect overrides). Documented wallet-relative rules and `invalid_pending_points_override`.
+- Documented that an effect cannot set both `pending_points` and `points_expiration`, that only one points effect per card definition may use a pending override within an earning, and stricter rules for `IMMEDIATE` wallets and active rules sharing one wallet.
+- Renamed shared pending-period input schemas to `PeriodInput`, `PendingPointsPeriodBasedInput`, `PendingPointsFixedDatesInput`, and `CalendarDateInput` (replacing `CardDefinitionPeriodInput`, `CardDefinitionPendingPointsPeriodBasedInput`, `CardDefinitionPendingPointsFixedDatesInput`, and `CardDefinitionCalendarDateInput`). Updated `CardDefinitionPendingPointsInput` and related card-definition schemas to use them.
+- Updated POST `/v2/loyalties/earning-rules`, PUT `/v2/loyalties/earning-rules/{earningRuleId}`, and POST `/v2/loyalties/earning-rules/{earningRuleId}/activate` descriptions for pending override behavior and activation validation (`invalid_pending_points_override`).
+
+## 2026-12-16
+
+Verified and updated DELETE `/v2/loyalties/programs/{programId}`.
+
+- Clarified soft-delete (`status` `DELETED`), removal of card definition, earning rule, reward, and tier structure assignments, and linked unassign activities. Returns `400` (`resource_in_use`) when a `LOYALTY_POINTS` reward (`v1/rewards`) still references the program.
+- Renamed the `200` response wrapper to `LoyaltiesProgramsDeleteResponseBody` (replacing `V2LoyaltiesProgramsDeleteResponseBody`). Added `200` example for a deleted program.
+- Added `400` (`resource_in_use`) with `related_object_ids` and `related_object_type` when a loyalty-points reward blocks delete.
+- Expanded `404` description and added `not_found` examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
+- Removed undocumented `409`.
+
+
+Removed `bulk_api_calls` from the public Management API contract.
+
+- Removed `bulk_api_calls` from `api_usage_notifications` on `ManagementProjectBaseWithConfig`, `ManagementProjectsCreateRequestBody`, and `ManagementProjectsUpdateRequestBody`, and from `limits` on `ManagementProject`. Dropped matching fields from examples on POST `/management/v1/projects`, GET `/management/v1/projects`, GET `/management/v1/projects/{projectId}`, and PUT `/management/v1/projects/{projectId}`.
+
+Verified and updated GET `/v2/loyalties/programs`.
+
+- Renamed the `200` response wrapper to `LoyaltiesProgramsListResponseBody` (replacing `V2LoyaltiesProgramsListResponseBody`).
+- Clarified the `400` description for query validation and cursor errors (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`). Added `400` examples for cursor format (`^lcrsprg_[a-f0-9]+$`), limit bounds, unsupported `order` values (including `name` and `-name`), and conflicting order fields.
+- Removed undocumented `404` and `409` responses.
+- Added a `200` **List of programs** example.
+- Clarified filter condition wording on `LoyaltiesProgramsListRequestQuery` nested schemas (`id`, `name`, `status`, `created_at`).
+
+Verified and updated GET `/v2/loyalties/programs/{programId}/activities`.
+
+- Clarified cursor-paginated listing of program activities (lifecycle, assignment, and program-reward updates), `filters` fields (`junction`, `id`, `type`, `created_at`), `order` (default `-created_at`), and `404` when the program does not exist or is deleted. A successful call records no activity.
+- Renamed the `200` response wrapper to `LoyaltiesProgramsActivitiesListResponseBody` (replacing `V2LoyaltiesProgramsActivitiesListResponseBody`). Added `ProgramActivityData` for `ProgramActivity.data`, including per-type snapshot rules and `if`/`then` requirements for assignment activity types.
+- Clarified the `400` description for query validation and cursor errors (`invalid_query_params`, `invalid_or_expired_cursor`, `cursor_and_query_mismatch`). Added `400` examples for cursor format (`^lcrsapr_[a-f0-9]+$`), limit bounds, unsupported or conflicting `order` values, an expired cursor, and a cursor that does not match the query.
+- Expanded the `404` description and added `not_found` examples for a missing program and a path id that does not match `lprg_[a-f0-9]+`.
+- Removed undocumented `409`.
+- Clarified filter condition wording on `LoyaltiesProgramsActivitiesListRequestQueryId` and `LoyaltiesProgramsActivitiesListRequestQueryType` (id patterns stay on condition schemas; conditions and cardinality on the nested filter objects).
+- Removed redundant `filters` property descriptions on `LoyaltiesProgramsActivitiesListRequestQuery` and `LoyaltiesBenefitsActivitiesListRequestQuery` so nested filter schemas are the source for Mintlify.
+
+Clarified `cursor` parameter descriptions on Loyalty v2 cursor list endpoints. Removed redundant `Format \`…\`` prose where the parameter schema already defines the pattern.
+
+Updated list (`GET`) operation descriptions across Loyalty v2 under `/v2/loyalties`.
+
+- Applied a shared template on cursor-paginated lists and report lists: opener, inclusion and status rules, `filters` / `order` / `junction` wording, error paragraphs, links to related export or member-scoped list endpoints, and `A successful call records no activity.`
+- Catalog lists (`GET /v2/loyalties/programs`, `rewards`, `benefits`, `earning-rules`, `card-definitions`, `tier-structures`) document filter fields and default order in prose.
+- Program-scoped transaction and point-bucket lists document inclusion rules (for example dry-run `PAY_WITH_POINTS` rows not stored, `REFUND` transactions omitted on reward transaction lists) and link to the matching asynchronous export endpoint without repeating export polling steps.
+- Member-scoped list endpoints use `Returns` consistently (replacing `Lists` openers) and shorter query-error text where cursor validation is defined on parameters.
+- Activity list endpoints align filter and order wording; trimmed long cursor-validation paragraphs on nested member and card activity lists.
+
+Updated membership read endpoints for cross-navigation.
+
+- `GET /v2/loyalties/programs/{programId}/members/{memberId}`, `GET /v2/loyalties/programs/{programId}/memberships/{customerId}`, and `GET /v2/loyalties/memberships/{customerId}` link to each other for when to use `tier_progress`, `programId` + `memberId`, or all programs for a customer.
+
 ## 2026-12-15
 
 Extended `ErrorResponse` with optional `related_object_ids`, `related_object_type`, and `related_object_total` for relation and resource-in-use errors across Loyalty v2.

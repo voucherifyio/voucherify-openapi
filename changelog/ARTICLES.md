@@ -5,6 +5,49 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-18
+
+Updated OAuth 2.0 documentation in authentication, integration, and security articles to remove deprecated endpoint references and point to OAuth Service Keys.
+
+- Updated `authentication.mdx`: replaced the deprecated OAuth 2.0 endpoint details and use cases with a generic OAuth 2.0 overview referencing OAuth Service Keys in **Project settings** or **Team settings** and Voucherify Support.
+- Updated `integration-overview.mdx`: updated the OAuth 2.0 bullet to mention OAuth Service Keys in **Project settings** or **Team settings** and Voucherify Support.
+- Updated `security.mdx`: updated the OAuth 2.0 bullet to remove token-generation specifics and reference OAuth Service Keys in **Project settings** or **Team settings** and Voucherify Support.
+
+Updated Workflows articles to describe Voucherify events and actions broadly rather than centering on Loyalty v2 and webhook callouts only.
+
+- Updated `workflows.mdx`: broadened triggers and actions wording (renamed the **Webhook callout** building block to **Action**), removed the Loyalty v2-only note and **What's next for Workflows** section.
+- Updated `build-workflows.mdx`: broadened the description, intro, prerequisite note for Loyalty v2 triggers, and activation check.
+
+## 2026-12-17
+
+Documented Loyalty hub earning-rule pending period overrides, earning limits, and aligned effect labels with the editor.
+
+- Updated `create-earning-rules.mdx`: renamed the third effect type from **Incentive** to **Benefit**; merged effect **Expiration** and **Pending period** into one **Effect** step with tabs; documented override rules, wallet-type options, and conflicts with expiration overrides and multiple points effects; added **Earning limits** (global **No limit** / **Limited**, **Period unit**, **Max points per period**, cap vs reject behavior); added **Earning limits** to the summary checklist.
+- Updated `loyalty-v2-earning-rules-overview.mdx`: documented effect-level `pending_points` override precedence and wallet-type rules; clarified earning limits (calendar period, no per-transaction limit, partial award vs rejection).
+- Updated `create-point-wallets.mdx`: linked earning-rule pending period overrides from **Pending points**.
+
+## 2026-12-16
+
+Updated `loyalty-v2-programs-overview.mdx` to match verified Loyalty v2 program endpoints.
+
+- Documented lifecycle: optional `ACTIVE` on create with required assignments, get without assignments, list omitting deleted programs, and partial update (`validity_hours` replaced as a whole, `metadata` merged; only `name`, `end_date`, and `metadata` when not `DRAFT`).
+- Clarified activate (`DRAFT` or `INACTIVE` to `ACTIVE`, assigned card definitions must be `ACTIVE`, tier-structure rules differ on first activation vs reactivation) and deactivate (only from `ACTIVE`).
+- Corrected delete: sets `status` to `DELETED` and removes assignments; deactivate and delete return `400` (`resource_in_use`) when a core `LOYALTY_POINTS` reward still references the program.
+- Expanded assignment rules: batch only (no one-at-a-time card definition endpoints), assignment caps, strict vs non-strict (`409` `duplicate_found` always for earning rules), unassign blockers including benefits on card definitions, and stock replace-not-merge on reward assignment update.
+
+Removed retired bulk API call limits from limit and project settings articles.
+
+- Updated `limits.mdx`: API usage notifications no longer mention bulk API calls; `X-Rate-Limit-Type` lists `api_calls`, `api_calls_cycle`, and `webhook_calls` only.
+- Updated `project-settings.mdx`: removed the **Bulk API calls per hour** chart from the API usage tab.
+- Updated `integration-overview.mdx`: usage alerts no longer refer to bulk operations.
+
+Restructured Loyalty v2 API reference overview articles for a shared layout and chunk-friendly headings.
+
+- Updated `loyalty-v2-benefits-overview.mdx`, `loyalty-v2-card-definitions-overview.mdx`, `loyalty-v2-earning-rules-overview.mdx`, `loyalty-v2-members-overview.mdx`, `loyalty-v2-programs-overview.mdx`, `loyalty-v2-rewards-overview.mdx`, and `loyalty-v2-tier-structures-overview.mdx`: entity pattern with resource-qualified section titles (for example `Card definition lifecycle`, `Card definition activity`, `Assigning card definitions to a program`) and normalized **Related resources** link labels (`Programs: Overview`, `Exports: Overview`).
+- Updated `loyalty-v2-examine-overview.mdx`, `loyalty-v2-reports-overview.mdx`, and `loyalty-v2-exports-overview.mdx`: capability pattern (`How … works`, endpoint catalogs as peer `##` sections without stacked headings under an empty parent).
+- Renamed page titles to `Benefits: Overview`, `Rewards: Overview`, and `Exports: Overview`. Left `loyalty-v2-api-overview.mdx` as the API map hub.
+- Updated `loyalty-v2-overview.mdx` to link **Reports: Overview**.
+
 ## 2026-12-14
 
 Updated `loyalty-v2-tier-structures-overview.mdx` so the program batch assignment link targets `/api-reference/programs/batch-assign-unassign-tier-structures` (hyphenated slug).
