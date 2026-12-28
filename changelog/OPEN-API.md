@@ -4,6 +4,10 @@
 
 Older changes in [DEPRECATED.md](deprecated/DEPRECATED.md)
 
+## 2026-12-28
+
+Added optional `quantity_limit_formula` and `aggregated_quantity_limit_formula` on the `ApplicableTo` schema. The formulas calculate the maximum discounted units per order line item and combined across matched line items; `quantity_limit` and `aggregated_quantity_limit` remain the fallbacks when a formula cannot be calculated.
+
 ## 2026-12-18
 
 Deprecated OAuth 2.0 endpoints: POST `/v1/oauth/token`, POST `/v1/oauth/introspect`, and POST `/v1/oauth/token/revoke`.
